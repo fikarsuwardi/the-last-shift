@@ -1,0 +1,87 @@
+# THE LAST SHIFT
+
+**The receipt was dated tomorrow.**
+
+A short narrative mystery for the browser. You work the night shift at Evergreen 24, a small
+24-hour convenience store. At 3:07 AM, a customer pays with a receipt dated tomorrow. As the
+night goes on, the store, the customers and the receipts turn out to be connected to something
+that has not happened yet.
+
+- Point-and-click, choice-driven, 20 to 35 minutes for a first playthrough
+- Desktop first, playable on phones in portrait and landscape
+- Saves on its own; Continue picks up where you left off
+- Streamer Mode: larger text and fewer flashes
+- Sound made in code (rain, the store, the cues), with captions for every cue
+- Plays offline after the first visit
+
+Status: **MVP complete** (all six milestones approved). The whole story plays from 11:00 PM to one of three
+endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
+[TASKS.md](TASKS.md).
+
+## Quick start
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address Vite prints (http://localhost:5174). On a phone in the same network, use the
+"Network" address.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload (port 5174) |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Vitest) |
+| `npm run build` | Typecheck, then production build into `dist/` |
+| `npm run preview` | Serve the production build (port 4174) |
+
+Add `?debug=1` to the address to see the clickable areas outlined (and a button on the clue board
+that pins every clue, for testing).
+
+The production build registers a service worker (`sw.js`, written by `vite.config.ts`), so after
+a new build reload the preview once to get it. The dev server never uses it.
+
+## Project structure
+
+```
+index.html          Page shell: top HUD, stage (canvas), navigation bar
+public/             Copied as-is (favicon, Cloudflare _headers)
+src/
+  main.ts           Entry: fonts, UI, then Phaser
+  game.ts           Phaser config and scene list
+  display.ts        Keeps the canvas sized to the stage at device resolution
+  config.ts         Stage size, palette, fonts, flags
+  bridge.ts         Typed events between Phaser and the HTML UI
+  styles.css        All UI styles, Streamer Mode
+  art/              Placeholder art painted in code (store, back room, title, people), rain
+  audio/            Sound made with Web Audio: background loops and cues
+  scenes/           Boot, Title, RoomScene (shared), Store, BackRoom
+  store/            Places, objects (hotspots), layout and camera math for both rooms
+  story/            The night as data: clues, visits, events, messages, calls, receipts,
+                    notes, the final choice and the endings, what each object does
+  cctv/             Cameras, recordings (keyframes, details) and feed drawing
+  systems/          Run state, clock, save data, session
+  ui/               HUD, navigation, panels, dialogue, phone, clue board, CCTV, paper
+                    close-ups, title menu, settings, toast, the night's director (serve.ts),
+                    the final choice and ending screen
+```
+
+Design: [GAME_DESIGN.md](GAME_DESIGN.md). Story (spoilers): [STORY_OUTLINE.md](STORY_OUTLINE.md).
+Rules for AI assistants: [CLAUDE.md](CLAUDE.md).
+
+## Deploy (later)
+
+The build is a plain static site with relative paths, ready for Cloudflare Pages (build command
+`npm run build`, output `dist`). `public/_headers` caches hashed assets for a year and keeps
+`sw.js` uncached so updates arrive. Not deployed yet.
+
+## Assets and licenses
+
+- Code, placeholder art and all sound: original, made for this project (sound is synthesized in
+  code; there are no audio files).
+- Inter: SIL Open Font License 1.1. Special Elite: Apache License 2.0. Both bundled through
+  `@fontsource`.
+- Phaser: MIT License.

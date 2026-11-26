@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101B2D" />
+    <meta name="color-scheme" content="dark" />
+    <title>The Last Shift: The receipt was dated tomorrow.</title>
+    <meta
+      name="description"
+      content="A short narrative mystery for your browser. You work the night shift at a 24-hour convenience store. At 3:07 AM, a customer pays with a receipt dated tomorrow."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Last Shift" />
+    <meta property="og:description" content="The receipt was dated tomorrow. A 30 minute night shift mystery you play in your browser." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="hud-top" class="hud-top" hidden></header>
+      <main id="stage" class="stage" aria-label="The store"></main>
+      <nav id="hud-nav" class="hud-nav" hidden aria-label="Places and tools"></nav>
+    </div>
+    <div id="overlay" class="overlay"></div>
+    <div id="hover-label" class="hover-label" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript>The Last Shift needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

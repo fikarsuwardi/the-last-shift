@@ -1,0 +1,189 @@
+# The Last Shift: Story Outline
+
+> Status: draft written during Milestone 1, for the owner to review. Nothing here is implemented
+> yet. Customers, clues and choices are built in Milestones 3 and 4, endings in Milestone 5.
+> Everything in this file is a spoiler.
+
+**Tagline:** The receipt was dated tomorrow.
+
+## 1. The truth (team only)
+
+The game never states this outright. It shows evidence and lets players argue about it.
+
+- The store is **Evergreen 24**, a small 24-hour convenience store on a rainy corner (fictional
+  name, fictional city).
+- At **3:58 AM** tonight, a delivery van skids on the wet crossing outside. If the man in the
+  blue jacket (Daniel) steps off the curb at that moment, he is hit.
+- The store's old receipt printer has started printing receipts for things that happen **later
+  the same night**. "Tomorrow" on a receipt only means "after midnight": everything a receipt
+  predicts happens before 4:00 AM.
+- The notes on those receipts are **staff memos**. Only a logged-in clerk can add one. Every memo
+  carries staff ID **0412**: the player's own ID.
+- The player has lived this night before. Each time, they leave themselves warnings: receipt
+  memos, a note in the back room, a phone message from their own number. The figure on CCTV
+  camera 4 (storage) is the player, from a night that has not finished.
+- Mr. Doyle, the manager, knows this date is "a bad night". Two clerks quit after it in past
+  years. He does not understand it either; he only knows not to open the storage room, where the
+  old receipt rolls are kept.
+
+Ambiguity rule: no character ever explains the mechanism. The clue board shows facts, never
+conclusions.
+
+## 2. Cast
+
+| Character | Role | Silhouette and voice |
+|---|---|---|
+| **Sam** (the player) | Night clerk, staff ID 0412, name tag "SAM" | First person. Never shown except on CCTV, from behind. |
+| **Daniel**, the man in the blue jacket | First customer, returns at 3:07 AM | Tall, calm, blue jacket, umbrella he never opens. Polite, oddly sure of things. Knows Sam's name before reading the tag. |
+| **Mrs. Hale**, the Regular | Comes every night at 12:15 AM | Small, cardigan, tote bag. Buys cat food, two oranges, a newspaper. Notices tiny changes. Has lived across the street for 40 years. |
+| **Ray**, the Delivery Driver | Visits at 2:30 AM and 3:30 AM | Soaked rain jacket, cap, van keys always in hand. Nervous, talks fast, on hour 19 of his shift. |
+| **Noor**, a student | Optional texture, 1:40 AM | Backpack, headphones. Studying for an exam. Fresh eyes: notices the clock is wrong. |
+| **Mr. Doyle**, the Manager | Phone calls and messages only | Tired, evasive, kind underneath. |
+| **The Unknown Customer** | Only seen on CCTV | Store vest, hood up, face never visible. |
+
+Five customers appear in person (Daniel twice, Mrs. Hale twice, Ray twice, Noor once), plus the
+manager on the phone and the unknown figure on CCTV: within the 5 to 7 customer scope.
+
+## 3. Beat sheet
+
+Clock = in-game time. Play time = target minutes into a first playthrough. The clock only moves
+when the player finishes a beat and chooses to continue ("Wait for the next customer" at the
+counter). There is no real-time countdown.
+
+### Act 1: Normal Night (11:00 PM to 3:00 AM), play time 0 to 10 min
+
+| # | Clock | Play time | Beat |
+|---|---|---|---|
+| 1 | 11:00 PM | 0:00 | Rain on the windows. The phone buzzes: the manager's message (exact text below). Objective: "Keep the counter clean." Tapping the counter teaches inspection. |
+| 2 | 11:02 PM | 1:00 | **Daniel, first customer.** "Just these." (gum and a coffee). The player scans the items, which teaches serving. "Keep the receipt." / "Why?" / "You'll need it at 3:07." He leaves into the rain. The receipt prints (exact text below). **Reaction moment 1** at about 2:30. Clue C1. The player can now inspect the receipt, CCTV, the back room door and the phone. |
+| 3 | 12:15 AM | 4:00 | **Mrs. Hale.** Same three items as always. "You moved the oranges." (Nobody did.) Her receipt number is lower than Daniel's although she came later. Optional clue O1. |
+| 4 | 1:40 AM | 6:00 | **Noor.** Asks for an item the player finds on the shelves (teaches shelves). "Your clock is seven minutes fast." Optional clue O2 if the player checks the back room clock, which is stopped at 3:58. |
+| 5 | 2:30 AM | 8:00 | **Ray, first visit.** Wet, buys two energy drinks. "Nineteen hours. One more drop at four." His delivery slip, dropped on the counter, reads "Evergreen 24, 03:58, CANCELLED". Clue C3. His van is parked under the street light outside. |
+| 6 | 3:00 AM | 9:30 | Quiet. The lights flicker, CCTV static. The printer prints by itself: a blank receipt with only "03:07". Objective: "Wait." |
+
+**End of Act 1, 3:07 AM (about 10:00).** Daniel walks back in, soaked, a small cut on his hand.
+He puts bandages, a flashlight and bottled water on the counter: exactly the receipt's items. He
+pays with a receipt dated tomorrow, identical to the one in the player's pocket. Clue C4.
+
+### Act 2: Something Is Wrong (3:07 AM to 3:45 AM), play time 10 to 25 min
+
+| # | Clock | Play time | Beat |
+|---|---|---|---|
+| 7 | 3:07 AM | 10:30 | The phone buzzes from an unknown number: "Do not serve the man in the blue jacket." Clue C5. **Choice A:** serve him, refuse, or ask who he is. Whatever happens, he stays and sits by the window: "I'll wait for the rain to ease." |
+| 8 | 3:12 AM | 13:00 | **CCTV anomaly, reaction moment 2.** Camera 4 (storage) shows someone in a store vest inside the locked storage room. Nobody came in. Rewinding shows the figure writing on a receipt roll, then turning away from the lens. Clue C6. |
+| 9 | 3:15 AM | 14:30 | **Back room.** A note taped inside the locker, in the player's own handwriting: "It's 3:15. Check camera 4 again. Don't call Doyle yet." Clue C7. The shift log already shows a second "SAM 0412" signature at 3:58 AM. Optional clue O3. |
+| 10 | 3:20 AM | 16:30 | **Mrs. Hale returns**, which she never does. "The receipt said I'd be here." Her receipt: candles and flowers, dated tomorrow. "Twenty years ago tonight, a boy was hit by a car on this corner." Clue C8. **Choice B:** ask about the accident, or ask about the storage key (she still has an old one). |
+| 11 | 3:30 AM | 18:30 | **Ray returns**, shaking: "I closed my eyes for a second out there." **Choice C:** give him free coffee and a seat (he stays), sell him more energy drinks (he drives on), or tell him to go home (he argues, then leaves). |
+| 12 | 3:35 AM | 20:30 | **Doyle calls.** "Is it the fourteenth tonight? ... Don't open the storage. Whatever is printing, don't read it." Clue C9. **Choice D:** tell him about the receipts, ask about the storage, or say everything is fine. |
+| 13 | 3:40 AM | 22:00 | **Storage, optional.** With Mrs. Hale's key: boxes of receipt rolls, all dated the fourteenth, years of them, every memo signed 0412, in the player's handwriting. Optional clue O4. Checking the phone's contact info shows the unknown number is the player's own. Optional clue O5. |
+
+**End of Act 2, 3:45 AM (about 25:00).** Every screen flickers. The printer prints:
+"03:58. LAST RECEIPT." Objective: "Decide."
+
+### Act 3: The Choice (3:45 AM to 4:00 AM), play time 25 to 32 min
+
+| # | Clock | Beat |
+|---|---|---|
+| 14 | 3:50 AM | Daniel stands: "Rain's easing. My daughter's waiting." He walks to the front door. **Final choice, reaction moment 3.** The player can open the clue board before choosing. No timer. |
+| 15 | 3:58 AM | The ending plays. |
+| 16 | 4:00 AM | Ending screen: title, a short epilogue (3 or 4 lines), clues found x/9, the player's choices, Replay, endings found x/3. |
+
+Final choice options (all always available, so there is never a dead end):
+
+1. **"Show him the receipt."** Daniel reads it, goes pale, stays. Leads to PREVENTED.
+2. **"Let him go."** Leads to FAILED.
+3. **"Go to the back and write the note."** Leads to LOOP.
+
+## 4. Endings (MVP has 3)
+
+**PREVENTED.** Daniel stays inside. At 3:58 the van skids anyway and hits the storefront where he
+would have been standing. Glass everywhere. Sam's hand is cut: the bandages, flashlight (the
+power is out) and water were for Sam all along. Cost depends on Choice C: if Ray rested, he
+walks in shaken but unhurt and calls an ambulance for Sam; if he drove on, he is hurt in the van.
+Doyle, on the phone: "You're done here." Last line: the printer stutters and prints a blank
+receipt.
+
+**FAILED.** Daniel leaves. Brakes, headlights, silence. Sam runs out with bandages, a flashlight
+and bottled water: the receipt's items. Sam understands the receipt was a warning, not a
+prophecy. Last line: a receipt prints, dated yesterday: "You had the receipt."
+
+**LOOP.** Sam goes to the back, finds a blank roll, and writes "DO NOT LET HIM LEAVE" in the
+memo field, signed 0412. The handwriting matches every note. The wall clock reads 11:00 PM. The
+door chime rings. "Just these." Last line: the receipt printer starts to print.
+
+Built in Milestone 5 with these details: at 3:50, a rested Ray says his ten minutes are up and
+goes out to his van before Daniel stands, which is how he is behind the wheel at 3:58. In
+PREVENTED, a served Daniel opens the bag he bought; a refused one takes the items off the shelf.
+In FAILED, a rested Ray is out of the cab shouting for help; otherwise the van's horn does not
+stop. LOOP goes to the back room to write the memo and comes back to 11:00 PM and "Just these."
+
+**SECRET (after MVP).** Requires all six optional clues. A fourth option appears at the door:
+"Tell him everything." Sam and Daniel leave together through the back, away from the crossing,
+before 3:58. The printer stops for good.
+
+## 5. Clues
+
+Nine core clues. All nine are found along the main path, so missing nothing important is the
+default, not a reward for pixel hunting.
+
+| ID | Title | When | Where |
+|---|---|---|---|
+| C1 | The 3:07 receipt | 11:02 PM | Receipt printer, after Daniel |
+| C2 | Staff ID 0412 | 11:02 PM | The register screen when Daniel pays says SAM 0412 (also the register login and the shift log): the memo ID is yours |
+| C3 | Ray's delivery slip | 2:30 AM | Counter, after Ray |
+| C4 | The second receipt | 3:07 AM | Daniel pays with an identical receipt |
+| C5 | "Do not serve the man in the blue jacket" | 3:07 AM | Phone |
+| C6 | Camera 4 | 3:12 AM | CCTV, storage camera |
+| C7 | The note in the locker | 3:15 AM | Back room |
+| C8 | Twenty years ago tonight | 3:20 AM | Mrs. Hale |
+| C9 | "Is it the fourteenth?" | 3:35 AM | Doyle's call |
+
+Optional clues, made for stream chat theories:
+
+| ID | Title | Where |
+|---|---|---|
+| O1 | Receipt numbers going backwards | Mrs. Hale's 12:15 AM receipt |
+| O2 | The stopped clock: 3:58 | Back room clock, after Noor's remark |
+| O3 | The second signature | Shift log in the back room |
+| O4 | Years of the fourteenth | Storage receipt rolls |
+| O5 | The unknown number is yours | Phone contact info |
+| O6 | He knew your name | Daniel at 3:07, if the player asks who he is |
+
+Connections drawn on the clue board (highlight lines, never a puzzle): C1 with C4 (same receipt),
+C2 with C7 (same handwriting and ID), C3 with the 3:58 last receipt, C6 with C7 (camera 4), C8
+with C9 (the date).
+
+## 6. Exact opening text
+
+Manager message, 11:00 PM:
+
+> Night shift again. Keep the counter clean.
+> Don't let anyone into the back room.
+> And if someone asks about the storage key, call me.
+
+Daniel, 11:02 PM:
+
+> DANIEL: Just these.
+> (the player scans the items)
+> DANIEL: Keep the receipt.
+> SAM: Why?
+> DANIEL: You'll need it at 3:07.
+
+The receipt:
+
+```
+EVERGREEN 24
+DATE: TOMORROW
+TIME: 03:07 AM
+ITEMS: Bandages, flashlight, bottled water
+NOTE: DO NOT LET HIM LEAVE
+STAFF: 0412
+```
+
+## 7. Writing rules
+
+- Dialogue lines stay under about 90 characters. No line is a paragraph.
+- Two or three choices per prompt, each under about 40 characters.
+- Every beat gives the player something new: a clue, a choice, or a visible change.
+- No gore, no jump scares. Unease comes from small wrong details and quiet.
+- The store name, characters and city are original. No real brands.

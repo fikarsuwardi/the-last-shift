@@ -1,0 +1,183 @@
+# The Last Shift: Tasks
+
+Tick an item only after it is verified. Do not start the next milestone without the owner's
+approval.
+
+## Milestone 1: Project setup
+
+- [x] Vite + TypeScript + Phaser 4 project, static build for Cloudflare Pages
+- [x] README.md, CLAUDE.md, GAME_DESIGN.md, STORY_OUTLINE.md, TASKS.md
+- [x] Responsive canvas: fills the space between the HUD bars, sharp on high-DPI screens
+- [x] Scene management: Boot, Title, Store, with fades
+- [x] Save and load: run, settings and completion status in LocalStorage, versioned, broken data
+  ignored, unit tested
+- [x] Basic UI framework: HUD, navigation bar, panels (one at a time, Esc to close), toast, hover
+  label, title menu, settings with Streamer Mode and Reduce flashing
+- [x] Placeholder store background painted in code: entrance with rainy street, shelves, fridge,
+  counter, CCTV corner, back hallway with three doors
+- [x] Basic object interaction: hover highlight and name, tap to inspect, drag or keys to look
+  around, navigation buttons move the view
+- [x] Owner approval (2026-11-26)
+
+Verified 2026-11-26: typecheck, 19 unit tests (clock, run state, save data with broken and blocked
+storage, session, stage fit, hotspot data), production build (game code 15 KB gzipped plus Phaser
+381 KB), no console errors. Browser at 2x: title, New Game, inspect panel with HUD count and save,
+Esc closes, Back Room button slides the view, drag pans without opening a panel, reload then
+Continue returns to the same place and count, Streamer Mode (text 1.2x, calm effects, saved),
+desktop 1280 x 720 (whole store visible), phone 375 x 812 (pan, objective on its own row), phone
+landscape 844 x 390 (navigation on the right).
+
+## Milestone 2: Store interaction
+
+- [x] Counter: the opening objective (read the manager's message, wipe the counter), register
+  login gives clue C2
+- [x] Shelves and fridge close-ups (what is on them, for later customer requests)
+- [x] CCTV monitor: four live feeds with ticking timestamps, tap to enlarge, recordings to rewind
+  (scrubber, play / pause), suspicious details outlined in red and tappable. Sample recording:
+  CAM 1 at 10:58 PM, you arrive
+- [x] Phone: message thread, unread badge, reply choices stored for later (Doyle's 11:00 PM message)
+- [x] Back room: its own scene (locker, shift log, key hooks, clock stopped at 3:58, schedule,
+  desk, mop), door and navigation in and out, first visit line, saved as the current room
+- [x] Clue board: nine core slots, extra findings, card details, connections drawn as red lines,
+  "NEW" marks and a dot on the navigation button. Clue data for all 15 clues
+- [x] Object inspection with close-ups: paper (logs, schedules, later receipts), lists, clue cards
+- [x] Hover and tap feedback: hover outline and name, a brighter flash on press, soft rings on
+  objects the objective points to (steady when calm)
+- [x] Dialogue box: name, short line typed quickly (instant when calm), tap to continue, 2 or 3
+  responses, keys Space / Enter and 1 to 3
+- [x] Clue collection: "NEW CLUE" card, toast, HUD count of core clues
+- [x] Owner approval (2026-11-26)
+
+Verified 2026-11-26: typecheck, 31 unit tests (adds clues, opening flow, phone replies,
+interactions, back room data, old Milestone 1 saves), production build, no console errors.
+Browser: desktop 1280 x 720 and phone 375 x 812. New Game, phone buzz with Read it / Later,
+message and reply ("Good." only after "On it."), objective changes, counter wipe with the line,
+register gives C2 (card, toast, 1/9, board dot), Back Room button enters the back room with its
+first visit line, stopped clock gives O2 (extra, count stays 1/9), shift log paper, clue board
+with all clues (debug) draws three lines from C1, Continue returns to the back room, CCTV grid,
+CAM 1 recording plays, the 10:58:07 detail is outlined and tappable, CAM 3 shows you only when
+you are in the store, CCTV fits one column on a portrait phone.
+
+## Milestone 3: First customer loop
+
+- [x] Customer enters: "Wait for a customer" at the clean counter, or by himself after 75 s of
+  exploring the store (no visible countdown); door chime caption and a flash on the door glass;
+  the clock visibly moves to 11:02 PM; he walks to the end of the counter
+- [x] Serve the customer: "Just these.", gum and coffee on the counter to tap and scan (beep
+  captions), then the register takes $2.95
+- [x] Print the receipt: the paper rolls out of the printer while he says "Keep the receipt." /
+  "Why?" or "Sure. Have a good night." / "You'll need it at 3:07." (choice stored); he walks out
+  into the rain and the clock moves to 11:04 PM
+- [x] Receipt view: store, receipt number, customer, date, time, items, total, payment, note,
+  staff, with what is wrong in red and one line of what really happened
+- [x] First anomaly: DATE TOMORROW, TIME 03:07 AM, bandages, flashlight, bottled water, DO NOT LET
+  HIM LEAVE; the lights stutter on first read (not when calm)
+- [x] Clue board updates: C1 pinned with NEW, "View the receipt" on its card; three new CCTV
+  recordings of his visit, two with a detail to find
+- [x] Visits are data (src/story/visits.ts) with a small state machine kept in the save, so a
+  reload in the middle of serving resumes at the same step
+- [x] Owner approval (2026-11-26)
+
+Verified 2026-11-26: typecheck, 37 unit tests (adds the whole visit step by step, guards against
+early or double starts, counter routing, the receipt text, recordings appearing afterwards),
+production build, no console errors. Browser (desktop 1280 x 720, phone 375 x 812): the full
+loop from Wait for a customer to the receipt and C1, the idle arrival, "Leave it on read",
+Save and quit, reload in the middle of scanning (customer and the remaining item come back, no
+repeated greeting), tapping the customer, CCTV CAM 1 and CAM 3 recordings, Close stays visible on
+a tall panel, captions sit under the HUD and never cover the dialogue choices.
+
+## Milestone 4: Story, Act 1 and 2
+
+- [x] 5 to 7 customers: four people over seven visits. Daniel (11:02 PM and 3:07 AM), Mrs. Hale
+  (12:15 AM and 3:20 AM), a student (1:40 AM, asks for noodles from the snack shelf), Ray the
+  delivery driver (2:30 AM and 3:30 AM). Each has their own placeholder figure; items, notes and
+  Ray's van show in the store
+- [x] 9 core clues, all on the main path (C1 to C9), plus optional O1 and O3 to O6 (O2 from M2)
+- [x] CCTV events: someone moves on the storage camera at 3:12 (live figure on CAM 4, a recording
+  with a tappable detail that pins C6)
+- [x] Phone messages and calls: the unknown number at 3:07 (C5, "Look up this number" gives O5),
+  Mr. Doyle's call at 3:35 (answer, or "Not now" and call back from the phone; C9)
+- [x] Choices: talk choices on every visit, serve or refuse Daniel (with "Who are you?" first),
+  Mrs. Hale's key (opens the storage room, O4), Ray rest / drinks / go home (rest keeps him by the
+  fridge), the call topic. All stored for the endings
+- [x] Time progression through beats: the clock jumps with each visit and event from 11:00 PM to
+  3:45 AM. The next step starts from "Wait" at the counter, or by itself after a quiet spell in the
+  store (75 s at first, seconds in Act 2), never with a visible countdown
+- [x] The night is data (src/story/night.ts: steps in order; visitData.ts, receipts.ts, notes.ts,
+  messages.ts, calls.ts) and the UI director (src/ui/serve.ts) plays what each step says
+- [x] Owner approval (2026-11-26)
+
+Verified 2026-11-26: typecheck, 44 unit tests (adds every visit, every event, the whole night with
+all 72 combinations of choices reaching 9/9 core clues, no dead ends, notes, calls, receipts),
+production build (game code 41 KB gzipped plus Phaser 381 KB), no console errors. Browser (portrait
+pane and desktop 1280 x 800): the whole night from New Game to 3:45 AM with 9/9 clues, reload in
+the middle of a greeting, the noodles fetch, Ray's slip, the blank 03:07 receipt, the handed
+receipt, the unknown number and its lookup, "Who are you?" then refusing, Daniel walking to the
+window, CAM 4 live figure and recording, locker note, shift log second line, Mrs. Hale's key and
+the storage room, Ray resting by the fridge with his van outside, the missed call then Call back,
+the last receipt, Continue at the end showing both waiting customers and the van.
+
+## Milestone 5: Endings
+
+- [x] Act 3: after the last receipt, "Decide" at the counter (or a quiet spell of 20 s) and it is
+  3:50. Ray, if he rested, goes out to his van; Daniel says "Rain's easing. My daughter's
+  waiting." and walks to the front door; the view turns to the door
+- [x] Final choice at the door, no timer: Show him the receipt / Let him go / Go to the back and
+  write the note, plus "Look at the clue board first" (the choice comes back when the board
+  closes). Docked low so he stays in view
+- [x] PREVENTED, FAILED, LOOP: each plays as short beats with captions and a light stutter (calm
+  safe), varied by earlier choices (Ray rested or drove on; Daniel served or refused). LOOP goes
+  to the back room and back, and the clock returns to 11:00 PM
+- [x] Ending screen: time, title, one line, a 3 or 4 line epilogue, clues x/9, extra clues x/6,
+  endings found x/3 with the found ones named, the night's choices, Replay and Title
+- [x] Replay starts a new shift at once; endings found and finished runs are kept for good
+  (tls:progress); the title shows "Endings found: x/3"
+- [x] Save and continue across the whole story: Continue lands on Daniel walking, the choice,
+  the ending playing, or the ending screen; the title shows the ending of a finished save
+- [x] Owner approval (2026-11-27)
+
+Verified 2026-11-26: typecheck, 51 unit tests (adds Act 3: start only after the last receipt,
+Ray and Daniel at 3:50, every final choice after 12 different nights reaching the right ending,
+where Daniel ends up, the Ray and bag variations, every ending line short and dash free, and
+endings remembered across runs), production build, no console errors. Browser (portrait pane and
+desktop 1280 x 800): from a 3:45 AM save, all three endings, Decide at the counter and the quiet
+start, the clue board detour, reload at the choice, Title then Continue to the ending screen,
+Replay into a fresh 11:00 PM shift with the phone buzzing, endings found 1/3 to 3/3.
+
+## Milestone 6: Polish and QA
+
+- [x] Sound and ambient audio, made in code with Web Audio (no files, nothing licensed): rain, the
+  store hum, the fridge, the back room through the wall; door chime, scanner beep, register,
+  receipt printer, phone buzz and ring, CCTV static, a light flicker buzz, three stings for the
+  reaction moments, brakes, glass, and an ending sting for each ending. Nothing plays before the
+  first tap or key; silent in a background tab; every cue still has its caption
+- [x] Settings: Sound on or off and Volume (saved, older settings keep working); Streamer Mode
+  makes the background quieter and the cues clearer
+- [x] Readability pass: everything the player reads to solve the mystery is 16 px or more
+  (receipts, their context line, paper notes, the phone lookup, the ending choices); final choice
+  buttons with long labels get room to wrap
+- [ ] Mobile pass on real phones: checked in the browser at 375 x 812, 320 x 568 and 844 x 390
+  (every screen usable, all buttons reachable); a real iPhone and Android check is still to do
+  with PLAYTEST.md
+- [x] Performance: 60 fps in the store, the title shows in about half a second from cache, no
+  listeners or objects left behind after 12 room changes; download 673 KB gzipped (target 8 MB)
+- [x] Offline after the first load: a service worker generated at build time
+  (vite.config.ts) stores the page, code, styles and fonts; the page tries the network first so a
+  new deploy arrives on the next load
+- [x] Playtest checklist: PLAYTEST.md
+- [x] Production build
+- [x] Owner approval (2026-11-27). The MVP is complete; the real phone check above is still open.
+
+Verified 2026-11-27: typecheck, 52 unit tests (adds sound settings, older settings, volume kept in
+range), production build. Browser: the sound engine starts only on the first tap, every cue
+plays without errors at sane levels (background about 0.02 RMS, cues peaking under 0.5, no
+clipping), the ambience moves between title, store, back room and quiet, Sound off suspends it,
+volume saves; the service worker installs 13 files, the game loads and plays with the server
+stopped, and a new build replaces the old cache; screens checked at the three phone sizes and
+desktop; no console errors.
+
+## Later (not in the MVP)
+
+- Secret ending (all optional clues)
+- Real art and character poses
+- Voice, cutscenes, achievements: not planned
