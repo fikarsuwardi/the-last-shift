@@ -21,6 +21,13 @@ export interface Choice {
 
 const CHARS_PER_SECOND = 60;
 
+/**
+ * A tap is a pointer press plus a click, and the click lands on whatever is under the finger
+ * when it arrives. Answers that just appeared, and a dialogue that just opened, ignore clicks for
+ * this long, so a tap meant to hurry a line never picks an answer by accident.
+ */
+const SETTLE_MS = 350;
+
 let active = false;
 
 export function isDialogueOpen(): boolean {
@@ -32,6 +39,7 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
   if (active) return Promise.resolve(null);
   active = true;
   setBusy('dialogue', true);
+  const openedAt = performance.now();
 
   return new Promise((resolve) => {
     const speakerEl = h('div', { class: 'dialogue-speaker' });
@@ -75,15 +83,26 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
       lineDone();
     };
 
+    let choicesAt = 0;
+    /** A click from a mouse or finger (keyboard clicks have detail 0) too soon after `since`. */
+    const tooSoon = (event: Event, since: number): boolean => event instanceof MouseEvent && event.detail > 0 && performance.now() - since < SETTLE_MS;
+
     const lineDone = (): void => {
       const last = index === lines.length - 1;
       if (last && choices.length > 0) {
         hintEl.hidden = true;
         choicesEl.replaceChildren(
           ...choices.map((choice, i) =>
-            h('button', { type: 'button', class: 'button dialogue-choice', onclick: () => finish(choice.id) }, h('span', { class: 'dialogue-key' }, String(i + 1)), choice.label),
+            h('button', {
+              type: 'button',
+              class: 'button dialogue-choice',
+              onclick: (event: Event) => {
+                if (!tooSoon(event, choicesAt)) finish(choice.id);
+              },
+            }, h('span', { class: 'dialogue-key' }, String(i + 1)), choice.label),
           ),
         );
+        choicesAt = performance.now();
         choicesEl.querySelector('button')?.focus({ preventScroll: true });
       } else {
         hintEl.hidden = false;
@@ -127,9 +146,10 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
       }
     };
 
-    layer.addEventListener('pointerdown', (event) => {
+    // Lines move on with a click, not a press: by the time anything new appears, the tap is over.
+    layer.addEventListener('click', (event) => {
       if (event.target instanceof HTMLElement && event.target.closest('.dialogue-choice')) return;
-      event.preventDefault();
+      if (tooSoon(event, openedAt)) return;
       advance();
     });
     document.addEventListener('keydown', onKey, true);

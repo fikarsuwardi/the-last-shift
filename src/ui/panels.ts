@@ -81,13 +81,17 @@ export function openPanel(options: PanelOptions): () => void {
     options.onClose?.();
     if (!current) previousFocus?.focus({ preventScroll: true });
   };
+  // A tap that opened this panel must not also press one of its buttons (see SETTLE_MS in
+  // dialogue.ts): clicks from a mouse or finger right after opening are ignored.
+  const openedAt = performance.now();
   for (const action of actions) {
     const cls = ['button', action.primary ? 'primary' : '', action.danger ? 'danger' : ''].filter(Boolean).join(' ');
     row.append(
       h('button', {
         type: 'button',
         class: cls,
-        onclick: () => {
+        onclick: (event: Event) => {
+          if (event instanceof MouseEvent && event.detail > 0 && performance.now() - openedAt < 350) return;
           if (!action.keepOpen) close();
           action.onClick?.();
         },

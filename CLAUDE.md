@@ -21,8 +21,9 @@
 - Chat with the owner (Fikar) in Bahasa Indonesia. Code, comments, docs and game text stay in
   English.
 - Work only inside this folder. Do not create or modify any other project.
-- Deploying publishes the game: always ask the owner first. Committing: ask unless the owner said
-  to commit.
+- Since 2026-11-27 (after 1.0.0) the owner wants the work done without questions: test, fix,
+  commit and deploy on your own, then report what was done. Still no ads, analytics, login,
+  backend, payments or monetization unless the owner asks.
 
 ## Stack
 
