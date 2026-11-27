@@ -181,7 +181,15 @@ desktop; no console errors.
 - [x] 1.0.0 live on 2026-11-27 at https://the-last-shift.pages.dev (Cloudflare Pages, commit
   1d55d62). Checked live: page, title and canvas load, `sw.js` uncached and assets cached for a
   year, the service worker stores 13 files, debug tools off, no console errors
-- [ ] Real phone playtest with PLAYTEST.md on the live address (iPhone Safari, Android Chrome)
+- [x] 1.0.1 live on 2026-11-27 (commit 54ebeea): a tap can no longer press what appears under the
+  finger. Before, on phones, a tap that hurried a line also picked the answer that appeared under
+  it, and a tap on the last line before 3:50 could pick an ending
+- [x] Phone playtest with real touch taps (Playwright, 2026-11-27): the whole night from New Game
+  to the ending screen as an iPhone 13 (WebKit, the Safari engine) and a Pixel 7 (Chrome), on the
+  fixed build and again on the live site. All three endings reached, every choice landed as
+  tapped, sound starts only after the first tap, offline reload shows the title and Continue
+  shows the ending, no errors
+- [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## Later (not in the MVP)
 

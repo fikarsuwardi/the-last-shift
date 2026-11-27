@@ -15,7 +15,7 @@ that has not happened yet.
 - Plays offline after the first visit
 
 Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
-(1.0.0, 2026-11-27). The whole story plays from 11:00 PM to one of three
+(1.0.1, 2026-11-27). The whole story plays from 11:00 PM to one of three
 endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 
