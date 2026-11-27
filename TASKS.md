@@ -176,6 +176,13 @@ volume saves; the service worker installs 13 files, the game loads and plays wit
 stopped, and a new build replaces the old cache; screens checked at the three phone sizes and
 desktop; no console errors.
 
+## Release
+
+- [x] 1.0.0 live on 2026-11-27 at https://the-last-shift.pages.dev (Cloudflare Pages, commit
+  1d55d62). Checked live: page, title and canvas load, `sw.js` uncached and assets cached for a
+  year, the service worker stores 13 files, debug tools off, no console errors
+- [ ] Real phone playtest with PLAYTEST.md on the live address (iPhone Safari, Android Chrome)
+
 ## Later (not in the MVP)
 
 - Secret ending (all optional clues)

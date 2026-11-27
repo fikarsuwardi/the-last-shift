@@ -14,7 +14,8 @@ that has not happened yet.
 - Sound made in code (rain, the store, the cues), with captions for every cue
 - Plays offline after the first visit
 
-Status: **MVP complete** (all six milestones approved). The whole story plays from 11:00 PM to one of three
+Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
+(1.0.0, 2026-11-27). The whole story plays from 11:00 PM to one of three
 endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 
@@ -72,11 +73,22 @@ src/
 Design: [GAME_DESIGN.md](GAME_DESIGN.md). Story (spoilers): [STORY_OUTLINE.md](STORY_OUTLINE.md).
 Rules for AI assistants: [CLAUDE.md](CLAUDE.md).
 
-## Deploy (later)
+## Deploy
 
-The build is a plain static site with relative paths, ready for Cloudflare Pages (build command
-`npm run build`, output `dist`). `public/_headers` caches hashed assets for a year and keeps
-`sw.js` uncached so updates arrive. Not deployed yet.
+The build is a plain static site with relative paths on Cloudflare Pages (direct upload with
+Wrangler, no Git integration). `public/_headers` caches hashed assets for a year and keeps
+`sw.js` uncached so updates arrive.
+
+The Pages project `the-last-shift` already exists (created once on 2026-11-27 with `--force`,
+which Wrangler 4.15x needs to make a classic Pages project; never pass it again). Every release,
+after the owner approves it:
+
+```bash
+npm run build
+cd /tmp && "$HOME/Documents/Cipta Asa Digital/reseller/worker/node_modules/.bin/wrangler" pages deploy "$HOME/Documents/Cipta Asa Digital/the-last-shift/dist" --project-name the-last-shift --branch main --commit-dirty=true
+```
+
+Production: https://the-last-shift.pages.dev. Each deploy also gets its own preview address.
 
 ## Assets and licenses
 
