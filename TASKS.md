@@ -189,6 +189,9 @@ desktop; no console errors.
   fixed build and again on the live site. All three endings reached, every choice landed as
   tapped, sound starts only after the first tap, offline reload shows the title and Continue
   shows the ending, no errors
+- [x] 1.0.2 live on 2026-11-27: a player got stuck at 5/9 clues (camera 4). The CCTV view now
+  says what to do: tapping the live figure points to the 3:12 recording, and a recording with
+  something outlined in red says to tap it until it has been seen
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## Later (not in the MVP)

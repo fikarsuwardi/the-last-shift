@@ -111,6 +111,7 @@ export function openCctv(): void {
 
   // One camera, large, with its recordings.
   const detailText = h('div', { class: 'cctv-detail', 'aria-live': 'polite' });
+  let redHint: HTMLElement | null = null;
   const scrub = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: '0', 'aria-label': 'Recording position' });
   const playButton = h('button', { type: 'button', class: 'button' }, 'Play');
   const timeLabel = h('span', { class: 'cctv-time' });
@@ -132,7 +133,10 @@ export function openCctv(): void {
     const controls = view.clip
       ? h('div', { class: 'cctv-controls' }, playButton, scrub, timeLabel)
       : h('p', { class: 'cctv-note' }, clips.length ? 'Pick a recording to rewind.' : 'No recordings on this camera yet.');
-    body.replaceChildren(h('div', { class: 'cctv-focus' }, canvas, chips, controls, detailText));
+    // A nudge while something in this recording has not been looked at yet.
+    const unseen = view.clip?.details.some((d) => run.flags[`detail:${d.id}`] !== true) ?? false;
+    redHint = unseen ? h('p', { class: 'cctv-note' }, 'Something in this recording is outlined in red. Tap it.') : null;
+    body.replaceChildren(h('div', { class: 'cctv-focus' }, canvas, chips, controls, redHint, detailText));
     syncControls();
   };
 
@@ -167,11 +171,18 @@ export function openCctv(): void {
     });
     const card = isNew && clue ? clueFound(clue) : null;
     detailText.replaceChildren(h('strong', {}, d.title), h('p', {}, d.text), ...(card ? [card] : []));
+    redHint?.remove();
     detailText.scrollIntoView({ block: 'nearest', behavior: session.calm ? 'auto' : 'smooth' });
   };
 
   const tapFeed = (canvas: HTMLCanvasElement, event: PointerEvent): void => {
-    if (!view.clip) return;
+    if (!view.clip) {
+      // The live figure on camera 4 cannot be tapped: point the player to the recording.
+      if (view.focus !== null && liveFigure(session.run!, view.focus)) {
+        detailText.replaceChildren(h('strong', {}, 'It does not move while you watch'), h('p', {}, 'Pick the 3:12 recording below and watch what it was doing.'));
+      }
+      return;
+    }
     const r = canvas.getBoundingClientRect();
     const hit = hitDetail(detailsAt(view.clip, view.t), (event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
     if (hit) showDetail(hit);
