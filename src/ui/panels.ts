@@ -1,5 +1,6 @@
 import { setBusy } from './busy';
 import { byId, h, type Child } from './dom';
+import { t } from './text';
 
 export interface PanelAction {
   label: string;
@@ -48,7 +49,7 @@ export function openPanel(options: PanelOptions): () => void {
   const overlay = byId('overlay');
   const dismissible = options.dismissible ?? true;
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const actions = options.actions ?? [{ label: 'Close', primary: true }];
+  const actions = options.actions ?? [{ label: t('ui.close'), primary: true }];
 
   const titleId = `panel-title-${Math.random().toString(36).slice(2, 8)}`;
   const panel = h('section', {

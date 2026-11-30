@@ -1,12 +1,13 @@
 import { advance } from '../play';
 import { callState } from '../story/calls';
 import { markAllRead, pendingReply, reply, revealContact, visibleMessages } from '../story/messages';
-import { formatClock } from '../systems/clock';
+import { txt } from '../i18n/text';
 import { session } from '../systems/session';
 import { startCall } from './call';
 import { clueFound, cluesSince } from './clueNote';
 import { h } from './dom';
 import { closePanel, openPanel } from './panels';
+import { clockText, t } from './text';
 
 /** Clock minute Mr. Doyle calls (3:35 AM). */
 const CALL_AT = 275;
@@ -25,16 +26,16 @@ export function openPhone(since?: readonly string[]): void {
   const thread = h('div', { class: 'phone-thread' });
   for (const m of messages) {
     thread.append(
-      h('div', { class: 'bubble them' }, h('div', { class: 'bubble-meta' }, `${m.from} · ${formatClock(m.at)}`), ...m.lines.map((line) => h('p', {}, line))),
+      h('div', { class: 'bubble them' }, h('div', { class: 'bubble-meta' }, `${t(m.from)} · ${clockText(m.at)}`), ...m.lines.map((line) => h('p', {}, t(line)))),
     );
     const picked = m.replyKey ? run.choices[m.replyKey] : undefined;
     const sent = m.replies?.find((r) => r.id === picked)?.sent;
-    if (sent) thread.append(h('div', { class: 'bubble me' }, h('p', {}, sent)));
+    if (sent) thread.append(h('div', { class: 'bubble me' }, h('p', {}, t(sent))));
     if (m.contact) {
       const contact = m.contact;
       thread.append(
         run.flags[`contact:${m.id}`] === true
-          ? h('p', { class: 'phone-contact' }, `${contact.number}. ${contact.reveal}`)
+          ? h('p', { class: 'phone-contact' }, `${contact.number}. ${t(contact.reveal)}`)
           : h('button', {
               type: 'button',
               class: 'button phone-lookup',
@@ -43,7 +44,7 @@ export function openPhone(since?: readonly string[]): void {
                 advance((current) => revealContact(current, m.id));
                 openPhone(clues);
               },
-            }, 'Look up this number'),
+            }, t('phone.lookup')),
       );
     }
   }
@@ -54,7 +55,7 @@ export function openPhone(since?: readonly string[]): void {
       ? h(
           'div',
           { class: 'phone-call' },
-          h('p', {}, call === 'ringing' ? 'Incoming call: Mr. Doyle' : `Missed call: Mr. Doyle · ${formatClock(CALL_AT)}`),
+          h('p', {}, t(call === 'ringing' ? 'phone.incoming' : txt('phone.missed', { time: { clock: CALL_AT } }))),
           h('button', {
             type: 'button',
             class: 'button primary',
@@ -63,10 +64,10 @@ export function openPhone(since?: readonly string[]): void {
               void startCall();
               closePanel();
             },
-          }, call === 'ringing' ? 'Answer' : 'Call back'),
+          }, t(call === 'ringing' ? 'phone.answer' : 'phone.callBack')),
         )
       : call === 'done'
-        ? h('p', { class: 'phone-contact' }, `Call with Mr. Doyle · ${formatClock(CALL_AT)}`)
+        ? h('p', { class: 'phone-contact' }, t(txt('phone.callDone', { time: { clock: CALL_AT } })))
         : null;
 
   const waiting = pendingReply(run);
@@ -82,13 +83,13 @@ export function openPhone(since?: readonly string[]): void {
               advance((current) => reply(current, waiting.id, r.id));
               openPhone();
             },
-          }, r.label),
+          }, t(r.label)),
         ),
       )
     : null;
   openPanel({
-    tag: 'Phone',
-    title: messages.length ? messages[messages.length - 1].from : 'No messages',
+    tag: t('phone.tag'),
+    title: t(messages.length ? messages[messages.length - 1].from : 'phone.none'),
     className: 'phone',
     body: [thread, replies, callRow, ...cluesSince(before).map(clueFound)],
   });

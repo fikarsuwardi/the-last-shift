@@ -2,7 +2,8 @@ import { bridge } from '../bridge';
 import { advance } from '../play';
 import { clueById } from '../story/clues';
 import { interactionFor, type ActionId } from '../story/interactions';
-import { ITEMS, money, total } from '../story/items';
+import { ITEMS, total } from '../story/items';
+import { txt } from '../i18n/text';
 import { continueNight } from '../story/finale';
 import { PHONE_PROMPTED, openingBeat, wipeCounter } from '../story/opening';
 import { currentVisit, fetchItem, pay, scanItem, takeNote } from '../story/visits';
@@ -18,6 +19,7 @@ import { openPanel } from './panels';
 import { renderPaper } from './paper';
 import { openPhone } from './phone';
 import { openReceipt } from './receipt';
+import { t } from './text';
 
 /** Tapping an object: inspect it, open a view, serve, or go through a door (decided by src/story). */
 export function mountInspect(): void {
@@ -39,13 +41,14 @@ function interact(id: string): void {
       return;
     case 'scan':
       advance((run) => scanItem(run, it.item));
-      cue('beep', `[Beep] ${it.label}`);
+      cue('beep', txt('cap.beep', { item: { t: it.label } }));
       return;
     case 'pay': {
       const visit = currentVisit(session.run);
       const before = session.run.clues;
       advance(pay);
-      cue('register', `[Register] ${visit?.paidWith ?? `Paid ${money(total(visit?.items ?? []))} in cash`}`);
+      const paid = visit?.paidWith ?? txt('cap.paidCash', { money: { money: total(visit?.items ?? []) } });
+      cue('register', txt('cap.register', { text: { t: paid } }));
       announceClues(before);
       return;
     }
@@ -69,19 +72,23 @@ function interact(id: string): void {
       return next;
     });
   }
-  const clueNotes = clues.map((id) => (known.includes(id) ? h('p', { class: 'muted' }, `On your clue board: ${clueById(id)?.title ?? id}.`) : clueFound(id)));
+  const clueNotes = clues.map((id) => {
+    const clue = clueById(id);
+    if (!known.includes(id)) return clueFound(id);
+    return clue ? h('p', { class: 'muted' }, t(txt('clue.onBoard', { title: { t: clue.title } }))) : null;
+  });
 
   openPanel({
-    tag: it.tag,
-    title: it.title,
+    tag: t(it.tag),
+    title: t(it.title),
     body: [
-      ...it.lines,
-      it.list ? h('ul', { class: 'closeup-list' }, ...it.list.map((item) => h('li', {}, item))) : null,
+      ...it.lines.map((line) => t(line)),
+      it.list ? h('ul', { class: 'closeup-list' }, ...it.list.map((item) => h('li', {}, t(item)))) : null,
       it.paper ? renderPaper(it.paper) : null,
       ...clueNotes,
     ],
     actions: it.actions
-      ? [{ label: 'Close' }, ...it.actions.map((a) => ({ label: a.label, primary: true, onClick: () => void act(a.id) }))]
+      ? [{ label: t('ui.close') }, ...it.actions.map((a) => ({ label: t(a.label), primary: true, onClick: () => void act(a.id) }))]
       : undefined,
   });
 }
@@ -90,7 +97,7 @@ async function act(id: ActionId): Promise<void> {
   switch (id) {
     case 'wipe-counter':
       advance(wipeCounter);
-      await say([{ speaker: 'SAM', text: 'There. Clean enough for Mr. Doyle.' }]);
+      await say([{ speaker: 'sp.sam', text: 'serve.wiped' }]);
       return;
     case 'wait-customer':
       advance(continueNight);
@@ -99,7 +106,8 @@ async function act(id: ActionId): Promise<void> {
       const visit = session.run ? currentVisit(session.run) : null;
       if (!visit?.fetch) return;
       advance(fetchItem);
-      caption(`${ITEMS[visit.fetch.item]?.name ?? 'It'} on the counter`);
+      const item = ITEMS[visit.fetch.item];
+      if (item) caption(txt('cap.onCounter', { item: { t: item.name } }));
       bridge.emit('focus', { location: 'counter' });
       return;
     }
@@ -111,9 +119,9 @@ export async function promptPhone(): Promise<void> {
   const run = session.run;
   if (!run || run.flags[PHONE_PROMPTED] === true || openingBeat(run) !== 'opening-message' || isBusy()) return;
   session.update((r) => withFlag(r, PHONE_PROMPTED, true));
-  const answer = await say([{ text: 'Your phone buzzes on the counter. Mr. Doyle.' }], [
-    { id: 'read', label: 'Read it' },
-    { id: 'later', label: 'Later' },
+  const answer = await say([{ text: 'serve.buzzDoyle' }], [
+    { id: 'read', label: 'serve.readIt' },
+    { id: 'later', label: 'serve.later' },
   ]);
   if (answer === 'read') openPhone();
 }
@@ -123,5 +131,5 @@ export async function enteredBackRoom(): Promise<void> {
   const run = session.run;
   if (!run || run.flags['backroom-visited'] === true) return;
   session.update((r) => withFlag(r, 'backroom-visited', true));
-  await say([{ speaker: 'SAM', text: "Doyle's rule: nobody back here but me." }]);
+  await say([{ speaker: 'sp.sam', text: 'serve.backroom' }]);
 }

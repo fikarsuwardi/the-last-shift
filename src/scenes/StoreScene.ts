@@ -251,7 +251,7 @@ export class StoreScene extends RoomScene {
   private addCustomerSpot(visit: Visit): void {
     const id = `customer:${visit.customer}`;
     this.customerSpotId = id;
-    this.addSpot({ id, name: visit.name, location: 'counter', rect: this.personRect(COUNTER_X), text: '' });
+    this.addSpot({ id, name: visit.name, location: 'counter', rect: this.personRect(COUNTER_X) });
   }
 
   private dropCustomerSpot(): void {
@@ -268,7 +268,7 @@ export class StoreScene extends RoomScene {
   }
 
   private chime(): void {
-    cue('chime', '[Door chime]');
+    cue('chime', 'cap.chime');
     this.tweens.killTweensOf(this.doorFlash);
     this.doorFlash.setAlpha(0);
     this.tweens.add({ targets: this.doorFlash, alpha: session.calm ? 0.15 : 0.35, duration: 160, yoyo: true });
@@ -389,8 +389,9 @@ export class StoreScene extends RoomScene {
 
   private addSeatSpot(customer: string, x: number): void {
     const visits = Object.values(VISITS).filter((v) => v.customer === customer);
-    const name = visits[visits.length - 1]?.name ?? customer;
-    this.addSpot({ id: `customer:${customer}`, name, location: nearestLocation(x), rect: this.personRect(x), text: '' });
+    const name = visits[visits.length - 1]?.name;
+    if (!name) return;
+    this.addSpot({ id: `customer:${customer}`, name, location: nearestLocation(x), rect: this.personRect(x) });
   }
 
   private walkSeat(customer: string, image: Phaser.GameObjects.Image, x: number): void {
@@ -488,7 +489,7 @@ export class StoreScene extends RoomScene {
         }
         this.items.set(id, image);
       }
-      if (scanning) this.addSpot({ id: `item:${id}`, name: item.name, location: 'counter', rect: { x, y: ITEM_BOTTOM - size.h, w: size.w, h: size.h }, text: '' });
+      if (scanning) this.addSpot({ id: `item:${id}`, name: item.name, location: 'counter', rect: { x, y: ITEM_BOTTOM - size.h, w: size.w, h: size.h } });
     }
     for (const [id, image] of [...this.items]) {
       if (want.includes(id)) continue;
@@ -513,7 +514,7 @@ export class StoreScene extends RoomScene {
       }
       this.notes.set(id, image);
       const rect = { x: NOTE_SPOT.x, y: NOTE_SPOT.bottom - SLIP_BOX.h, w: SLIP_BOX.w, h: SLIP_BOX.h };
-      this.addSpot({ id: `note:${id}`, name: NOTES[id].name, location: 'counter', rect, text: '' });
+      this.addSpot({ id: `note:${id}`, name: NOTES[id].name, location: 'counter', rect });
     }
     for (const [id, image] of [...this.notes]) {
       if (want.includes(id)) continue;
@@ -540,7 +541,7 @@ export class StoreScene extends RoomScene {
       this.drawPaper(1, marked);
       return;
     }
-    cue('printer', '[Receipt printer]');
+    cue('printer', 'cap.printer');
     this.tweens.addCounter({ from: 0, to: 1, duration: 1600, onUpdate: (t) => this.drawPaper(t.getValue() ?? 1, marked) });
   }
 

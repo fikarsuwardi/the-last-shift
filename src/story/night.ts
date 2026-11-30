@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/text';
 import { withClock, withFlag, type RunState } from '../systems/runState';
 import { CALL_FLAG, callState } from './calls';
 import { openingBeat } from './opening';
@@ -13,7 +14,7 @@ export interface StoryEvent {
   id: string;
   /** Clock minute it happens. */
   at: number;
-  objective: string;
+  objective: TextKey;
   /** Objects that get a ring while it is going on. */
   attention: string[];
   /** Extra state when it starts (a receipt printing, a phone ringing). */
@@ -28,16 +29,16 @@ export interface Step {
   /** Seconds of quiet (no panel open) before it starts by itself. */
   delayS: number;
   /** The counter button that starts it now. */
-  waitLabel: string;
+  waitLabel: TextKey;
   /** The objective once this step is done and the next has not started. */
-  after: string;
+  after: TextKey;
 }
 
 export const EVENTS: Record<string, StoryEvent> = {
   'quiet-print': {
     id: 'quiet-print',
     at: 240,
-    objective: 'The printer is printing by itself.',
+    objective: 'ev.quietPrint',
     attention: ['printer'],
     onStart: (run) => withFlag(run, 'printed:blank-307', true),
     complete: (run) => run.flags['read-receipt:blank-307'] === true,
@@ -45,21 +46,21 @@ export const EVENTS: Record<string, StoryEvent> = {
   'cctv-anomaly': {
     id: 'cctv-anomaly',
     at: 252,
-    objective: 'Something moved on camera 4. Check the CCTV.',
+    objective: 'ev.cctv',
     attention: ['cctv'],
     complete: (run) => run.clues.includes('C6'),
   },
   'locker-note': {
     id: 'locker-note',
     at: 255,
-    objective: 'Check your locker in the back room.',
+    objective: 'ev.locker',
     attention: ['backroom-door', 'br-locker'],
     complete: (run) => run.clues.includes('C7'),
   },
   'doyle-call': {
     id: 'doyle-call',
     at: 275,
-    objective: 'Mr. Doyle is calling.',
+    objective: 'ev.call',
     attention: ['phone'],
     onStart: (run) => withFlag(run, CALL_FLAG, 'ringing'),
     complete: (run) => callState(run) === 'done',
@@ -67,7 +68,7 @@ export const EVENTS: Record<string, StoryEvent> = {
   'last-receipt': {
     id: 'last-receipt',
     at: 285,
-    objective: 'The printer printed one more receipt.',
+    objective: 'ev.last',
     attention: ['printer'],
     onStart: (run) => withFlag(run, 'printed:last-receipt', true),
     complete: (run) => run.flags['read-receipt:last-receipt'] === true,
@@ -75,18 +76,18 @@ export const EVENTS: Record<string, StoryEvent> = {
 };
 
 export const NIGHT: readonly Step[] = [
-  { id: 'daniel-1', kind: 'visit', delayS: 75, waitLabel: 'Wait for a customer', after: 'The receipt is dated tomorrow. Look around, or wait at the counter.' },
-  { id: 'hale-1', kind: 'visit', delayS: 60, waitLabel: 'Wait for the next customer', after: 'Quiet again. Look around, or wait at the counter.' },
-  { id: 'noor', kind: 'visit', delayS: 60, waitLabel: 'Wait for the next customer', after: 'Quiet again. Look around, or wait at the counter.' },
-  { id: 'ray-1', kind: 'visit', delayS: 60, waitLabel: 'Wait for the next customer', after: 'Nearly three. Wait at the counter.' },
-  { id: 'quiet-print', kind: 'event', delayS: 40, waitLabel: 'Wait', after: 'It printed 03:07. Wait.' },
-  { id: 'daniel-2', kind: 'visit', delayS: 4, waitLabel: 'Wait', after: 'He is waiting by the window.' },
-  { id: 'cctv-anomaly', kind: 'event', delayS: 8, waitLabel: 'Wait', after: 'Someone was in the storage room.' },
-  { id: 'locker-note', kind: 'event', delayS: 1, waitLabel: 'Wait', after: 'Your own handwriting. Go back to the store.' },
-  { id: 'hale-2', kind: 'visit', delayS: 6, waitLabel: 'Wait', after: 'Twenty years ago tonight. Look around.' },
-  { id: 'ray-2', kind: 'visit', delayS: 25, waitLabel: 'Wait for the next customer', after: 'Look around. Something else is coming.' },
-  { id: 'doyle-call', kind: 'event', delayS: 15, waitLabel: 'Wait', after: "Whatever is printing, don't read it." },
-  { id: 'last-receipt', kind: 'event', delayS: 30, waitLabel: 'Wait', after: 'Decide.' },
+  { id: 'daniel-1', kind: 'visit', delayS: 75, waitLabel: 'wait.first', after: 'after.daniel1' },
+  { id: 'hale-1', kind: 'visit', delayS: 60, waitLabel: 'wait.next', after: 'after.quiet' },
+  { id: 'noor', kind: 'visit', delayS: 60, waitLabel: 'wait.next', after: 'after.quiet' },
+  { id: 'ray-1', kind: 'visit', delayS: 60, waitLabel: 'wait.next', after: 'after.ray1' },
+  { id: 'quiet-print', kind: 'event', delayS: 40, waitLabel: 'wait.wait', after: 'after.quietPrint' },
+  { id: 'daniel-2', kind: 'visit', delayS: 4, waitLabel: 'wait.wait', after: 'after.daniel2' },
+  { id: 'cctv-anomaly', kind: 'event', delayS: 8, waitLabel: 'wait.wait', after: 'after.cctv' },
+  { id: 'locker-note', kind: 'event', delayS: 1, waitLabel: 'wait.wait', after: 'after.locker' },
+  { id: 'hale-2', kind: 'visit', delayS: 6, waitLabel: 'wait.wait', after: 'after.hale2' },
+  { id: 'ray-2', kind: 'visit', delayS: 25, waitLabel: 'wait.next', after: 'after.ray2' },
+  { id: 'doyle-call', kind: 'event', delayS: 15, waitLabel: 'wait.wait', after: 'after.call' },
+  { id: 'last-receipt', kind: 'event', delayS: 30, waitLabel: 'wait.wait', after: 'obj.decide' },
 ];
 
 export type StepState = 'pending' | 'active' | 'done';

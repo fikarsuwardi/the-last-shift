@@ -1,7 +1,7 @@
 import { COLORS, FONT_DISPLAY, FONT_UI } from '../config';
 import { BACKROOM_STAGE, BR, BR_CLOCK } from '../store/backroom';
 import { FLOOR_Y } from '../store/layout';
-import { fillRect, glow, roundRect, text, vGradient, type Ctx } from './paint';
+import { fillRect, fitText, glow, roundRect, text, vGradient, type Ctx, type Words } from './paint';
 
 /**
  * Placeholder art for the back room: one buzzing tube, concrete floor, lockers, the shift log,
@@ -13,7 +13,7 @@ const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 const W = BACKROOM_STAGE.width;
 const H = BACKROOM_STAGE.height;
 
-export function paintBackroom(ctx: Ctx): void {
+export function paintBackroom(ctx: Ctx, words: Words): void {
   const paper = hex(COLORS.paper);
   const green = hex(COLORS.green);
   const ink = hex(COLORS.text);
@@ -36,7 +36,7 @@ export function paintBackroom(ctx: Ctx): void {
   fillRect(ctx, { x: d.x + d.w - 24, y: d.y + 180, w: 10, h: 30 }, '#c9cfd3');
   fillRect(ctx, { x: d.x + 4, y: FLOOR_Y - 4, w: d.w - 8, h: 4 }, 'rgba(255,233,168,0.9)');
   roundRect(ctx, { x: d.x + 20, y: d.y + 150, w: d.w - 40, h: 22 }, 4, paper);
-  text(ctx, 'TO STORE', d.x + d.w / 2, d.y + 161, `700 12px ${FONT_UI}`, ink);
+  fitText(ctx, words('sign.toStore'), d.x + d.w / 2, d.y + 161, d.w - 48, 700, 12, FONT_UI, ink);
 
   // Lockers: two, yours on the left.
   const l = BR.locker;
@@ -65,7 +65,7 @@ export function paintBackroom(ctx: Ctx): void {
     if (i !== 3) roundRect(ctx, { x: hx - 5, y: k.y + 28, w: 14, h: 22 }, 3, '#c9a24a');
   }
   fillRect(ctx, { x: k.x + 6, y: k.y + 54, w: k.w - 12, h: 12 }, paper);
-  text(ctx, 'FRONT  BACK  CASH  STORAGE', k.x + k.w / 2, k.y + 60, `600 7px ${FONT_UI}`, ink);
+  fitText(ctx, words('sign.hooks'), k.x + k.w / 2, k.y + 60, k.w - 14, 600, 7, FONT_UI, ink);
 
   // The clock, stopped at 3:58.
   const c = BR_CLOCK;

@@ -1,3 +1,4 @@
+import type { TextKey } from './i18n/text';
 import type { LocationId } from './store/hotspots';
 import type { RoomId } from './systems/runState';
 
@@ -9,7 +10,7 @@ export interface BridgeEvents {
   /** The player tapped an object on the canvas. */
   inspect: { id: string };
   /** The pointer is over an object (desktop), or left it (null). Client coordinates. */
-  hover: { name: string; seen: boolean; x: number; y: number } | null;
+  hover: { name: TextKey; seen: boolean; x: number; y: number } | null;
   /** Navigation bar: Counter or Back Room. The store pans or enters; the back room leaves. */
   focus: { location: LocationId };
   /** Go through a door to another room. */

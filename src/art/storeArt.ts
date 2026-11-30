@@ -1,10 +1,11 @@
-import { COLORS, FONT_DISPLAY, FONT_UI, STAGE } from '../config';
+import { COLORS, FONT_DISPLAY, FONT_UI, STAGE, STORE_NAME } from '../config';
 import { DETAIL, FLOOR_Y, LAYOUT, WALL_TOP, type Rect } from '../store/layout';
-import { fillRect, glow, hGradient, roundRect, seeded, text, vGradient, withAlpha, type Ctx } from './paint';
+import { fillRect, fitText, glow, hGradient, roundRect, seeded, text, vGradient, withAlpha, type Ctx, type Words } from './paint';
 
 /**
- * Placeholder art for the store interior, painted once into the `store` texture. Everything is
+ * Placeholder art for the store interior, painted into the `store` texture. Everything is
  * placed from src/store/layout.ts so hotspots line up. Real art can replace the texture later.
+ * The signs are in the player's language: the texture is painted again when it changes.
  */
 
 const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
@@ -24,7 +25,11 @@ const C = {
 
 const HALLWAY_X = 1760;
 
-export function paintStore(ctx: Ctx): void {
+/** The words on the signs, for the painting in progress (set by paintStore). */
+let words: Words = (key) => key;
+
+export function paintStore(ctx: Ctx, signWords: Words): void {
+  words = signWords;
   paintWall(ctx);
   paintCeiling(ctx);
   paintFloor(ctx);
@@ -73,7 +78,7 @@ function paintFloor(ctx: Ctx): void {
   fillRect(ctx, { x: 0, y: FLOOR_Y, w: STAGE.width, h: 3 }, 'rgba(90,60,20,0.25)');
   // Door mat.
   roundRect(ctx, LAYOUT.doorMat, 6, '#1d4f3f');
-  text(ctx, 'WELCOME', LAYOUT.doorMat.x + LAYOUT.doorMat.w / 2, LAYOUT.doorMat.y + LAYOUT.doorMat.h / 2, `700 16px ${FONT_UI}`, 'rgba(247,244,236,0.35)');
+  fitText(ctx, words('sign.welcome'), LAYOUT.doorMat.x + LAYOUT.doorMat.w / 2, LAYOUT.doorMat.y + LAYOUT.doorMat.h / 2, LAYOUT.doorMat.w - 20, 700, 16, FONT_UI, 'rgba(247,244,236,0.35)');
 }
 
 function paintOutside(ctx: Ctx, area: Rect): void {
@@ -159,13 +164,13 @@ function paintEntrance(ctx: Ctx): void {
   ctx.strokeStyle = C.frame;
   ctx.strokeRect(door.x + 8, door.y + 8, door.w - 16, door.h - 8);
   fillRect(ctx, { x: door.x + 18, y: door.y + 250, w: door.w - 36, h: 12 }, '#b8c0c6');
-  text(ctx, 'PUSH', door.x + door.w / 2, door.y + 280, `700 14px ${FONT_UI}`, 'rgba(247,244,236,0.55)');
+  fitText(ctx, words('sign.push'), door.x + door.w / 2, door.y + 280, door.w - 44, 700, 14, FONT_UI, 'rgba(247,244,236,0.55)');
   ctx.beginPath();
   ctx.arc(door.x + door.w / 2, door.y + 110, 32, 0, Math.PI * 2);
   ctx.fillStyle = C.green;
   ctx.fill();
-  text(ctx, 'OPEN', door.x + door.w / 2, door.y + 102, `700 13px ${FONT_UI}`, C.paper);
-  text(ctx, '24 HRS', door.x + door.w / 2, door.y + 119, `700 11px ${FONT_UI}`, C.interior);
+  fitText(ctx, words('sign.open'), door.x + door.w / 2, door.y + 102, 52, 700, 13, FONT_UI, C.paper);
+  fitText(ctx, words('sign.hours'), door.x + door.w / 2, door.y + 119, 52, 700, 11, FONT_UI, C.interior);
   fillRect(ctx, { x: door.x + door.w / 2 - 1, y: door.y - 26, w: 2, h: 18 }, '#7a6a3c');
   ctx.beginPath();
   ctx.moveTo(door.x + door.w / 2 - 12, door.y - 4);
@@ -218,10 +223,10 @@ function paintShelfUnit(ctx: Ctx, r: Rect, seed: number, supplies: boolean): voi
     }
   }
   // Hanging aisle sign.
-  const label = supplies ? 'SUPPLIES' : 'SNACKS';
+  const label = words(supplies ? 'sign.supplies' : 'sign.snacks');
   fillRect(ctx, { x: r.x + r.w / 2 - 1, y: r.y - 70, w: 2, h: 40 }, '#6f787f');
   roundRect(ctx, { x: r.x + r.w / 2 - 70, y: r.y - 40, w: 140, h: 30 }, 6, C.green);
-  text(ctx, label, r.x + r.w / 2, r.y - 25, `700 15px ${FONT_UI}`, C.paper);
+  fitText(ctx, label, r.x + r.w / 2, r.y - 25, 128, 700, 15, FONT_UI, C.paper);
 }
 
 function paintShelves(ctx: Ctx): void {
@@ -234,7 +239,7 @@ function paintFridge(ctx: Ctx): void {
   glow(ctx, f.x + f.w / 2, FLOOR_Y + 30, 220, '#bfe6f5', 0.35, 0.35);
   roundRect(ctx, f, 6, '#dfe5ea', '#9aa6ae', 3);
   roundRect(ctx, { x: f.x + 8, y: f.y + 8, w: f.w - 16, h: 34 }, 4, C.green);
-  text(ctx, 'COLD DRINKS', f.x + f.w / 2, f.y + 25, `700 16px ${FONT_UI}`, C.paper);
+  fitText(ctx, words('sign.cold'), f.x + f.w / 2, f.y + 25, f.w - 32, 700, 16, FONT_UI, C.paper);
   const doorW = (f.w - 24) / 3;
   const rand = seeded(31);
   for (let d = 0; d < 3; d++) {
@@ -261,7 +266,7 @@ function paintFridge(ctx: Ctx): void {
 function paintCounterWall(ctx: Ctx): void {
   const sign = LAYOUT.brandSign;
   roundRect(ctx, sign, 8, C.green, '#155a44', 3);
-  text(ctx, 'EVERGREEN 24', sign.x + sign.w / 2, sign.y + sign.h / 2 + 1, `400 30px ${FONT_DISPLAY}`, C.paper);
+  text(ctx, STORE_NAME, sign.x + sign.w / 2, sign.y + sign.h / 2 + 1, `400 30px ${FONT_DISPLAY}`, C.paper);
   // Back shelf behind the counter: phone cards, batteries, small boxes.
   const b = LAYOUT.backShelf;
   roundRect(ctx, b, 4, '#9b6b45', '#7a5236', 3);
@@ -303,8 +308,9 @@ function paintDoor(ctx: Ctx, r: Rect, body: string, edge: string, label: string)
   ctx.strokeStyle = edge;
   ctx.strokeRect(r.x + 10, r.y + 14, r.w - 20, r.h * 0.38);
   ctx.strokeRect(r.x + 10, r.y + r.h * 0.46, r.w - 20, r.h * 0.46);
-  roundRect(ctx, { x: r.x + r.w / 2 - Math.min(40, r.w / 2 - 6), y: r.y + 40, w: Math.min(80, r.w - 12), h: 26 }, 4, C.paper, '#c8c2b4');
-  text(ctx, label, r.x + r.w / 2, r.y + 54, `700 ${label.length > 6 ? 11 : 13}px ${FONT_UI}`, C.text);
+  const plate = Math.min(80, r.w - 12);
+  roundRect(ctx, { x: r.x + r.w / 2 - Math.min(40, r.w / 2 - 6), y: r.y + 40, w: plate, h: 26 }, 4, C.paper, '#c8c2b4');
+  fitText(ctx, label, r.x + r.w / 2, r.y + 54, plate - 8, 700, label.length > 6 ? 11 : 13, FONT_UI, C.text);
 }
 
 function paintHallway(ctx: Ctx): void {
@@ -313,17 +319,17 @@ function paintHallway(ctx: Ctx): void {
   roundRect(ctx, { x: 1936, y: WALL_TOP + 96, w: 22, h: 26 }, 10, '#fff6d6');
 
   const back = LAYOUT.backroomDoor;
-  paintDoor(ctx, back, '#5f7a6f', '#4a6157', 'STAFF ONLY');
+  paintDoor(ctx, back, '#5f7a6f', '#4a6157', words('sign.staff'));
   roundRect(ctx, { x: back.x + back.w - 22, y: back.y + 170, w: 10, h: 28 }, 3, '#c9cfd3');
 
   const wc = LAYOUT.restroomDoor;
-  paintDoor(ctx, wc, '#9b6b45', '#7a5236', 'WC');
+  paintDoor(ctx, wc, '#9b6b45', '#7a5236', words('sign.wc'));
   roundRect(ctx, { x: wc.x + wc.w - 18, y: wc.y + 160, w: 8, h: 24 }, 3, '#d9c28a');
   // Light leaking under the restroom door.
   fillRect(ctx, { x: wc.x + 6, y: FLOOR_Y - 4, w: wc.w - 12, h: 4 }, 'rgba(255,246,214,0.9)');
 
   const st = LAYOUT.storageDoor;
-  paintDoor(ctx, st, '#626a71', '#4c535a', 'STORAGE');
+  paintDoor(ctx, st, '#626a71', '#4c535a', words('sign.storage'));
   for (let y = st.y + 90; y < st.y + st.h - 10; y += 18) fillRect(ctx, { x: st.x + 6, y, w: st.w - 12, h: 3 }, 'rgba(0,0,0,0.18)');
   // Padlock and hasp.
   fillRect(ctx, { x: st.x + 6, y: st.y + 176, w: 28, h: 10 }, '#9aa1a6');

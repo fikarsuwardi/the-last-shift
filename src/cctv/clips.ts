@@ -1,3 +1,5 @@
+import type { Lang } from '../i18n/lang';
+import type { TextKey } from '../i18n/text';
 import type { ClueId } from '../story/clues';
 import { formatClock } from '../systems/clock';
 import { visitDone } from '../story/visits';
@@ -11,15 +13,16 @@ import type { RunState } from '../systems/runState';
 
 export interface Camera {
   id: number;
+  /** Burned into the feed; the same in every language. */
   label: string;
-  name: string;
+  name: TextKey;
 }
 
 export const CAMERAS: readonly Camera[] = [
-  { id: 0, label: 'CAM 1', name: 'Entrance' },
-  { id: 1, label: 'CAM 2', name: 'Aisle' },
-  { id: 2, label: 'CAM 3', name: 'Counter' },
-  { id: 3, label: 'CAM 4', name: 'Storage' },
+  { id: 0, label: 'CAM 1', name: 'cam.entrance' },
+  { id: 1, label: 'CAM 2', name: 'cam.aisle' },
+  { id: 2, label: 'CAM 3', name: 'cam.counter' },
+  { id: 3, label: 'CAM 4', name: 'cam.storage' },
 ];
 
 /** Position in the feed, 0 to 1 on both axes, at a time in seconds. */
@@ -45,8 +48,8 @@ export interface Detail {
   y: number;
   w: number;
   h: number;
-  title: string;
-  text: string;
+  title: TextKey;
+  text: TextKey;
   /** Tapping it pins this clue. */
   clue?: ClueId;
 }
@@ -57,7 +60,7 @@ export interface Clip {
   /** Clock minute the recording starts (minutes after 11:00 PM; negative is before the shift). */
   at: number;
   seconds: number;
-  title: string;
+  title: TextKey;
   actors: Actor[];
   details: Detail[];
   available: (run: RunState) => boolean;
@@ -69,7 +72,7 @@ export const CLIPS: readonly Clip[] = [
     camera: 0,
     at: -2,
     seconds: 14,
-    title: 'You arrive',
+    title: 'clip.arrival',
     actors: [
       {
         id: 'sam',
@@ -94,8 +97,8 @@ export const CLIPS: readonly Clip[] = [
         y: 0.22,
         w: 0.2,
         h: 0.52,
-        title: 'You look up',
-        text: 'For three seconds you stand still and look straight into the camera. You do not remember doing that.',
+        title: 'clip.arrivalLook',
+        text: 'clip.arrivalLook.text',
       },
     ],
     available: () => true,
@@ -105,7 +108,7 @@ export const CLIPS: readonly Clip[] = [
     camera: 0,
     at: 2,
     seconds: 9,
-    title: 'Man in a blue jacket',
+    title: 'clip.danielIn',
     actors: [
       {
         id: 'daniel',
@@ -125,7 +128,7 @@ export const CLIPS: readonly Clip[] = [
     camera: 2,
     at: 3,
     seconds: 10,
-    title: 'He pays',
+    title: 'clip.danielPay',
     actors: [
       { id: 'you', kind: 'clerk', keys: [{ t: 0, x: 0.56, y: 0.6 }, { t: 10, x: 0.56, y: 0.6 }] },
       { id: 'daniel', kind: 'customer', keys: [{ t: 0, x: 0.16, y: 0.74 }, { t: 10, x: 0.16, y: 0.74 }] },
@@ -139,8 +142,8 @@ export const CLIPS: readonly Clip[] = [
         y: 0.44,
         w: 0.2,
         h: 0.26,
-        title: 'The printer starts early',
-        text: 'The receipt starts printing two seconds before you take his money. Nobody touches the register.',
+        title: 'clip.printerEarly',
+        text: 'clip.printerEarly.text',
       },
     ],
     available: (run) => visitDone(run, 'daniel-1'),
@@ -150,7 +153,7 @@ export const CLIPS: readonly Clip[] = [
     camera: 0,
     at: 4,
     seconds: 12,
-    title: 'He leaves',
+    title: 'clip.danielOut',
     actors: [
       {
         id: 'daniel',
@@ -172,8 +175,8 @@ export const CLIPS: readonly Clip[] = [
         y: 0.24,
         w: 0.2,
         h: 0.5,
-        title: 'He looks back',
-        text: 'In the doorway he stops and looks back at the counter for three seconds. Then he walks into the rain without opening his umbrella.',
+        title: 'clip.looksBack',
+        text: 'clip.looksBack.text',
       },
     ],
     available: (run) => visitDone(run, 'daniel-1'),
@@ -183,7 +186,7 @@ export const CLIPS: readonly Clip[] = [
     camera: 3,
     at: 252,
     seconds: 12,
-    title: 'Someone in the storage room',
+    title: 'clip.storage',
     actors: [
       {
         id: 'figure',
@@ -205,8 +208,8 @@ export const CLIPS: readonly Clip[] = [
         y: 0.14,
         w: 0.28,
         h: 0.56,
-        title: 'Someone in a store vest',
-        text: 'Inside the locked storage room, someone in an Evergreen 24 vest is writing on a receipt roll. At the end they turn their back to the lens. Nobody came in.',
+        title: 'clip.figure',
+        text: 'clip.figure.text',
         clue: 'C6',
       },
     ],
@@ -251,9 +254,9 @@ export function hitDetail(details: readonly Detail[], x: number, y: number): Det
   return details.find((d) => x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h) ?? null;
 }
 
-/** "11:00 PM" plus seconds: "11:00:23 PM". */
-export function stamp(clockMinute: number, seconds: number): string {
-  const base = formatClock(clockMinute + Math.floor(seconds / 60));
+/** The clock plus seconds: "11:00:23 PM" in English, "23:00:23" in Indonesian. */
+export function stamp(clockMinute: number, seconds: number, lang: Lang = 'en'): string {
+  const base = formatClock(clockMinute + Math.floor(seconds / 60), lang);
   const s = String(Math.floor(seconds) % 60).padStart(2, '0');
-  return base.replace(/ (AM|PM)$/, `:${s} $1`);
+  return / (AM|PM)$/.test(base) ? base.replace(/ (AM|PM)$/, `:${s} $1`) : `${base}:${s}`;
 }

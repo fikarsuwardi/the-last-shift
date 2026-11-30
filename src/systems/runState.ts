@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/text';
 import { isLocationId, type LocationId } from '../store/hotspots';
 
 /**
@@ -26,7 +27,7 @@ export interface RunState {
   clock: number;
   /** Current story beat id. */
   beat: string;
-  /** The objective shown in the HUD. */
+  /** The objective as a text key (see src/story/beats.ts). Kept for reference; the HUD works it out again. */
   objective: string;
   /** The room the player is in. */
   room: RoomId;
@@ -42,7 +43,8 @@ export interface RunState {
 }
 
 export const FIRST_BEAT = 'opening-message';
-export const FIRST_OBJECTIVE = 'Check your phone.';
+/** A text key (src/i18n). Saves from before 1.1 hold English text here; the HUD never reads it. */
+export const FIRST_OBJECTIVE: TextKey = 'obj.checkPhone';
 
 function randomId(random: () => number): string {
   let id = '';

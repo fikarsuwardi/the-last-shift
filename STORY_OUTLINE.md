@@ -187,3 +187,7 @@ STAFF: 0412
 - Every beat gives the player something new: a clue, a choice, or a visible change.
 - No gore, no jump scares. Unease comes from small wrong details and quiet.
 - The store name, characters and city are original. No real brands.
+- The game also plays in Bahasa Indonesia (1.1.0). The Indonesian lines live in
+  `src/i18n/id.ts` and follow the same limits; names stay as they are (Mr. and Mrs. become Pak
+  and Bu), and the store's signs and receipts are translated too: DO NOT LET HIM LEAVE is
+  JANGAN BIARKAN DIA PERGI.

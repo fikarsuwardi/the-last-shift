@@ -19,7 +19,9 @@ A narrative mystery, point-and-click, choice-driven browser game. The story itse
 
 ## 2. Target
 
-- International players and live streamers. English only.
+- International players and live streamers. English and Bahasa Indonesia (since 1.1.0): the
+  language follows the browser on a first visit and can be switched any time in Settings or on the
+  title screen.
 - First playthrough 20 to 35 minutes. Replays for other endings are shorter.
 - Desktop first, fully playable on phones in portrait and landscape.
 
@@ -196,10 +198,35 @@ switch. Phaser draws the store, characters and effects.
 - **Close-ups:** paper (logs, schedules, receipts, notes) in the typewriter font with red for the
   detail that matters; lists for shelves; a "NEW CLUE" card with a toast when a clue is found.
 - **Title screen:** THE LAST SHIFT, the tagline, Continue (with time and clue count of the save),
-  New Game, Settings.
+  New Game, Settings, and a small EN / ID switch in the corner.
 
 Readability: body text at least 16 px on phones (18 px in Streamer Mode), high contrast on dark
 panels, important clue text in danger red on paper white.
+
+## 7b. Languages (1.1.0)
+
+The game speaks English and Bahasa Indonesia. Every word the player reads is a key in a table per
+language (`src/i18n/en.ts`, `src/i18n/id.ts`); story data holds only keys, so the story stays one
+set of data and a third language is one more table.
+
+- **Choosing:** a first visit follows the browser (`id` plays in Indonesian, anything else in
+  English). Settings has a Language row; the title screen has an EN / ID switch in its corner. The
+  choice is saved with the settings.
+- **Switching mid-shift:** everything on screen changes at once without a reload: the HUD, the
+  objective (worked out again from the run), the navigation, the signs painted in the store and the
+  back room. An open panel (Settings) opens again in the new language. Saves do not change.
+- **What is translated:** the UI, objectives, every line of dialogue and narration, choices,
+  captions, phone messages, receipts, notes and slips, CCTV text, clue cards, the endings, the
+  title screen, the store's signs.
+- **What is not:** the game's name, the store's name (Evergreen 24), the cast's names, the CAM
+  labels on the feeds, brand names on packaging (RAPID PARCEL). Mr. and Mrs. become Pak and Bu.
+- **Voice in Indonesian:** narration says "kamu" to the player; Sam says "saya" to customers and
+  to Mr. Doyle; Mrs. Hale calls Sam "Nak"; Noor and Ray speak casually ("nggak", "Kak"). Times use
+  the 24 hour clock (03:07, 23:00), as Indonesian receipts and phones do; money keeps the dollar
+  sign with a decimal comma ($2,95), since the store is in a city that pays in dollars.
+- **The page itself:** `index.html` stays English, because search engines and link previews read
+  it without running the game and English reaches the most players. Once the game runs, the tab
+  title, the description and `<html lang>` follow the chosen language.
 
 ## 8. Streamer Mode
 
@@ -285,3 +312,5 @@ Made during Milestone 1 and open for review:
 3. Store name **Evergreen 24**, player name **Sam**, staff ID **0412**.
 4. The mystery's answer and the three endings in STORY_OUTLINE.md.
 5. HTML for the UI, Phaser for the store.
+6. Two languages from 1.1.0: English (source) and Bahasa Indonesia, picked by the browser at
+   first and switchable any time (owner's request, 2026-11-30).

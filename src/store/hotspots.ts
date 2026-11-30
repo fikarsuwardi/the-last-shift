@@ -1,22 +1,23 @@
+import type { TextKey } from '../i18n/text';
 import { LAYOUT, type Rect } from './layout';
 
 /** Places the view can move to. Each has the x the camera centers on. */
 export type LocationId = 'entrance' | 'aisle' | 'fridge' | 'counter' | 'cctv' | 'backroom';
 
 export interface Place {
-  label: string;
+  label: TextKey;
   focusX: number;
 }
 
 export const LOCATIONS: Record<LocationId, Place> = {
-  entrance: { label: 'Entrance', focusX: 250 },
-  aisle: { label: 'Shelves', focusX: 760 },
-  fridge: { label: 'Fridge', focusX: 1150 },
+  entrance: { label: 'loc.entrance', focusX: 250 },
+  aisle: { label: 'loc.aisle', focusX: 760 },
+  fridge: { label: 'loc.fridge', focusX: 1150 },
   // Wide enough on a portrait phone to show a customer at the end of the counter, the register,
   // the printer and the phone together.
-  counter: { label: 'Counter', focusX: 1400 },
-  cctv: { label: 'CCTV', focusX: 1700 },
-  backroom: { label: 'Back Room', focusX: 1950 },
+  counter: { label: 'loc.counter', focusX: 1400 },
+  cctv: { label: 'loc.cctv', focusX: 1700 },
+  backroom: { label: 'loc.backroom', focusX: 1950 },
 };
 
 export const LOCATION_IDS = Object.keys(LOCATIONS) as LocationId[];
@@ -28,111 +29,112 @@ export function isLocationId(value: unknown): value is LocationId {
 /** An object the player can inspect. */
 export interface Hotspot {
   id: string;
-  name: string;
+  /** Name on hover and on the close-up (a key in src/i18n). */
+  name: TextKey;
   location: LocationId;
   rect: Rect;
-  /** What the player sees when inspecting it (Milestone 1 placeholder copy, short on purpose). */
-  text: string;
+  /** What the player sees when inspecting it. Objects that come and go have none. */
+  text?: TextKey;
 }
 
 export const HOTSPOTS: readonly Hotspot[] = [
   {
     id: 'front-door',
-    name: 'Front door',
+    name: 'spot.frontDoor',
     location: 'entrance',
     rect: LAYOUT.door,
-    text: 'A brass chime hangs above the glass. Rain runs down it in thin, slow lines.',
+    text: 'spot.frontDoor.text',
   },
   {
     id: 'windows',
-    name: 'Windows',
+    name: 'spot.windows',
     location: 'entrance',
     rect: LAYOUT.window,
-    text: 'The street is empty. Across the crossing, a traffic light blinks yellow for nobody.',
+    text: 'spot.windows.text',
   },
   {
     id: 'shelf-snacks',
-    name: 'Snack shelf',
+    name: 'spot.snacks',
     location: 'aisle',
     rect: LAYOUT.shelfA,
-    text: 'Chips, instant noodles, chocolate. Every label faces forward. You did that at 10:40.',
+    text: 'spot.snacks.text',
   },
   {
     id: 'shelf-supplies',
-    name: 'Supplies shelf',
+    name: 'spot.supplies',
     location: 'aisle',
     rect: LAYOUT.shelfB,
-    text: 'Batteries, umbrellas, a small first aid corner. Three flashlights on the hook.',
+    text: 'spot.supplies.text',
   },
   {
     id: 'fridge',
-    name: 'Refrigerator',
+    name: 'spot.fridge',
     location: 'fridge',
     rect: LAYOUT.fridge,
-    text: 'Cold drinks hum behind the glass. The middle door never quite closes.',
+    text: 'spot.fridge.text',
   },
   {
     id: 'counter',
-    name: 'Counter',
+    name: 'spot.counter',
     location: 'counter',
     rect: { x: LAYOUT.counter.x, y: LAYOUT.counter.y + 30, w: LAYOUT.counter.w, h: LAYOUT.counter.h - 30 },
-    text: 'Wiped twice already. A pale ring where someone set down a hot coffee.',
+    text: 'spot.counter.text',
   },
   {
     id: 'register',
-    name: 'Register',
+    name: 'spot.register',
     location: 'counter',
     rect: LAYOUT.register,
-    text: 'Logged in: SAM 0412. The drawer sticks if you push it too fast.',
+    text: 'spot.register.text',
   },
   {
     id: 'printer',
-    name: 'Receipt printer',
+    name: 'spot.printer',
     location: 'counter',
     rect: LAYOUT.printer,
-    text: 'An old thermal printer, roll half full. It ticks now and then, even when nobody buys anything.',
+    text: 'spot.printer.text',
   },
   {
     id: 'phone',
-    name: 'Phone',
+    name: 'spot.phone',
     location: 'counter',
     rect: LAYOUT.phone,
-    text: 'Your phone, charging behind the counter. No new messages.',
+    text: 'spot.phone.text',
   },
   {
     id: 'clock',
-    name: 'Wall clock',
+    name: 'spot.clock',
     location: 'counter',
     rect: LAYOUT.clock,
-    text: 'It ticks loudly when the store is empty. Your shift ends at 4:00 AM.',
+    text: 'spot.clock.text',
   },
   {
     id: 'cctv',
-    name: 'CCTV monitor',
+    name: 'spot.cctv',
     location: 'cctv',
     rect: LAYOUT.cctv,
-    text: 'Four small feeds: entrance, aisle, counter, storage. The storage feed is mostly static.',
+    text: 'spot.cctv.text',
   },
   {
     id: 'backroom-door',
-    name: 'Back room',
+    name: 'spot.backroomDoor',
     location: 'backroom',
     rect: LAYOUT.backroomDoor,
-    text: 'STAFF ONLY. Mr. Doyle\'s rule: nobody goes in there but you.',
+    text: 'spot.backroomDoor.text',
   },
   {
     id: 'restroom-door',
-    name: 'Staff restroom',
+    name: 'spot.restroom',
     location: 'backroom',
     rect: LAYOUT.restroomDoor,
-    text: 'The light inside buzzes. The lock has been broken for as long as you have worked here.',
+    text: 'spot.restroom.text',
   },
   {
     id: 'storage-door',
-    name: 'Storage',
+    name: 'spot.storage',
     location: 'backroom',
     rect: LAYOUT.storageDoor,
-    text: 'Locked. The key is not on your ring. Mr. Doyle keeps it, or says he does.',
+    text: 'spot.storage.text',
   },
 ];
 

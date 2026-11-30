@@ -1,11 +1,13 @@
 import { CORE_CLUES, DEBUG } from '../config';
 import { CLUES, CORE_IDS, clueById, coreFound, linkedFound, type ClueId } from '../story/clues';
+import { txt } from '../i18n/text';
 import { receiptForClue } from '../story/receipts';
 import { withClue, withFlag } from '../systems/runState';
 import { session } from '../systems/session';
 import { h } from './dom';
 import { openPanel } from './panels';
 import { openReceipt } from './receipt';
+import { t } from './text';
 
 /** How many clues the player had when they last opened the board (for the "new" dot). */
 export const BOARD_SEEN = 'board-seen';
@@ -37,7 +39,7 @@ export function openClueBoard(): void {
   const coreGrid = h('div', { class: 'board-grid' });
   const extraFound = CLUES.filter((c) => !c.core && found.includes(c.id));
   const extraGrid = h('div', { class: 'board-grid' });
-  const detail = h('div', { class: 'board-detail', 'aria-live': 'polite' }, found.length ? 'Tap a card to read it.' : 'Nothing pinned yet. Anything strange you find tonight will be pinned here.');
+  const detail = h('div', { class: 'board-detail', 'aria-live': 'polite' }, t(found.length ? 'board.tapCard' : 'board.empty'));
   const cards = new Map<ClueId, HTMLButtonElement>();
 
   const card = (id: ClueId): HTMLButtonElement => {
@@ -46,15 +48,15 @@ export function openClueBoard(): void {
       'button',
       { type: 'button', class: `board-card${clue.core ? '' : ' extra'}`, onclick: () => select(id) },
       h('span', { class: 'board-card-id' }, id),
-      h('span', { class: 'board-card-title' }, clue.title),
-      isNew(id) ? h('span', { class: 'board-card-new' }, 'NEW') : null,
+      h('span', { class: 'board-card-title' }, t(clue.title)),
+      isNew(id) ? h('span', { class: 'board-card-new' }, t('board.new')) : null,
     );
     cards.set(id, el);
     return el;
   };
 
   for (const id of CORE_IDS) {
-    coreGrid.append(found.includes(id) ? card(id) : h('div', { class: 'board-slot', 'aria-label': 'Not found yet' }, '?'));
+    coreGrid.append(found.includes(id) ? card(id) : h('div', { class: 'board-slot', 'aria-label': t('board.notFound') }, '?'));
   }
   for (const c of extraFound) extraGrid.append(card(c.id));
 
@@ -90,15 +92,18 @@ export function openClueBoard(): void {
       el.classList.toggle('selected', cid === id);
       el.classList.toggle('linked', linked.includes(cid));
     }
-    detail.replaceChildren(h('strong', {}, clue.title), h('p', {}, clue.text));
-    if (linked.length) detail.append(h('p', { class: 'board-connected' }, `Connected to: ${linked.map((l) => clueById(l)!.title).join(', ')}`));
+    detail.replaceChildren(h('strong', {}, t(clue.title)), h('p', {}, t(clue.text)));
+    if (linked.length) {
+      const list = linked.map((l) => t(clueById(l)!.title)).join(', ');
+      detail.append(h('p', { class: 'board-connected' }, t(txt('board.connected', { list }))));
+    }
     const receipt = receiptForClue(id);
-    if (receipt) detail.append(h('button', { type: 'button', class: 'button', onclick: () => openReceipt(receipt.id) }, 'View the receipt'));
+    if (receipt) detail.append(h('button', { type: 'button', class: 'button', onclick: () => openReceipt(receipt.id) }, t('board.viewReceipt')));
     drawLines(id, linked);
   };
 
   wrap.append(svg, coreGrid);
-  if (extraFound.length) wrap.append(h('div', { class: 'board-section' }, 'Extra findings'), extraGrid);
+  if (extraFound.length) wrap.append(h('div', { class: 'board-section' }, t('board.extra')), extraGrid);
 
   const debugUnlock = DEBUG
     ? h('button', {
@@ -108,12 +113,16 @@ export function openClueBoard(): void {
           session.update((r) => CLUES.reduce((acc, c) => withClue(acc, c.id), r));
           openClueBoard();
         },
-      }, 'Debug: pin every clue')
+      }, t('board.debug'))
     : null;
 
   openPanel({
-    tag: `${coreFound(found)}/${CORE_CLUES} clues${extraFound.length ? ` · ${extraFound.length} extra` : ''}`,
-    title: 'Clue board',
+    tag: t(
+      extraFound.length
+        ? txt('board.tagExtra', { n: coreFound(found), total: CORE_CLUES, extra: extraFound.length })
+        : txt('board.tag', { n: coreFound(found), total: CORE_CLUES }),
+    ),
+    title: t('board.title'),
     className: 'board',
     body: [wrap, detail, debugUnlock],
   });

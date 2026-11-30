@@ -3,7 +3,9 @@
 - This is a standalone browser game project: The Last Shift.
 - Use TypeScript and Phaser 4 with Vite.
 - Desktop first, fully playable on mobile (portrait and landscape).
-- English for all player-facing text, UI, story, comments, documentation and SEO copy.
+- Two languages for everything the player reads: English (the source) and Bahasa Indonesia, as
+  tables in `src/i18n/`. Comments, documentation and the static SEO copy in `index.html` stay
+  English.
 - Build in small, testable milestones. After each one: run the project, give the owner an exact
   manual test checklist, and wait for explicit approval before the next milestone.
 - Do not add ads, analytics, login, backend, payments or monetization unless the owner asks.
@@ -18,8 +20,8 @@
 
 - Never use em dashes or en dashes anywhere (code, comments, docs, UI text, story text, commit
   messages). Use a comma, colon, full stop or parentheses instead.
-- Chat with the owner (Fikar) in Bahasa Indonesia. Code, comments, docs and game text stay in
-  English.
+- Chat with the owner (Fikar) in Bahasa Indonesia. Code, comments and docs stay in English; game
+  text lives in both language tables (see Architecture, Text).
 - Work only inside this folder. Do not create or modify any other project.
 - Since 2026-11-27 (after 1.0.0) the owner wants the work done without questions: test, fix,
   commit and deploy on your own, then report what was done. Still no ads, analytics, login,
@@ -53,6 +55,24 @@ desktop and a portrait phone size).
 
 - `src/config.ts` is the single source for stage size, palette, fonts and flags. Do not hard-code
   colors or magic numbers in scenes.
+- Text (since 1.1.0): every word the player reads is a key in `src/i18n/en.ts` (English, the
+  source) and `src/i18n/id.ts` (Bahasa Indonesia, exactly the same keys; TypeScript and
+  `src/i18n/i18n.test.ts` check that none is missing or unused, the `{slots}` match, lines stay
+  short, no dash appears and names stay the same). Story data and pure logic hold only keys
+  (`TextKey`) or references (`TextRef`: `txt(key, params)` with plain values, `{ t: key }`,
+  `{ clock }`, `{ money }`, or `{ raw }` for text that is the same in every language). The UI writes
+  them with `t()` from `src/ui/text.ts` in `session.lang`. Never put words in scenes or story files:
+  add a key to both tables. Clock times are 12 hour in English and 24 hour in Indonesian
+  (`formatClock(minute, lang)`); money is `$2.95` or `$2,95`. Names (Evergreen 24, the cast) are
+  never translated; Mr. and Mrs. become Pak and Bu.
+- Language: saved in `tls:settings` (`language`); a first visit, or settings from before 1.1, take
+  it from `navigator.language` (`id` is Indonesian, anything else English). Settings and the title
+  screen corner switch it; `setLanguage` in `src/ui/language.ts` saves it and updates
+  `<html lang>`, the tab title and the description (index.html stays English for search engines
+  and link previews). The HUD rebuilds itself, the signs painted into the `store` and `backroom`
+  textures are repainted (`repaintSigns` in `src/art/textures.ts`), and an open panel is opened
+  again. The HUD works the objective out from the run (`objectiveFor`), so `run.objective` (a key
+  now, English text in older saves) is never shown.
 - Layout: `index.html` has three rows: `#hud-top`, `#stage`, `#hud-nav`. The Phaser canvas lives
   in `#stage` and is resized by `src/display.ts` (ResizeObserver) at `RENDER_SCALE` (device pixel
   ratio, up to 2). Scenes work in world units and read the canvas size from `this.scale`.
@@ -89,12 +109,14 @@ desktop and a portrait phone size).
   (current run plus settings, saves on every change and notifies the UI).
 - Pure logic (clock, camera, save, run state, hotspot data) has no Phaser import and has unit
   tests in `src/**/*.test.ts`.
-- Placeholder art is painted with Canvas 2D in `src/art/` into textures (`store`, `title`, ...).
-  Replace them later by loading real images under the same keys.
+- Placeholder art is painted with Canvas 2D in `src/art/` into textures listed in
+  `src/art/textures.ts` (`store`, `title`, ...). Replace them later by loading real images under the
+  same keys (signs with words would then need one image per language).
 - Streamer Mode and Reduce flashing are classes on `<html>` (`streamer`, `calm`), set by
   `applySettings` in `src/ui/settings.ts`. New flashing or flickering effects must check
   `session.calm`.
-- Sound: every sound cue goes with a caption through `cue(sound, text)` in `src/ui/feedback.ts`.
+- Sound: every sound cue goes with a caption through `cue(sound, text)` in `src/ui/feedback.ts`
+  (the caption is a text key, `cap.*`).
   Nothing may play before the first tap; the engine (`audio` in `src/audio/sound.ts`) enforces
   it. Rooms set their background with `audio.setAmbience`.
 - Avoid naming Scene class fields or methods after Scene properties (`input`, `events`, `time`,

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CLIPS, clipsFor } from '../cctv/clips';
+import { LANGS } from '../i18n/lang';
+import { tr, type TextRef } from '../i18n/text';
+import { formatClock } from '../systems/clock';
 import { BACKROOM_HOTSPOTS, BACKROOM_STAGE } from '../store/backroom';
 import { newRun, parseRun, withClue, withFlag, type RunState } from '../systems/runState';
 import { attentionFor, syncStory } from './beats';
@@ -54,6 +57,9 @@ import {
 } from './visits';
 
 const DASH = /[\u2013\u2014]/;
+
+/** A text key or reference (the objective in a run is a key) in English, for readable tests. */
+const en = (ref: TextRef | string | undefined): string => tr('en', ref as TextRef);
 
 /** The opening done: message read, counter wiped. */
 function readyForCustomer(): RunState {
@@ -129,10 +135,12 @@ describe('clues', () => {
   it('has the nine core clues and six optional ones from the outline', () => {
     expect(CORE_IDS).toEqual(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9']);
     expect(CLUES.filter((c) => !c.core)).toHaveLength(6);
-    for (const c of CLUES) {
-      expect(c.title.length).toBeLessThanOrEqual(48);
-      expect(c.text.length).toBeLessThanOrEqual(200);
-      expect(`${c.title} ${c.text}`).not.toMatch(DASH);
+    for (const lang of LANGS) {
+      for (const c of CLUES) {
+        expect(tr(lang, c.title).length).toBeLessThanOrEqual(48);
+        expect(tr(lang, c.text).length).toBeLessThanOrEqual(200);
+        expect(`${tr(lang, c.title)} ${tr(lang, c.text)}`).not.toMatch(DASH);
+      }
     }
   });
 
@@ -156,7 +164,7 @@ describe('opening', () => {
     run = syncStory(markAllRead(run));
     expect(attentionFor(run)).toEqual(['counter']);
     run = syncStory(wipeCounter(run));
-    expect(run.objective).toMatch(/wait at the counter/);
+    expect(en(run.objective)).toMatch(/wait at the counter/);
     expect(attentionFor(run)).toEqual(['counter']);
     expect(canStartNext(run)).toBe(true);
     expect(nextStep(run)?.id).toBe('daniel-1');
@@ -211,8 +219,8 @@ describe('phone', () => {
     expect(done.choices['doyle-call']).toBe('storage');
   });
 
-  it('has no dashes in any message', () => {
-    for (const m of MESSAGES) expect(m.lines.join(' ')).not.toMatch(DASH);
+  it('has no dashes in any message, in any language', () => {
+    for (const lang of LANGS) for (const m of MESSAGES) expect(m.lines.map((line) => tr(lang, line)).join(' ')).not.toMatch(DASH);
   });
 });
 
@@ -221,7 +229,7 @@ describe('the night', () => {
     const run = playNight();
     expect(nightOver(run)).toBe(true);
     expect(run.clock).toBe(285);
-    expect(run.objective).toBe('Decide.');
+    expect(en(run.objective)).toBe('Decide.');
     expect(CORE_IDS.every((id) => run.clues.includes(id))).toBe(true);
     expect(seatOf(run, 'daniel')).not.toBeNull();
   });
@@ -267,14 +275,14 @@ describe('visits', () => {
     expect(phaseOf(run)).toBe('arriving');
     expect(run.clock).toBe(2);
     run = syncStory(greeted(arrived(run)));
-    expect(run.objective).toBe('Scan the items on the counter.');
+    expect(en(run.objective)).toBe('Scan the items on the counter.');
     expect(attentionFor(run)).toEqual(['item:gum', 'item:coffee']);
     run = syncStory(scanItem(scanItem(run, 'gum'), 'coffee'));
     expect(attentionFor(run)).toEqual(['register']);
     run = syncStory(pay(run));
     expect(run.clues).toContain('C2');
     run = syncStory(left(talked(run, 'why')));
-    expect(run.objective).toBe('Read the receipt.');
+    expect(en(run.objective)).toBe('Read the receipt.');
     expect(attentionFor(run)).toEqual(['printer']);
     expect(interactionFor('printer', run)).toEqual({ kind: 'receipt', receipt: 'daniel-1' });
     run = syncStory(readReceipt(run, 'daniel-1'));
@@ -376,33 +384,45 @@ describe('interactions', () => {
 });
 
 describe('writing', () => {
-  it('keeps every line short and free of dashes', () => {
-    const lines: string[] = [];
-    for (const visit of Object.values(VISITS)) {
-      const talk = talkOf(newRun(0), visit);
-      const after = Array.isArray(talk.after) ? talk.after : Object.values(talk.after ?? {}).flat();
-      for (const line of [...visit.greet, ...visit.waiting, ...talk.lines, ...after, ...(visit.decide?.lines ?? []), ...(visit.decide?.ask?.lines ?? [])]) lines.push(line.text);
-      for (const choice of [...(talk.choices ?? []), ...(visit.decide?.choices ?? [])]) {
-        expect(choice.label.length).toBeLessThanOrEqual(40);
-        lines.push(choice.label);
+  it('keeps every line short and free of dashes, in every language', () => {
+    for (const lang of LANGS) {
+      const lines: string[] = [];
+      for (const visit of Object.values(VISITS)) {
+        for (const run of [newRun(0), { ...newRun(0), choices: { 'daniel-2': 'refuse' } }]) {
+          const talk = talkOf(run, visit);
+          const after = Array.isArray(talk.after) ? talk.after : Object.values(talk.after ?? {}).flat();
+          for (const line of [...visit.greet, ...visit.waiting, ...talk.lines, ...after, ...(visit.decide?.lines ?? []), ...(visit.decide?.ask?.lines ?? [])]) {
+            lines.push(tr(lang, line.text));
+          }
+          for (const choice of [...(talk.choices ?? []), ...(visit.decide?.choices ?? [])]) {
+            expect(tr(lang, choice.label).length).toBeLessThanOrEqual(40);
+            lines.push(tr(lang, choice.label));
+          }
+        }
+      }
+      for (const text of lines) {
+        expect(text).not.toMatch(DASH);
+        expect(text.length).toBeLessThanOrEqual(140);
+      }
+      for (const r of Object.values(RECEIPTS)) {
+        const words = [r.date, r.paid, r.note, r.context, ...r.items.map((i) => i.name), ...(r.blank ?? [])].filter((w): w is TextRef => w !== undefined);
+        for (const w of words) expect(tr(lang, w)).not.toMatch(DASH);
+      }
+      for (const n of Object.values(NOTES)) {
+        for (const w of [n.name, n.paper.heading, n.paper.footer, ...n.paper.rows.map((row) => row.text)]) if (w) expect(tr(lang, w)).not.toMatch(DASH);
       }
     }
-    for (const text of lines) {
-      expect(text).not.toMatch(DASH);
-      expect(text.length).toBeLessThanOrEqual(140);
-    }
-    for (const r of Object.values(RECEIPTS)) expect(JSON.stringify(r)).not.toMatch(DASH);
-    for (const n of Object.values(NOTES)) expect(JSON.stringify(n)).not.toMatch(DASH);
   });
 });
 
 describe('receipts and recordings', () => {
   it('prints the first receipt exactly as the brief describes it', () => {
     const r = RECEIPTS['daniel-1'];
-    expect(r.date).toBe('TOMORROW');
-    expect(r.time).toBe('03:07 AM');
-    expect(r.items.map((i) => i.name)).toEqual(['Bandages', 'Flashlight', 'Bottled water']);
-    expect(r.note).toBe('DO NOT LET HIM LEAVE');
+    expect(en(r.date)).toBe('TOMORROW');
+    expect(formatClock(r.time!)).toBe('03:07 AM');
+    expect(r.items.map((i) => en(i.name))).toEqual(['Bandages', 'Flashlight', 'Bottled water']);
+    expect(en(r.note)).toBe('DO NOT LET HIM LEAVE');
+    expect(tr('id', r.note!)).toBe('JANGAN BIARKAN DIA PERGI');
     expect(r.total).toBeCloseTo(r.items.reduce((sum, i) => sum + i.price, 0));
     expect(receiptForClue('C1')?.id).toBe('daniel-1');
     expect(Number(RECEIPTS['hale-1'].number)).toBeLessThan(Number(r.number));
@@ -416,7 +436,7 @@ describe('receipts and recordings', () => {
     const cam4 = clipsFor(after, 3);
     expect(cam4.map((c) => c.id)).toEqual(['storage-312']);
     expect(cam4[0].details.some((d) => d.clue === 'C6')).toBe(true);
-    for (const clip of CLIPS) for (const d of clip.details) expect(`${d.title} ${d.text}`).not.toMatch(DASH);
+    for (const lang of LANGS) for (const clip of CLIPS) for (const d of clip.details) expect(`${tr(lang, d.title)} ${tr(lang, d.text)}`).not.toMatch(DASH);
   });
 });
 
@@ -449,12 +469,12 @@ describe('act 3 and the endings', () => {
   it('walks him to the door at 3:50, and Ray back to his van if he rested', () => {
     const rested = syncStory(continueNight(playNight({ talk: { 'ray-2': 'rest' } })));
     expect(rested.clock).toBe(FINALE_AT);
-    expect(rested.objective).toBe('He is leaving. Decide.');
+    expect(en(rested.objective)).toBe('He is leaving. Decide.');
     expect(seatOf(rested, 'daniel')).toBe(376);
     expect(seatOf(rested, 'ray')).toBeNull();
-    expect(standLines(rested)[0].text).toContain('Ray');
+    expect(en(standLines(rested)[0].text)).toContain('Ray');
     const drove = syncStory(continueNight(playNight({ talk: { 'ray-2': 'home' } })));
-    expect(standLines(drove)[0].speaker).toBe('MAN IN THE BLUE JACKET');
+    expect(en(standLines(drove)[0].speaker)).toBe('MAN IN THE BLUE JACKET');
     expect(chooseEnding(rested, 'show')).toBe(rested);
   });
 
@@ -468,9 +488,9 @@ describe('act 3 and the endings', () => {
             const run = playFinale(night, choice.id);
             expect(endingOf(run)).toBe(expected[choice.id]);
             expect(finaleState(run)).toBe('over');
-            expect(run.objective).toBe('The shift is over.');
+            expect(en(run.objective)).toBe('The shift is over.');
             expect(run.clock).toBe(choice.id === 'loop' ? 0 : END_AT);
-            expect(choiceSummary(run).map((r) => r.label)).toEqual(['Daniel, 3:07 AM', 'Mrs. Hale, 3:20 AM', 'Ray, 3:30 AM', 'Mr. Doyle, 3:35 AM', '3:50 AM']);
+            expect(choiceSummary(run).map((r) => en(r.label))).toEqual(['Daniel, 3:07 AM', 'Mrs. Hale, 3:20 AM', 'Ray, 3:30 AM', 'Mr. Doyle, 3:35 AM', '3:50 AM']);
             const ending = ENDINGS[endingOf(run)!];
             expect(ending.beats(run).length).toBeGreaterThan(2);
             expect(ending.epilogue(run).length).toBeGreaterThanOrEqual(3);
@@ -492,7 +512,10 @@ describe('act 3 and the endings', () => {
   });
 
   it('varies the endings by what happened to Ray and to the bag', () => {
-    const text = (run: RunState): string => JSON.stringify([ENDINGS[endingOf(run)!].beats(run), ENDINGS[endingOf(run)!].epilogue(run)]);
+    const text = (run: RunState): string => {
+      const ending = ENDINGS[endingOf(run)!];
+      return [...ending.beats(run).flatMap((b) => b.lines.map((l) => en(l.text))), ...ending.epilogue(run).map(en)].join(' ');
+    };
     const rest = playFinale(playNight({ decide: 'serve', talk: { 'ray-2': 'rest' } }), 'show');
     const drinks = playFinale(playNight({ decide: 'refuse', talk: { 'ray-2': 'drinks' } }), 'show');
     expect(text(rest)).toContain('unhurt');
@@ -506,15 +529,23 @@ describe('act 3 and the endings', () => {
       for (const ray of ['rest', 'home']) {
         const night = playNight({ decide, talk: { 'ray-2': ray } });
         for (const choice of FINAL_CHOICES) {
-          expect(choice.label.length).toBeLessThanOrEqual(40);
           const run = playFinale(night, choice.id);
           const ending = ENDINGS[endingOf(run)!];
-          const lines = [...ending.beats(run).flatMap((b) => b.lines.map((l) => l.text)), ending.lastLine, ...ending.epilogue(run), ...standLines(run).map((l) => l.text)];
-          for (const line of lines) {
-            expect(line).not.toMatch(DASH);
-            expect(line.length).toBeLessThanOrEqual(90);
+          for (const lang of LANGS) {
+            expect(tr(lang, choice.label).length).toBeLessThanOrEqual(40);
+            const refs: TextRef[] = [
+              ...ending.beats(run).flatMap((b) => b.lines.map((l) => l.text)),
+              ending.lastLine,
+              ...ending.epilogue(run),
+              ...standLines(run).map((l) => l.text),
+            ];
+            for (const ref of refs) {
+              const line = tr(lang, ref);
+              expect(line).not.toMatch(DASH);
+              expect(line.length).toBeLessThanOrEqual(90);
+            }
+            for (const row of choiceSummary(run)) expect(row.text.map((k) => tr(lang, k)).join(' ')).not.toMatch(DASH);
           }
-          for (const row of choiceSummary(run)) expect(row.text).not.toMatch(DASH);
         }
       }
     }

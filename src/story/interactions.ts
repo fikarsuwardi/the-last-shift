@@ -1,9 +1,9 @@
 import { BACKROOM_HOTSPOTS } from '../store/backroom';
 import { HOTSPOTS, LOCATIONS, type Hotspot } from '../store/hotspots';
-import { formatClock } from '../systems/clock';
+import { txt, type TextKey, type TextRef } from '../i18n/text';
 import type { RoomId, RunState } from '../systems/runState';
 import type { ClueId } from './clues';
-import { ITEMS, money } from './items';
+import { ITEMS } from './items';
 import { canStartFinale } from './finale';
 import { canStartNext, nextStep } from './night';
 import { NOTES } from './notes';
@@ -14,11 +14,12 @@ import { currentVisit, latestReceipt, phaseOf, receiptToRead, seatOf } from './v
 
 /**
  * What tapping an object does, given the state of the night. Pure: the UI shows the result and
- * applies actions. Story content goes here (or in the data files), not in the scenes.
+ * applies actions. Story content goes here (or in the data files), not in the scenes. Every text
+ * is a key or reference into src/i18n; the UI writes it in the player's language.
  */
 
 export interface PaperRow {
-  text: string;
+  text: TextRef;
   /** Red: the detail that matters. */
   mark?: boolean;
   /** Pale: crossed out, written small, or empty. */
@@ -28,26 +29,26 @@ export interface PaperRow {
 /** Something written or printed, shown as a paper close-up. */
 export interface Paper {
   kind: 'log' | 'schedule' | 'receipt' | 'note';
-  heading: string;
+  heading?: TextKey;
   rows: PaperRow[];
-  footer?: string;
+  footer?: TextKey;
 }
 
 export type ActionId = 'wipe-counter' | 'wait-customer' | 'fetch-item';
 
 export interface InspectAction {
   id: ActionId;
-  label: string;
+  label: TextKey;
 }
 
 export type Interaction =
   | {
       kind: 'inspect';
-      tag: string;
-      title: string;
-      lines: string[];
+      tag: TextKey;
+      title: TextKey;
+      lines: TextRef[];
       /** A close-up list (shelves, fridge). */
-      list?: string[];
+      list?: TextKey[];
       paper?: Paper;
       clues?: ClueId[];
       actions?: InspectAction[];
@@ -57,7 +58,7 @@ export type Interaction =
   | { kind: 'open'; view: 'phone' | 'cctv' }
   | { kind: 'enter'; room: RoomId }
   /** An item on the counter: scan it. */
-  | { kind: 'scan'; item: string; label: string }
+  | { kind: 'scan'; item: string; label: TextRef }
   /** The register while a customer is paying. */
   | { kind: 'pay' }
   | { kind: 'receipt'; receipt: string }
@@ -71,7 +72,7 @@ export function anyHotspot(id: string): Hotspot | undefined {
 }
 
 function inspect(spot: Hotspot, extra: Partial<Extract<Interaction, { kind: 'inspect' }>> = {}): Interaction {
-  return { kind: 'inspect', tag: LOCATIONS[spot.location].label, title: spot.name, lines: [spot.text], ...extra };
+  return { kind: 'inspect', tag: LOCATIONS[spot.location].label, title: spot.name, lines: spot.text ? [spot.text] : [], ...extra };
 }
 
 /** Phases when a customer stands at the counter. */
@@ -79,11 +80,13 @@ const AT_COUNTER = ['greet', 'decide', 'fetch', 'scan', 'pay', 'talk'];
 
 const started = (run: RunState, event: string): boolean => run.flags[`started:${event}`] === true;
 
+const SNACKS: TextKey[] = ['int.snacks1', 'int.snacks2', 'int.snacks3', 'int.snacks4'];
+
 export function interactionFor(spotId: string, run: RunState): Interaction | null {
   if (spotId.startsWith('item:')) {
     const item = ITEMS[spotId.slice(5)];
     if (!item || phaseOf(run) !== 'scan') return null;
-    return { kind: 'scan', item: item.id, label: `${item.name} ${money(item.price)}` };
+    return { kind: 'scan', item: item.id, label: txt('ui.itemPrice', { name: { t: item.name }, price: { money: item.price } }) };
   }
   if (spotId.startsWith('customer:')) {
     const customer = spotId.slice(9);
@@ -95,7 +98,7 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
   if (spotId.startsWith('note:')) {
     const note = NOTES[spotId.slice(5)];
     if (!note || run.flags[spotId] !== 'left') return null;
-    return { kind: 'inspect', tag: 'Counter', title: note.name, lines: [], paper: note.paper, clues: note.clue ? [note.clue] : [], note: note.id };
+    return { kind: 'inspect', tag: 'loc.counter', title: note.name, lines: [], paper: note.paper, clues: note.clue ? [note.clue] : [], note: note.id };
   }
   const spot = anyHotspot(spotId);
   if (!spot) return null;
@@ -112,25 +115,25 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
     case 'counter': {
       if (run.flags[COUNTER_CLEAN] !== true) {
         return inspect(spot, {
-          lines: ['Sticky rings from the evening rush. Mr. Doyle will notice.'],
-          actions: [{ id: 'wipe-counter', label: 'Wipe the counter' }],
+          lines: ['int.counterDirty'],
+          actions: [{ id: 'wipe-counter', label: 'int.wipe' }],
         });
       }
-      if (phase && visit && AT_COUNTER.includes(phase)) return inspect(spot, { lines: [`${visit.name} is waiting at the end of the counter.`] });
+      if (phase && visit && AT_COUNTER.includes(phase)) return inspect(spot, { lines: [txt('int.counterWaiting', { name: { t: visit.name } })] });
       if (canStartNext(run)) {
         const next = nextStep(run)!;
         return inspect(spot, {
-          lines: ['Clean. The lights shine in it.', 'The rain fills the quiet. Somewhere a car hisses past on the wet road.'],
+          lines: ['int.counterClean', 'int.counterQuiet'],
           actions: [{ id: 'wait-customer', label: next.waitLabel }],
         });
       }
       if (canStartFinale(run)) {
         return inspect(spot, {
-          lines: ['3:45 AM. Thirteen minutes to 3:58.', 'By the window, he is buttoning his jacket.'],
-          actions: [{ id: 'wait-customer', label: 'Decide' }],
+          lines: ['int.counterFinal', 'int.counterJacket'],
+          actions: [{ id: 'wait-customer', label: 'int.decide' }],
         });
       }
-      return inspect(spot, { lines: ['Clean. The lights shine in it.'] });
+      return inspect(spot, { lines: ['int.counterClean'] });
     }
     case 'register':
       if (phase === 'pay') return { kind: 'pay' };
@@ -140,41 +143,39 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
       if (waiting) return { kind: 'receipt', receipt: waiting };
       if (started(run, 'last-receipt') && run.flags['read-receipt:last-receipt'] !== true) return { kind: 'receipt', receipt: 'last-receipt' };
       if (started(run, 'quiet-print') && run.flags['read-receipt:blank-307'] !== true) return { kind: 'receipt', receipt: 'blank-307' };
-      if (phase === 'talk' || phase === 'leaving') return inspect(spot, { lines: ['Still printing.'] });
+      if (phase === 'talk' || phase === 'leaving') return inspect(spot, { lines: ['int.printing'] });
       const latest = latestReceipt(run);
       if (latest) return { kind: 'receipt', receipt: latest };
       return inspect(spot);
     }
     case 'clock':
-      return inspect(spot, { lines: [`It says ${formatClock(run.clock)}. Your shift ends at 4:00 AM.`] });
+      return inspect(spot, { lines: [txt('int.clock', { time: { clock: run.clock } })] });
     case 'shelf-snacks':
       if (phase === 'fetch' && visit?.fetch?.from === 'shelf-snacks') {
         return inspect(spot, {
-          lines: ['The extra spicy noodles are behind the chicken ones, on the bottom shelf. Someone moved them.'],
-          list: ['Chips: salted, chili, seaweed', 'Instant noodles: chicken, beef, extra spicy', 'Chocolate bars and gum', 'Canned coffee'],
+          lines: ['int.noodlesFound'],
+          list: SNACKS,
           actions: [{ id: 'fetch-item', label: visit.fetch.label }],
         });
       }
-      return inspect(spot, {
-        list: ['Chips: salted, chili, seaweed', 'Instant noodles: chicken, beef, extra spicy', 'Chocolate bars and gum', 'Canned coffee'],
-      });
+      return inspect(spot, { list: SNACKS });
     case 'shelf-supplies':
       return inspect(spot, {
-        list: ['Batteries: AA and AAA', 'Umbrellas: three left', 'First aid: bandages, antiseptic, plasters', 'Flashlights: three on the hook'],
+        list: ['int.supplies1', 'int.supplies2', 'int.supplies3', 'int.supplies4'],
       });
     case 'fridge':
-      return inspect(spot, { list: ['Bottled water: two full rows', 'Energy drinks', 'Milk and juice', 'Iced coffee'] });
+      return inspect(spot, { list: ['int.fridge1', 'int.fridge2', 'int.fridge3', 'int.fridge4'] });
     case 'storage-door':
       if (run.flags['storage-key'] === true) {
         return inspect(spot, {
-          lines: ["Mrs. Hale's brass key turns on the second try. Boxes of old receipt rolls, floor to ceiling."],
+          lines: ['int.storageOpen'],
           paper: NOTES['storage-roll'].paper,
           clues: ['O4'],
         });
       }
       return inspect(spot);
     case 'windows':
-      if (seatOf(run, 'daniel') !== null) return inspect(spot, { lines: ['The man in the blue jacket stands by the glass, watching the crossing. The traffic light blinks yellow for nobody.'] });
+      if (seatOf(run, 'daniel') !== null) return inspect(spot, { lines: ['int.windowsDaniel'] });
       return inspect(spot);
 
     // Back room.
@@ -185,13 +186,9 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
       return inspect(spot, {
         paper: {
           kind: 'log',
-          heading: 'SHIFT LOG · EVERGREEN 24',
-          rows: [
-            { text: '13th  NIGHT  PRIYA 0377  IN 10:57 PM  OUT 6:02 AM' },
-            { text: '14th  NIGHT  SAM 0412  IN 10:58 PM  OUT' },
-            ...(second ? [{ text: '14th  NIGHT  SAM 0412  OUT 3:58 AM', mark: true }] : []),
-          ],
-          footer: second ? 'The second line is your signature. You have not signed out.' : 'Sign in and out. No exceptions. D.',
+          heading: 'paper.log',
+          rows: [{ text: 'paper.log1' }, { text: 'paper.log2' }, ...(second ? [{ text: 'paper.log3', mark: true } as const] : [])],
+          footer: second ? 'paper.logSecond' : 'paper.logRule',
         },
         clues: second ? ['C2', 'O3'] : ['C2'],
       });
@@ -199,7 +196,7 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
     case 'br-locker':
       if (started(run, 'locker-note')) {
         const note = NOTES['locker-note'];
-        return inspect(spot, { lines: ['Your jacket, your umbrella. And a note taped inside the door.'], paper: note.paper, clues: note.clue ? [note.clue] : [] });
+        return inspect(spot, { lines: ['int.lockerNote'], paper: note.paper, clues: note.clue ? [note.clue] : [] });
       }
       return inspect(spot);
     case 'br-clock':
@@ -208,15 +205,15 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
       return inspect(spot, {
         paper: {
           kind: 'schedule',
-          heading: 'NIGHT SHIFTS THIS WEEK',
+          heading: 'paper.schedule',
           rows: [
-            { text: 'Mon 11th   PRIYA' },
-            { text: 'Tue 12th   PRIYA' },
-            { text: 'Wed 13th   PRIYA' },
-            { text: 'Thu 14th   SAM' },
-            { text: 'Fri 15th', faint: true },
+            { text: 'paper.schedule1' },
+            { text: 'paper.schedule2' },
+            { text: 'paper.schedule3' },
+            { text: 'paper.schedule4' },
+            { text: 'paper.schedule5', faint: true },
           ],
-          footer: 'Swaps go through me. D.',
+          footer: 'paper.scheduleNote',
         },
       });
     default:

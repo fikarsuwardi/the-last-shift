@@ -9,7 +9,7 @@ import { session } from '../systems/session';
 import { showHud } from '../ui/hud';
 import { closePanel } from '../ui/panels';
 import { hideTitle, showTitle } from '../ui/title';
-import { TITLE_ART_SCALE } from './BootScene';
+import { TITLE_ART_SCALE } from '../art/textures';
 import { NIGHT_RGB, ROOM_SCENES } from './RoomScene';
 
 /** The store from across the rainy street, under the HTML title menu. */

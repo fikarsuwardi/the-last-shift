@@ -7,6 +7,9 @@ import { session } from '../systems/session';
 import { setBusy } from './busy';
 import { clueFound } from './clueNote';
 import { h } from './dom';
+import { t } from './text';
+import { txt } from '../i18n/text';
+import { formatClock } from '../systems/clock';
 
 /**
  * The CCTV monitor, full screen: four live feeds; tap one to watch it large, pick a recording to
@@ -51,15 +54,19 @@ export function openCctv(): void {
 
   const header = h('div', { class: 'cctv-header' });
   const body = h('div', { class: 'cctv-body' });
-  const close = h('button', { type: 'button', class: 'button', onclick: () => back() }, 'Back');
-  root = h('div', { class: 'cctv', role: 'dialog', 'aria-label': 'CCTV monitor' }, header, body);
+  const close = h('button', { type: 'button', class: 'button', onclick: () => back() }, t('cctv.back'));
+  root = h('div', { class: 'cctv', role: 'dialog', 'aria-label': t('cctv.aria') }, header, body);
+  const lang = session.lang;
+  // Burned into each feed, worked out once (the feeds redraw every frame).
+  const feedLabels = CAMERAS.map((cam) => `${cam.label} ${t(cam.name).toUpperCase()}`);
+  const modeLive = t('cctv.rec');
+  const modePlayback = t('cctv.playback');
   document.body.append(root);
 
   const liveSeconds = (): number => ((performance.now() - started) / 1000 + 17) % 60;
 
   const frameFor = (camera: number, live: boolean): Parameters<typeof drawFeed>[3] => {
     const run = session.run!;
-    const cam = CAMERAS[camera];
     const calm = session.calm;
     const pulse = calm ? 1 : (Math.sin(performance.now() / 180) + 1) / 2;
     if (live || !view.clip) {
@@ -69,11 +76,12 @@ export function openCctv(): void {
       if (figure) people.push({ actor: figure, x: figure.keys[0].x, y: figure.keys[0].y });
       return {
         camera,
-        label: `${cam.label} ${cam.name.toUpperCase()}`,
-        stamp: stamp(run.clock, liveSeconds()),
+        label: feedLabels[camera],
+        stamp: stamp(run.clock, liveSeconds(), lang),
         people,
         noise: camera === 3 ? (calm ? 0.55 : 1) : calm ? 0.12 : 0.25,
         recording: true,
+        mode: modeLive,
         highlights: [],
         pulse,
       };
@@ -85,11 +93,12 @@ export function openCctv(): void {
     });
     return {
       camera,
-      label: `${cam.label} ${cam.name.toUpperCase()}`,
-      stamp: stamp(clip.at, view.t),
+      label: feedLabels[camera],
+      stamp: stamp(clip.at, view.t, lang),
       people,
       noise: calm ? 0.12 : 0.3,
       recording: false,
+      mode: modePlayback,
       highlights: detailsAt(clip, view.t),
       pulse,
     };
@@ -97,13 +106,13 @@ export function openCctv(): void {
 
   // Grid of four live feeds.
   const renderGrid = (): void => {
-    header.replaceChildren(h('strong', {}, 'CCTV'), h('span', { class: 'cctv-sub' }, 'Tap a camera to watch it'), close);
+    header.replaceChildren(h('strong', {}, t('cctv.title')), h('span', { class: 'cctv-sub' }, t('cctv.tapCam')), close);
     body.replaceChildren(
       h(
         'div',
         { class: 'cctv-grid' },
         ...CAMERAS.map((cam) =>
-          h('button', { type: 'button', class: 'cctv-tile', 'aria-label': `${cam.label} ${cam.name}`, onclick: () => focus(cam.id) }, h('canvas', { 'data-camera': String(cam.id) })),
+          h('button', { type: 'button', class: 'cctv-tile', 'aria-label': `${cam.label} ${t(cam.name)}`, onclick: () => focus(cam.id) }, h('canvas', { 'data-camera': String(cam.id) })),
         ),
       ),
     );
@@ -112,8 +121,8 @@ export function openCctv(): void {
   // One camera, large, with its recordings.
   const detailText = h('div', { class: 'cctv-detail', 'aria-live': 'polite' });
   let redHint: HTMLElement | null = null;
-  const scrub = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: '0', 'aria-label': 'Recording position' });
-  const playButton = h('button', { type: 'button', class: 'button' }, 'Play');
+  const scrub = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: '0', 'aria-label': t('cctv.position') });
+  const playButton = h('button', { type: 'button', class: 'button' }, t('cctv.play'));
   const timeLabel = h('span', { class: 'cctv-time' });
 
   const renderFocus = (): void => {
@@ -121,21 +130,25 @@ export function openCctv(): void {
     const cam = CAMERAS[camera];
     const run = session.run!;
     const clips = clipsFor(run, camera);
-    header.replaceChildren(h('strong', {}, `${cam.label} · ${cam.name}`), h('span', { class: 'cctv-sub' }, view.clip ? `Recording: ${view.clip.title}` : 'Live'), close);
+    header.replaceChildren(
+      h('strong', {}, `${cam.label} · ${t(cam.name)}`),
+      h('span', { class: 'cctv-sub' }, view.clip ? t(txt('cctv.recording', { title: { t: view.clip.title } })) : t('cctv.live')),
+      close,
+    );
     const canvas = h('canvas', { class: 'cctv-big', 'data-camera': String(camera) });
     canvas.addEventListener('pointerdown', (event) => tapFeed(canvas, event));
     const chips = h(
       'div',
       { class: 'cctv-chips' },
-      h('button', { type: 'button', class: `chip${view.clip ? '' : ' active'}`, onclick: () => pick(null) }, 'Live'),
-      ...clips.map((clip) => h('button', { type: 'button', class: `chip${view.clip?.id === clip.id ? ' active' : ''}`, onclick: () => pick(clip) }, `${stamp(clip.at, 0).replace(/:\d\d /, ' ')} · ${clip.title}`)),
+      h('button', { type: 'button', class: `chip${view.clip ? '' : ' active'}`, onclick: () => pick(null) }, t('cctv.live')),
+      ...clips.map((clip) => h('button', { type: 'button', class: `chip${view.clip?.id === clip.id ? ' active' : ''}`, onclick: () => pick(clip) }, `${formatClock(clip.at, lang)} · ${t(clip.title)}`)),
     );
     const controls = view.clip
       ? h('div', { class: 'cctv-controls' }, playButton, scrub, timeLabel)
-      : h('p', { class: 'cctv-note' }, clips.length ? 'Pick a recording to rewind.' : 'No recordings on this camera yet.');
+      : h('p', { class: 'cctv-note' }, t(clips.length ? 'cctv.pick' : 'cctv.none'));
     // A nudge while something in this recording has not been looked at yet.
     const unseen = view.clip?.details.some((d) => run.flags[`detail:${d.id}`] !== true) ?? false;
-    redHint = unseen ? h('p', { class: 'cctv-note' }, 'Something in this recording is outlined in red. Tap it.') : null;
+    redHint = unseen ? h('p', { class: 'cctv-note' }, t('cctv.redHint')) : null;
     body.replaceChildren(h('div', { class: 'cctv-focus' }, canvas, chips, controls, redHint, detailText));
     syncControls();
   };
@@ -144,8 +157,8 @@ export function openCctv(): void {
     if (!view.clip) return;
     scrub.max = String(view.clip.seconds);
     scrub.value = String(view.t);
-    playButton.textContent = view.playing ? 'Pause' : view.t >= view.clip.seconds ? 'Replay' : 'Play';
-    timeLabel.textContent = stamp(view.clip.at, view.t);
+    playButton.textContent = t(view.playing ? 'cctv.pause' : view.t >= view.clip.seconds ? 'cctv.replay' : 'cctv.play');
+    timeLabel.textContent = stamp(view.clip.at, view.t, lang);
   };
 
   scrub.addEventListener('input', () => {
@@ -170,7 +183,7 @@ export function openCctv(): void {
       return clue ? withClue(seen, clue) : seen;
     });
     const card = isNew && clue ? clueFound(clue) : null;
-    detailText.replaceChildren(h('strong', {}, d.title), h('p', {}, d.text), ...(card ? [card] : []));
+    detailText.replaceChildren(h('strong', {}, t(d.title)), h('p', {}, t(d.text)), ...(card ? [card] : []));
     redHint?.remove();
     detailText.scrollIntoView({ block: 'nearest', behavior: session.calm ? 'auto' : 'smooth' });
   };
@@ -179,7 +192,7 @@ export function openCctv(): void {
     if (!view.clip) {
       // The live figure on camera 4 cannot be tapped: point the player to the recording.
       if (view.focus !== null && liveFigure(session.run!, view.focus)) {
-        detailText.replaceChildren(h('strong', {}, 'It does not move while you watch'), h('p', {}, 'Pick the 3:12 recording below and watch what it was doing.'));
+        detailText.replaceChildren(h('strong', {}, t('cctv.stillTitle')), h('p', {}, t('cctv.stillText')));
       }
       return;
     }

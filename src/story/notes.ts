@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/text';
 import type { ClueId } from './clues';
 import type { Paper } from './interactions';
 
@@ -5,7 +6,7 @@ import type { Paper } from './interactions';
 
 export interface StoryNote {
   id: string;
-  name: string;
+  name: TextKey;
   paper: Paper;
   clue?: ClueId;
 }
@@ -13,44 +14,38 @@ export interface StoryNote {
 export const NOTES: Record<string, StoryNote> = {
   'ray-slip': {
     id: 'ray-slip',
-    name: 'Delivery slip',
+    name: 'note.slip',
     paper: {
       kind: 'log',
-      heading: 'RAPID PARCEL · ROUTE 7 · 14TH',
-      rows: [
-        { text: 'Driver: R. OKAFOR' },
-        { text: '01:10  Night Mart, 3rd Ave    DONE' },
-        { text: '02:05  Lin Bakery, Harlow St  DONE' },
-        { text: '03:58  Evergreen 24           CANCELLED', mark: true },
-      ],
-      footer: 'Somebody wrote CANCELLED across the last stop. Not Ray: the ink is older.',
+      heading: 'note.slipHead',
+      rows: [{ text: 'note.slip1' }, { text: 'note.slip2' }, { text: 'note.slip3' }, { text: 'note.slip4', mark: true }],
+      footer: 'note.slipFoot',
     },
     clue: 'C3',
   },
   'locker-note': {
     id: 'locker-note',
-    name: 'Note in your locker',
+    name: 'note.locker',
     paper: {
       kind: 'note',
-      heading: '',
-      rows: [{ text: "It's 3:15." }, { text: 'Check camera 4 again.' }, { text: "Don't call Doyle yet." }],
-      footer: 'Taped inside the door. It is your handwriting.',
+      rows: [{ text: 'note.locker1' }, { text: 'note.locker2' }, { text: 'note.locker3' }],
+      footer: 'note.lockerFoot',
     },
     clue: 'C7',
   },
   'storage-roll': {
     id: 'storage-roll',
-    name: 'Receipt rolls',
+    name: 'note.rolls',
     paper: {
       kind: 'receipt',
-      heading: 'BOX 1 OF 20 · OLD RECEIPT ROLLS',
+      heading: 'note.rollsHead',
       rows: [
-        { text: '14TH  03:58  NOTE: DO NOT LET HIM LEAVE  0412', mark: true },
-        { text: '14TH  03:58  NOTE: SHOW HIM THE RECEIPT  0412', mark: true },
-        { text: '14TH  03:58  NOTE: IT WAS THE VAN  0412', mark: true },
-        { text: "14TH  03:58  NOTE: YOU CAN'T ASK HIM. SHOW HIM.  0412", mark: true },
+        { text: 'note.rolls1', mark: true },
+        { text: 'note.rolls2', mark: true },
+        { text: 'note.rolls3', mark: true },
+        { text: 'note.rolls4', mark: true },
       ],
-      footer: 'Every roll in every box: the fourteenth. Years of them.',
+      footer: 'note.rollsFoot',
     },
     clue: 'O4',
   },

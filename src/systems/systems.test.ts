@@ -3,6 +3,7 @@ import { clockAt, formatClock, SHIFT_LENGTH } from './clock';
 import { FIRST_OBJECTIVE, newRun, parseRun, RUN_VERSION, withLocation, withSeen } from './runState';
 import { DEFAULT_SETTINGS, KEYS, SaveData, type KeyValueStore } from './saveData';
 import { Session } from './session';
+import { detectLang } from '../i18n/lang';
 
 function memoryStore(): KeyValueStore & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -34,6 +35,14 @@ describe('clock', () => {
     expect(formatClock(75)).toBe('12:15 AM');
     expect(formatClock(247)).toBe('03:07 AM');
     expect(formatClock(SHIFT_LENGTH)).toBe('04:00 AM');
+  });
+
+  it('shows the night in 24 hour time in Indonesian', () => {
+    expect(formatClock(0, 'id')).toBe('23:00');
+    expect(formatClock(60, 'id')).toBe('00:00');
+    expect(formatClock(75, 'id')).toBe('00:15');
+    expect(formatClock(247, 'id')).toBe('03:07');
+    expect(formatClock(SHIFT_LENGTH, 'id')).toBe('04:00');
   });
 
   it('turns a time of night into minutes after the shift start', () => {
@@ -110,7 +119,7 @@ describe('save data', () => {
     save.saveProgress({ endings: ['failed'], finishedRuns: 1 });
     save.saveRun(newRun(1));
     save.clearRun();
-    expect(save.loadSettings()).toEqual({ streamerMode: true, reduceFlashing: false, sound: true, volume: 0.4 });
+    expect(save.loadSettings()).toEqual({ streamerMode: true, reduceFlashing: false, sound: true, volume: 0.4, language: 'en' });
     expect(save.loadProgress()).toEqual({ endings: ['failed'], finishedRuns: 1 });
   });
 
@@ -119,7 +128,38 @@ describe('save data', () => {
     store.data.set(KEYS.settings, JSON.stringify({ v: 1, streamerMode: true, reduceFlashing: false }));
     expect(new SaveData(store).loadSettings()).toEqual({ ...DEFAULT_SETTINGS, streamerMode: true });
     store.data.set(KEYS.settings, JSON.stringify({ v: 1, streamerMode: false, reduceFlashing: false, sound: false, volume: 7 }));
-    expect(new SaveData(store).loadSettings()).toEqual({ streamerMode: false, reduceFlashing: false, sound: false, volume: 1 });
+    expect(new SaveData(store).loadSettings()).toEqual({ streamerMode: false, reduceFlashing: false, sound: false, volume: 1, language: 'en' });
+  });
+
+  it('keeps the language, and reads settings saved before there was one', () => {
+    const store = memoryStore();
+    const save = new SaveData(store);
+    save.saveSettings({ ...DEFAULT_SETTINGS, language: 'id' });
+    expect(save.loadSettings().language).toBe('id');
+    // 1.0 settings have no language: they take the default (on a first visit, the browser's).
+    store.data.set(KEYS.settings, JSON.stringify({ v: 1, streamerMode: true, reduceFlashing: false, sound: false, volume: 0.5 }));
+    expect(new SaveData(store, { ...DEFAULT_SETTINGS, language: 'id' }).loadSettings()).toEqual({
+      streamerMode: true,
+      reduceFlashing: false,
+      sound: false,
+      volume: 0.5,
+      language: 'id',
+    });
+    expect(new SaveData(store).loadSettings().language).toBe('en');
+    // A language this version does not know is ignored.
+    store.data.set(KEYS.settings, JSON.stringify({ v: 1, language: 'fr' }));
+    expect(new SaveData(store).loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('starts in Indonesian only when the browser speaks it', () => {
+    expect(detectLang('id')).toBe('id');
+    expect(detectLang('id-ID')).toBe('id');
+    expect(detectLang('in-ID')).toBe('id');
+    expect(detectLang('en-US')).toBe('en');
+    expect(detectLang('ms-MY')).toBe('en');
+    expect(detectLang('nl')).toBe('en');
+    expect(detectLang('')).toBe('en');
+    expect(detectLang(undefined)).toBe('en');
   });
 
   it('keeps working when the device blocks storage', () => {
@@ -154,7 +194,7 @@ describe('session', () => {
   it('replaces the old run on New Game and keeps the settings', () => {
     const store = memoryStore();
     const a = new Session(new SaveData(store));
-    a.setSettings({ streamerMode: true });
+    a.setSettings({ streamerMode: true, language: 'id' });
     const first = a.startNew();
     const second = a.startNew();
     expect(second.id).not.toBe(first.id);
@@ -162,6 +202,7 @@ describe('session', () => {
     expect(b.savedRun()?.id).toBe(second.id);
     expect(b.settings.streamerMode).toBe(true);
     expect(b.calm).toBe(true);
+    expect(b.lang).toBe('id');
   });
 
   it('reports a refused save and keeps the run in memory', () => {

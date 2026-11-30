@@ -1,4 +1,4 @@
-import { COLORS, FONT_DISPLAY, TITLE_STAGE } from '../config';
+import { COLORS, FONT_DISPLAY, STORE_NAME, TITLE_STAGE } from '../config';
 import { fillRect, glow, roundRect, seeded, text, vGradient, type Ctx } from './paint';
 
 /**
@@ -39,7 +39,7 @@ export function paintTitle(ctx: Ctx): void {
   fillRect(ctx, store, '#1b2a2a');
   roundRect(ctx, { x: store.x - 14, y: store.y - 70, w: store.w + 28, h: 76 }, 6, green, '#155a44', 3);
   glow(ctx, store.x + store.w / 2, store.y - 32, 300, '#2f9c77', 0.35, 0.3);
-  text(ctx, 'EVERGREEN 24', store.x + store.w / 2, store.y - 30, `400 52px ${FONT_DISPLAY}`, paper);
+  text(ctx, STORE_NAME, store.x + store.w / 2, store.y - 30, `400 52px ${FONT_DISPLAY}`, paper);
 
   // Big warm windows with shelf silhouettes, and the door.
   const winY = store.y + 34;

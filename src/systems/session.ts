@@ -1,4 +1,5 @@
 import { PREFERS_REDUCED_MOTION } from '../config';
+import { detectLang, type Lang } from '../i18n/lang';
 import { newRun, type RunState } from './runState';
 import { DEFAULT_SETTINGS, SaveData, type EndingId, type Progress, type Settings } from './saveData';
 
@@ -32,6 +33,11 @@ export class Session {
   /** The saved playthrough Continue would resume, if any. */
   savedRun(): RunState | null {
     return this.save.loadRun();
+  }
+
+  /** The language the game speaks right now. */
+  get lang(): Lang {
+    return this.settings.language;
   }
 
   /** Flicker and flashing effects must stay off. */
@@ -100,4 +106,8 @@ export class Session {
   }
 }
 
-export const session = new Session(new SaveData(undefined, { ...DEFAULT_SETTINGS, reduceFlashing: PREFERS_REDUCED_MOTION }));
+const browserLanguage = typeof navigator !== 'undefined' ? navigator.language : undefined;
+
+export const session = new Session(
+  new SaveData(undefined, { ...DEFAULT_SETTINGS, reduceFlashing: PREFERS_REDUCED_MOTION, language: detectLang(browserLanguage) }),
+);

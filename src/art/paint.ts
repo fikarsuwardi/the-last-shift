@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/text';
 import type { Rect } from '../store/layout';
 
 /** Small Canvas 2D helpers for the placeholder art. Coordinates are world units. */
@@ -69,6 +70,23 @@ export function text(
   ctx.textBaseline = 'middle';
   ctx.fillText(value, x, y);
 }
+
+/**
+ * Text that must fit a sign: drawn at `size` px, or smaller until it is no wider than `maxWidth`
+ * (translated signs are often longer than the English ones).
+ */
+export function fitText(ctx: Ctx, value: string, x: number, y: number, maxWidth: number, weight: number, size: number, family: string, color: string): void {
+  let px = size;
+  ctx.font = `${weight} ${px}px ${family}`;
+  while (px > 6 && ctx.measureText(value).width > maxWidth) {
+    px -= 0.5;
+    ctx.font = `${weight} ${px}px ${family}`;
+  }
+  text(ctx, value, x, y, ctx.font, color);
+}
+
+/** Words painted into the art (signs), looked up in the player's language. */
+export type Words = (key: TextKey) => string;
 
 /** Deterministic pseudo random numbers, so the placeholder art looks the same every load. */
 export function seeded(seed: number): () => number {

@@ -1,6 +1,7 @@
+import type { TextKey } from '../i18n/text';
 import { withBeat, type RunState } from '../systems/runState';
 import { callState } from './calls';
-import { canStartFinale, finaleState } from './finale';
+import { canStartFinale, finaleState, type FinaleState } from './finale';
 import { unreadCount } from './messages';
 import { activeEvent, canStartNext, lastDone, nextStep, nightOver, syncNight } from './night';
 import { openingBeat } from './opening';
@@ -9,28 +10,30 @@ import { currentVisit, itemsOnCounter, notesOnCounter, phaseOf, type Phase } fro
 /**
  * Where the night is, worked out from what has happened: the beat id, the HUD objective, and the
  * objects that deserve a gentle "look here" ring. Every story change goes through syncStory, so
- * the objective is never out of date.
+ * the objective is never out of date. The objective is a text key: the HUD works it out again
+ * from the run and writes it in the player's language, so switching languages applies at once
+ * and saves from before 1.1 (which stored English text) still show the right objective.
  */
 
-const PHASE_OBJECTIVES: Record<Phase, string> = {
-  arriving: 'Someone is coming in.',
-  greet: 'Serve the customer.',
-  decide: 'Serve the customer.',
-  fetch: 'Find what they asked for.',
-  scan: 'Scan the items on the counter.',
-  pay: 'Take the payment at the register.',
-  talk: 'Serve the customer.',
-  leaving: 'Serve the customer.',
-  seating: 'Serve the customer.',
-  read: 'Read what they left.',
+const PHASE_OBJECTIVES: Record<Phase, TextKey> = {
+  arriving: 'obj.arriving',
+  greet: 'obj.serve',
+  decide: 'obj.serve',
+  fetch: 'obj.fetch',
+  scan: 'obj.scan',
+  pay: 'obj.pay',
+  talk: 'obj.serve',
+  leaving: 'obj.serve',
+  seating: 'obj.serve',
+  read: 'obj.read',
 };
 
-const FINALE_OBJECTIVES = {
-  stand: 'He is leaving. Decide.',
-  door: 'He is leaving. Decide.',
-  playing: '3:58 AM.',
-  over: 'The shift is over.',
-} as const;
+const FINALE_OBJECTIVES: Record<FinaleState, TextKey> = {
+  stand: 'obj.leaving',
+  door: 'obj.leaving',
+  playing: 'obj.crash',
+  over: 'obj.over',
+};
 
 export function storyBeat(run: RunState): string {
   const finale = finaleState(run);
@@ -46,7 +49,7 @@ export function storyBeat(run: RunState): string {
   return done ? `after:${done.id}` : 'opening-explore';
 }
 
-export function objectiveFor(run: RunState): string {
+export function objectiveFor(run: RunState): TextKey {
   const finale = finaleState(run);
   if (finale) return FINALE_OBJECTIVES[finale];
   const visit = currentVisit(run);
@@ -58,19 +61,19 @@ export function objectiveFor(run: RunState): string {
   }
   const event = activeEvent(run);
   if (event) {
-    if (event.id === 'doyle-call' && callState(run) === 'missed') return 'Call Mr. Doyle back.';
+    if (event.id === 'doyle-call' && callState(run) === 'missed') return 'obj.callBack';
     return event.objective;
   }
   switch (openingBeat(run)) {
     case 'opening-message':
-      return 'Check your phone.';
+      return 'obj.checkPhone';
     case 'opening-clean':
-      return 'Keep the counter clean.';
+      return 'obj.cleanCounter';
     default:
       break;
   }
-  if (nightOver(run)) return 'Decide.';
-  return lastDone(run)?.after ?? 'Look around. When you are ready, wait at the counter.';
+  if (nightOver(run)) return 'obj.decide';
+  return lastDone(run)?.after ?? 'obj.lookAround';
 }
 
 /** Puts the stored beat and objective in line with what has happened. */

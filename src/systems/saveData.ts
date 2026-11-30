@@ -1,9 +1,10 @@
+import { isLang, type Lang } from '../i18n/lang';
 import { parseRun, type RunState } from './runState';
 
 /**
  * Everything the game keeps on the device, in LocalStorage under `tls:` keys:
  *   tls:run       the current playthrough (Continue)
- *   tls:settings  Streamer Mode, Reduce flashing, sound, volume
+ *   tls:settings  Streamer Mode, Reduce flashing, sound, volume, language
  *   tls:progress  completion status (endings found)
  * Every access is wrapped in try/catch: private browsing, blocked storage or a full quota must
  * never break the game, it just forgets. Every value carries a version; data this version does
@@ -34,9 +35,11 @@ export interface Settings {
   sound: boolean;
   /** Master volume, 0 to 1. */
   volume: number;
+  /** The language the game speaks. A first visit follows the browser's language. */
+  language: Lang;
 }
 
-export const DEFAULT_SETTINGS: Settings = { streamerMode: false, reduceFlashing: false, sound: true, volume: 0.7 };
+export const DEFAULT_SETTINGS: Settings = { streamerMode: false, reduceFlashing: false, sound: true, volume: 0.7, language: 'en' };
 
 export type EndingId = 'prevented' | 'failed' | 'loop' | 'secret';
 export const ENDING_IDS: readonly EndingId[] = ['prevented', 'failed', 'loop', 'secret'];
@@ -85,6 +88,8 @@ export class SaveData {
     // Added in Milestone 6: older settings simply do not have them yet.
     if (typeof raw.sound === 'boolean') s.sound = raw.sound;
     if (typeof raw.volume === 'number' && Number.isFinite(raw.volume)) s.volume = Math.max(0, Math.min(1, raw.volume));
+    // Added in 1.1: settings saved before then keep the language of the defaults (the browser's).
+    if (isLang(raw.language)) s.language = raw.language;
     return s;
   }
 

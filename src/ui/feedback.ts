@@ -1,7 +1,9 @@
 import type { CueId } from '../audio/cues';
 import { audio } from '../audio/sound';
 import { bridge } from '../bridge';
+import type { TextRef } from '../i18n/text';
 import { byId, h } from './dom';
+import { t } from './text';
 
 /**
  * Short messages just under the HUD (never over the dialogue box at the bottom). Several can show
@@ -43,12 +45,12 @@ export function clearToasts(): void {
  * A caption for a sound cue, like "[Door chime]". Shown always (sound arrives in Milestone 6,
  * and captions keep the game readable on mute and on stream).
  */
-export function caption(text: string): void {
-  toast(text, 2400);
+export function caption(text: TextRef): void {
+  toast(t(text), 2400);
 }
 
 /** A sound and its caption together (the caption shows even with sound off). */
-export function cue(sound: CueId, text: string): void {
+export function cue(sound: CueId, text: TextRef): void {
   audio.play(sound);
   caption(text);
 }
@@ -61,7 +63,7 @@ export function mountHoverLabel(): void {
       el.hidden = true;
       return;
     }
-    el.replaceChildren(hover.name, hover.seen ? h('em', {}, 'Checked') : '');
+    el.replaceChildren(t(hover.name), hover.seen ? h('em', {}, t('hover.checked')) : '');
     // Keep it on screen near the right edge.
     const flip = hover.x > window.innerWidth - 220;
     el.style.left = `${hover.x}px`;

@@ -1,4 +1,5 @@
 import { withChoice, withClock, withClue, withFlag, type FlagValue, type RunState } from '../systems/runState';
+import type { TextKey } from '../i18n/text';
 import type { ClueId } from './clues';
 import { RECEIPTS } from './receipts';
 import type { StoryChoice, StoryLine } from './types';
@@ -45,7 +46,7 @@ export interface DecideSpec {
   choices: StoryChoice[];
   key: string;
   /** A question the player can ask first; the choice comes back afterwards. */
-  ask?: { id: string; label: string; lines: StoryLine[]; clue?: ClueId };
+  ask?: { id: string; label: TextKey; lines: StoryLine[]; clue?: ClueId };
   /** Choices that skip buying (straight to talk). */
   skipBuying: string[];
 }
@@ -55,9 +56,9 @@ export interface Visit {
   /** Art key (`person-<customer>`) and seat flag. */
   customer: string;
   /** Name on hover. */
-  name: string;
+  name: TextKey;
   /** Name in the dialogue box. */
-  speaker: string;
+  speaker: TextKey;
   /** Clock minute they come in, and when they are gone (or seated). */
   arriveAt: number;
   leaveAt: number;
@@ -68,7 +69,7 @@ export interface Visit {
   /** A phone message that arrives after the greeting. */
   message?: string;
   decide?: DecideSpec;
-  fetch?: { item: string; from: string; label: string; objective: string };
+  fetch?: { item: string; from: string; label: TextKey; objective: TextKey };
   talk: TalkSpec | ((run: RunState) => TalkSpec);
   /** What they say if tapped while they wait. */
   waiting: StoryLine[];
@@ -77,12 +78,12 @@ export interface Visit {
   /** Pinned when they pay (what the register screen shows). */
   payClue?: ClueId;
   /** Caption when paying (default: cash). */
-  paidWith?: string;
+  paidWith?: TextKey;
   /** Something they leave on the counter. */
   leaves?: string;
   /** The visit ends only when this has been read. */
-  mustRead?: { kind: 'receipt' | 'note'; id: string; objective: string };
-  objectives?: Partial<Record<Phase, string>>;
+  mustRead?: { kind: 'receipt' | 'note'; id: string; objective: TextKey };
+  objectives?: Partial<Record<Phase, TextKey>>;
 }
 
 const VISIT = 'visit';

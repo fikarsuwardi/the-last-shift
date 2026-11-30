@@ -194,6 +194,49 @@ desktop; no console errors.
   something outlined in red says to tap it until it has been seen
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
+## 1.1.0: English and Bahasa Indonesia
+
+Asked by the owner on 2026-11-30, done without questions as agreed for releases after 1.0.0.
+
+- [x] Text tables per language: `src/i18n/en.ts` (source) and `src/i18n/id.ts`, 563 keys
+  each. Story data and the UI hold only keys; `tr(lang, ref)` writes them, with values filled in
+  (names, clock times, money) the way each language writes them
+- [x] Everything the player reads: UI, HUD, navigation, panels, objectives, every customer line,
+  narration, choices, captions, phone messages, receipts, notes and slips, CCTV text and recording
+  labels, clue cards, the final choice, the endings and epilogues, the title screen, the save
+  warning, the signs painted in the store and back room
+- [x] Not translated: the game's name, Evergreen 24, the cast's names (Mr. and Mrs. become Pak and
+  Bu), CAM labels, brands on packaging
+- [x] Indonesian written to sound natural: "kamu" in narration, Sam's "saya" to customers and to
+  Mr. Doyle, Mrs. Hale's "Nak", Noor and Ray casual; 24 hour clock (03:07, 23:00) and $2,95
+- [x] Language in Settings (English / Bahasa Indonesia) and an EN / ID switch on the title screen;
+  a first visit follows `navigator.language`; saved in `tls:settings` (settings from 1.0 without
+  it still load, and take the browser's language)
+- [x] Switching mid-shift changes what is on screen at once, without a reload: the HUD and
+  navigation rebuild, the objective is worked out again from the run, the store and back room
+  signs are repainted, Settings opens again in the new language
+- [x] Saves from 1.0 (objective stored as English text) keep working: the HUD never shows the
+  stored objective; the next change stores a key
+- [x] `index.html` stays English for search engines and link previews; once the game runs, the tab
+  title, the description and `<html lang>` follow the language
+- [x] Tests: both tables have exactly the same keys and slots, no key is unused, no line is too
+  long, no dash in either language, names stay; the story tests (the night, 72 choice
+  combinations, every ending) check both languages
+
+Verified 2026-11-30: typecheck, 62 unit tests (adds the language tables, the 24 hour clock, the
+language setting and old settings, browser language detection), production build (game code
+61 KB gzipped plus Phaser 381 KB). Whole nights played with real taps by a script that records
+every text shown and flags any English left in an Indonesian game: desktop Chrome in Indonesian
+(PREVENTED, switching to English and back mid-shift), iPhone 13 (WebKit) in Indonesian (FAILED),
+Pixel 7 (Chrome) in English switching to Indonesian and back (LOOP). 9/9 clues each time, no
+console errors, no English leaks; a browser set to id-ID starts in Indonesian, en-US in English.
+Also checked: a 1.0 save with an English objective shows the Indonesian objective; Settings
+opened from the title and from the pause menu reopen in the new language and return to the
+right place; the EN / ID switch clears the title on iPhone 13, iPhone SE, landscape, tablet and
+desktop; the English text is word for word the 1.0.2 text; repainted signs match a fresh paint
+pixel for pixel. An independent review of the diff found one bug (a repaint kept the canvas line
+cap, so the back room clock ticks changed after a switch), fixed.
+
 ## Later (not in the MVP)
 
 - Secret ending (all optional clues)

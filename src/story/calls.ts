@@ -6,8 +6,8 @@ import type { StoryChoice, StoryLine } from './types';
  * call the player can return from the phone, so the clue can never be missed for good.
  */
 
-const DOYLE = 'MR. DOYLE (PHONE)';
-const SAM = 'SAM';
+const DOYLE = 'sp.doyle';
+const SAM = 'sp.sam';
 
 export type CallState = 'ringing' | 'missed' | 'done';
 export const CALL_FLAG = 'call:doyle';
@@ -19,36 +19,36 @@ export function callState(run: RunState): CallState | null {
 
 export function callIntro(run: RunState): StoryLine[] {
   return [
-    { speaker: DOYLE, text: 'Sam. Is it the fourteenth tonight?' },
-    ...(run.choices['doyle-reply'] === 'none' ? [{ speaker: DOYLE, text: "You didn't answer me earlier." }] : []),
-    { speaker: SAM, text: 'It is. Why?' },
+    { speaker: DOYLE, text: 'call.intro' },
+    ...(run.choices['doyle-reply'] === 'none' ? [{ speaker: DOYLE, text: 'call.noReply' } as const] : []),
+    { speaker: SAM, text: 'call.samIntro' },
   ];
 }
 
 export const CALL_CHOICES: StoryChoice[] = [
-  { id: 'receipts', label: 'Tell him about the receipts' },
-  { id: 'storage', label: 'Ask about the storage room' },
-  { id: 'fine', label: 'Say everything is fine' },
+  { id: 'receipts', label: 'call.receipts' },
+  { id: 'storage', label: 'call.storage' },
+  { id: 'fine', label: 'call.fine' },
 ];
 
 export const CALL_AFTER: Record<string, StoryLine[]> = {
   receipts: [
-    { speaker: SAM, text: 'The printer is printing receipts for things that have not happened yet.' },
-    { speaker: DOYLE, text: 'Listen to me. Do not open the storage room. Whatever is printing, do not read it.' },
+    { speaker: SAM, text: 'call.receiptsSam' },
+    { speaker: DOYLE, text: 'call.receiptsDoyle' },
   ],
   storage: [
-    { speaker: SAM, text: 'What is in the storage room, Mr. Doyle?' },
-    { speaker: DOYLE, text: 'Nothing you need. Do not open it. And whatever is printing, do not read it.' },
+    { speaker: SAM, text: 'call.storageSam' },
+    { speaker: DOYLE, text: 'call.storageDoyle' },
   ],
   fine: [
-    { speaker: SAM, text: 'Everything is fine.' },
-    { speaker: DOYLE, text: 'Good. Keep it that way. And Sam, whatever is printing, do not read it.' },
+    { speaker: SAM, text: 'call.fineSam' },
+    { speaker: DOYLE, text: 'call.fineDoyle' },
   ],
 };
 
 export const CALL_OUTRO: StoryLine[] = [
-  { speaker: DOYLE, text: 'Two night clerks quit after this date. I never asked them why.' },
-  { text: 'He hangs up before you can answer.' },
+  { speaker: DOYLE, text: 'call.outro' },
+  { text: 'call.hangUp' },
 ];
 
 export function missCall(run: RunState): RunState {

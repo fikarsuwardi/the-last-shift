@@ -1,4 +1,5 @@
 import { withChoice, withClue, withFlag, type RunState } from '../systems/runState';
+import type { TextKey } from '../i18n/text';
 import type { ClueId } from './clues';
 
 /**
@@ -8,54 +9,54 @@ import type { ClueId } from './clues';
 
 export interface Reply {
   id: string;
-  label: string;
-  /** What appears as your sent bubble. Empty for "leave it". */
-  sent: string;
+  label: TextKey;
+  /** What appears as your sent bubble. Left out for "leave it". */
+  sent?: TextKey;
 }
 
 export interface PhoneMessage {
   id: string;
-  from: string;
+  from: TextKey;
   /** Clock minute it arrived (minutes after 11:00 PM). */
   at: number;
-  lines: string[];
+  lines: TextKey[];
   /** Offered once; the pick is stored as choice `replyKey`. */
   replies?: Reply[];
   replyKey?: string;
   /** Pinned when read. */
   clue?: ClueId;
   /** Tapping the sender shows who it is (and may pin a clue). */
-  contact?: { number: string; reveal: string; clue?: ClueId };
+  contact?: { number: string; reveal: TextKey; clue?: ClueId };
   visible: (run: RunState) => boolean;
 }
 
 export const MESSAGES: readonly PhoneMessage[] = [
   {
     id: 'doyle-1',
-    from: 'Mr. Doyle',
+    from: 'msg.doyle',
     at: 0,
-    lines: ['Night shift again. Keep the counter clean.', "Don't let anyone into the back room.", 'And if someone asks about the storage key, call me.'],
+    lines: ['msg.doyle1.1', 'msg.doyle1.2', 'msg.doyle1.3'],
     replies: [
-      { id: 'on-it', label: 'Reply "On it."', sent: 'On it.' },
-      { id: 'none', label: 'Leave it on read', sent: '' },
+      { id: 'on-it', label: 'msg.replyOnIt', sent: 'msg.sentOnIt' },
+      { id: 'none', label: 'msg.replyNone' },
     ],
     replyKey: 'doyle-reply',
     visible: () => true,
   },
   {
     id: 'doyle-2',
-    from: 'Mr. Doyle',
+    from: 'msg.doyle',
     at: 0,
-    lines: ['Good.'],
+    lines: ['msg.doyle2'],
     visible: (run) => run.choices['doyle-reply'] === 'on-it',
   },
   {
     id: 'unknown-1',
-    from: 'Unknown number',
+    from: 'msg.unknown',
     at: 247,
-    lines: ['Do not serve the man in the blue jacket.'],
+    lines: ['msg.unknown1'],
     clue: 'C5',
-    contact: { number: '+1 555 0104 12', reveal: 'Your phone knows this number. It is saved as: ME.', clue: 'O5' },
+    contact: { number: '+1 555 0104 12', reveal: 'msg.unknownReveal', clue: 'O5' },
     visible: (run) => run.flags['msg:unknown-1'] === true,
   },
 ];

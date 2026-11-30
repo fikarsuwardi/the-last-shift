@@ -3,7 +3,8 @@ import { CORE_CLUES } from '../config';
 import { callState } from '../story/calls';
 import { coreFound } from '../story/clues';
 import { unreadCount } from '../story/messages';
-import { formatClock } from '../systems/clock';
+import type { Lang } from '../i18n/lang';
+import { objectiveFor } from '../story/beats';
 import { session } from '../systems/session';
 import { openCctv } from './cctv';
 import { hasNewClues, openClueBoard } from './clueBoard';
@@ -11,6 +12,7 @@ import { byId, h, icon } from './dom';
 import { toast } from './feedback';
 import { openMenu } from './menu';
 import { openPhone } from './phone';
+import { clockText, t } from './text';
 
 const ICONS = {
   counter: ['M3 10h18v10H3z', 'M6 10V6h8v4', 'M16 7h3v3'],
@@ -32,23 +34,27 @@ let savedTimer = 0;
 let lastTime = '';
 let tickTimer = 0;
 let warnedSave = false;
+/** The language the HUD was built in: a change rebuilds it. */
+let builtIn: Lang | null = null;
 
 function navButton(label: string, paths: string[], onClick: () => void, badge?: HTMLElement): HTMLButtonElement {
   return h('button', { type: 'button', class: 'nav-button', onclick: onClick }, h('span', { class: 'nav-icon' }, icon(paths), badge ?? null), label);
 }
 
-/** Builds the top HUD and the navigation bar once; they show in the store and the back room. */
-export function mountHud(): void {
+/** Builds the top HUD and the navigation bar in the current language. */
+function build(): void {
+  builtIn = session.lang;
+  lastTime = '';
   const top = byId('hud-top');
-  timeEl = h('div', { class: 'hud-time', 'aria-label': 'Time' });
+  timeEl = h('div', { class: 'hud-time', 'aria-label': t('hud.time') });
   objectiveEl = h('span', { class: 'hud-objective-text' });
-  savedEl = h('span', { class: 'hud-saved', 'aria-hidden': 'true' }, 'Saved');
-  cluesEl = h('button', { type: 'button', class: 'hud-clues', 'aria-label': 'Clues found, open the clue board', onclick: () => openClueBoard() });
+  savedEl = h('span', { class: 'hud-saved', 'aria-hidden': 'true' }, t('hud.saved'));
+  cluesEl = h('button', { type: 'button', class: 'hud-clues', 'aria-label': t('hud.cluesAria'), onclick: () => openClueBoard() });
   top.replaceChildren(
     timeEl,
-    h('div', { class: 'hud-objective' }, h('span', { class: 'hud-objective-label' }, 'Objective ', savedEl), objectiveEl),
+    h('div', { class: 'hud-objective' }, h('span', { class: 'hud-objective-label' }, `${t('hud.objective')} `, savedEl), objectiveEl),
     cluesEl,
-    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Menu', onclick: () => openMenu() }, 'Menu'),
+    h('button', { type: 'button', class: 'icon-button', 'aria-label': t('hud.menu'), onclick: () => openMenu() }, t('hud.menu')),
   );
 
   badges = {
@@ -56,14 +62,18 @@ export function mountHud(): void {
     clues: h('span', { class: 'nav-badge dot', hidden: true }),
   };
   nav = {
-    counter: navButton('Counter', ICONS.counter, () => bridge.emit('focus', { location: 'counter' })),
-    cctv: navButton('CCTV', ICONS.cctv, () => openCctv()),
-    backroom: navButton('Back Room', ICONS.backroom, () => bridge.emit('focus', { location: 'backroom' })),
-    phone: navButton('Phone', ICONS.phone, () => openPhone(), badges.phone),
-    clues: navButton('Clue Board', ICONS.clues, () => openClueBoard(), badges.clues),
+    counter: navButton(t('nav.counter'), ICONS.counter, () => bridge.emit('focus', { location: 'counter' })),
+    cctv: navButton(t('nav.cctv'), ICONS.cctv, () => openCctv()),
+    backroom: navButton(t('nav.backroom'), ICONS.backroom, () => bridge.emit('focus', { location: 'backroom' })),
+    phone: navButton(t('nav.phone'), ICONS.phone, () => openPhone(), badges.phone),
+    clues: navButton(t('nav.clues'), ICONS.clues, () => openClueBoard(), badges.clues),
   };
   byId('hud-nav').replaceChildren(nav.counter, nav.cctv, nav.backroom, nav.phone, nav.clues);
+}
 
+/** The top HUD and the navigation bar; they show in the store and the back room. */
+export function mountHud(): void {
+  build();
   session.onChange(render);
   render();
 }
@@ -74,9 +84,10 @@ export function showHud(visible: boolean): void {
 }
 
 function render(): void {
+  if (builtIn !== session.lang) build();
   const run = session.run;
   if (!run) return;
-  const time = formatClock(run.clock);
+  const time = clockText(run.clock);
   if (time !== timeEl.textContent) {
     // The clock moved: make it visible (it only moves at story beats).
     if (lastTime && time !== lastTime) {
@@ -87,8 +98,9 @@ function render(): void {
     timeEl.textContent = time;
     lastTime = time;
   }
-  objectiveEl.textContent = run.objective;
-  cluesEl.replaceChildren(h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ' clues');
+  // Worked out from the run, not read from the save: always current and in the player's language.
+  objectiveEl.textContent = t(objectiveFor(run));
+  cluesEl.replaceChildren(h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ` ${t('ui.clues')}`);
 
   const active: NavId | null = run.room === 'backroom' ? 'backroom' : run.location === 'counter' ? 'counter' : null;
   for (const [id, button] of Object.entries(nav) as [NavId, HTMLButtonElement][]) button.classList.toggle('active', id === active);
@@ -104,6 +116,6 @@ function render(): void {
     savedTimer = window.setTimeout(() => savedEl.classList.remove('show'), 900);
   } else if (!warnedSave) {
     warnedSave = true;
-    toast('This browser is not saving. Progress will be lost when you close the page.', 5000);
+    toast(t('hud.noSave'), 5000);
   }
 }

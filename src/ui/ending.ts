@@ -4,13 +4,14 @@ import { CORE_CLUES } from '../config';
 import { CLUES, coreFound } from '../story/clues';
 import { ENDINGS, choiceSummary } from '../story/endings';
 import { FINAL_CHOICES, MVP_ENDINGS, endingOf } from '../story/finale';
-import { formatClock } from '../systems/clock';
+import { txt } from '../i18n/text';
 import { session } from '../systems/session';
 import { setBusy } from './busy';
 import { openClueBoard } from './clueBoard';
 import { h } from './dom';
 import { clearToasts } from './feedback';
 import { openPanel } from './panels';
+import { clockText, t } from './text';
 
 /**
  * Act 3 on screen: the final choice at the door (no timer, the clue board one tap away), and the
@@ -32,14 +33,14 @@ export function askFinalChoice(): Promise<string | null> {
       resolve(value);
     };
     const close = openPanel({
-      tag: '3:50 AM',
-      title: 'He is at the door',
+      tag: t('fin.tag'),
+      title: t('fin.title'),
       className: 'final-choice',
       dismissible: false,
-      body: ["His hand is on the door. The rain is easing.", 'The last receipt says 03:58. It is 3:50.'],
+      body: [t('fin.body1'), t('fin.body2')],
       actions: [
         ...FINAL_CHOICES.map((choice) => ({
-          label: choice.label,
+          label: t(choice.label),
           primary: true,
           keepOpen: true,
           onClick: () => {
@@ -48,7 +49,7 @@ export function askFinalChoice(): Promise<string | null> {
           },
         })),
         {
-          label: 'Look at the clue board first',
+          label: t('fin.board'),
           keepOpen: true,
           onClick: () => {
             finish('board');
@@ -89,32 +90,36 @@ export function showEnding(): void {
   const optional = run.clues.filter((clue) => CLUES.some((c) => c.id === clue && !c.core)).length;
   const foundCount = MVP_ENDINGS.filter((e) => found.includes(e)).length;
 
-  const replay = h('button', { type: 'button', class: 'button primary', onclick: () => leave('newGame') }, 'Replay');
+  const replay = h('button', { type: 'button', class: 'button primary', onclick: () => leave('newGame') }, t('end.replay'));
   root = h(
     'div',
-    { class: 'ending', role: 'dialog', 'aria-label': `Ending: ${ending.title}` },
+    { class: 'ending', role: 'dialog', 'aria-label': t(txt('end.aria', { title: { t: ending.title } })) },
     h(
       'div',
       { class: 'ending-card' },
-      h('span', { class: 'ending-time' }, formatClock(run.clock)),
-      h('h1', {}, ending.title),
-      h('p', { class: 'ending-tagline' }, ending.tagline),
-      h('div', { class: 'ending-epilogue' }, ...ending.epilogue(run).map((line) => h('p', {}, line))),
+      h('span', { class: 'ending-time' }, clockText(run.clock)),
+      h('h1', {}, t(ending.title)),
+      h('p', { class: 'ending-tagline' }, t(ending.tagline)),
+      h('div', { class: 'ending-epilogue' }, ...ending.epilogue(run).map((line) => h('p', {}, t(line)))),
       h(
         'div',
         { class: 'ending-stats' },
-        h('span', {}, h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ' clues'),
-        h('span', {}, h('b', {}, `${optional}/${OPTIONAL_CLUES}`), ' extra clues'),
-        h('span', {}, h('b', {}, `${foundCount}/${MVP_ENDINGS.length}`), ' endings found'),
+        h('span', {}, h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ` ${t('end.clues')}`),
+        h('span', {}, h('b', {}, `${optional}/${OPTIONAL_CLUES}`), ` ${t('end.extra')}`),
+        h('span', {}, h('b', {}, `${foundCount}/${MVP_ENDINGS.length}`), ` ${t('end.found')}`),
       ),
-      h('h2', {}, 'Your night'),
-      h('ul', { class: 'ending-choices' }, ...choiceSummary(run).map((row) => h('li', {}, h('strong', {}, row.label), h('span', {}, row.text)))),
+      h('h2', {}, t('end.night')),
+      h(
+        'ul',
+        { class: 'ending-choices' },
+        ...choiceSummary(run).map((row) => h('li', {}, h('strong', {}, t(row.label)), h('span', {}, row.text.map((k) => t(k)).join(' ')))),
+      ),
       h(
         'div',
-        { class: 'ending-found', 'aria-label': 'Endings found' },
-        ...MVP_ENDINGS.map((e) => h('span', { class: `ending-chip${found.includes(e) ? ' found' : ''}${e === id ? ' current' : ''}` }, found.includes(e) ? ENDINGS[e].title : '???')),
+        { class: 'ending-found', 'aria-label': t('end.foundAria') },
+        ...MVP_ENDINGS.map((e) => h('span', { class: `ending-chip${found.includes(e) ? ' found' : ''}${e === id ? ' current' : ''}` }, found.includes(e) ? t(ENDINGS[e].title) : t('end.unknown'))),
       ),
-      h('div', { class: 'ending-actions' }, replay, h('button', { type: 'button', class: 'button', onclick: () => leave('quitToTitle') }, 'Title')),
+      h('div', { class: 'ending-actions' }, replay, h('button', { type: 'button', class: 'button', onclick: () => leave('quitToTitle') }, t('end.toTitle'))),
     ),
   );
   clearToasts();

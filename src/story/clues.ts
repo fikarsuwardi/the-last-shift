@@ -1,3 +1,5 @@
+import type { TextKey } from '../i18n/text';
+
 /**
  * Every clue in the game (STORY_OUTLINE section 5). Titles and texts state facts only, never
  * conclusions: players draw those themselves. Core clues (C1 to C9) are all on the main path;
@@ -8,102 +10,30 @@ export type ClueId = 'C1' | 'C2' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7' | 'C8' | 'C9
 
 export interface Clue {
   id: ClueId;
-  title: string;
-  text: string;
+  title: TextKey;
+  text: TextKey;
   core: boolean;
 }
 
+const clue = (id: ClueId, core: boolean): Clue => ({ id, title: `clue.${id}`, text: `clue.${id}.text`, core });
+
+/** Words in src/i18n (`clue.<id>` and `clue.<id>.text`). */
 export const CLUES: readonly Clue[] = [
-  {
-    id: 'C1',
-    title: 'The 3:07 receipt',
-    text: 'Printed after the man in the blue jacket paid for gum and a coffee. Dated tomorrow, 03:07 AM. Bandages, flashlight, bottled water. Note: DO NOT LET HIM LEAVE. Staff: 0412.',
-    core: true,
-  },
-  {
-    id: 'C2',
-    title: 'Staff ID 0412',
-    text: 'Your staff ID. It is on your name tag, on the register when you log in, and next to your name on the shift log.',
-    core: true,
-  },
-  {
-    id: 'C3',
-    title: "Ray's delivery slip",
-    text: 'His last stop tonight: Evergreen 24, 03:58. Someone has written CANCELLED across it.',
-    core: true,
-  },
-  {
-    id: 'C4',
-    title: 'The second receipt',
-    text: 'At 3:07 he paid with a receipt dated tomorrow. Same items, same note, same staff ID as the one in your pocket.',
-    core: true,
-  },
-  {
-    id: 'C5',
-    title: 'Do not serve the man in the blue jacket',
-    text: 'A text from an unknown number, at 3:07 AM. Nothing else.',
-    core: true,
-  },
-  {
-    id: 'C6',
-    title: 'Camera 4',
-    text: 'Someone in a store vest, inside the locked storage room, writing on a receipt roll. Nobody came in.',
-    core: true,
-  },
-  {
-    id: 'C7',
-    title: 'The note in the locker',
-    text: "Taped inside your locker: \"It's 3:15. Check camera 4 again. Don't call Doyle yet.\" It is your handwriting.",
-    core: true,
-  },
-  {
-    id: 'C8',
-    title: 'Twenty years ago tonight',
-    text: 'Mrs. Hale: a boy was hit by a car on this corner, twenty years ago tonight. The store was a pharmacy then.',
-    core: true,
-  },
-  {
-    id: 'C9',
-    title: 'Is it the fourteenth?',
-    text: 'Mr. Doyle asked for tonight\'s date, then told you not to open the storage room. Whatever is printing, don\'t read it.',
-    core: true,
-  },
-  {
-    id: 'O1',
-    title: 'Receipt numbers going backwards',
-    text: "Mrs. Hale's receipt number is lower than the one printed before it.",
-    core: false,
-  },
-  {
-    id: 'O2',
-    title: 'The stopped clock',
-    text: 'The back room clock has stopped at 3:58. The second hand does not move.',
-    core: false,
-  },
-  {
-    id: 'O3',
-    title: 'The second signature',
-    text: 'The shift log already has your signature at 3:58 AM.',
-    core: false,
-  },
-  {
-    id: 'O4',
-    title: 'Years of the fourteenth',
-    text: 'Storage is full of old receipt rolls, all dated the fourteenth. Every memo is signed 0412.',
-    core: false,
-  },
-  {
-    id: 'O5',
-    title: 'The unknown number is yours',
-    text: 'The number that texted you is your own.',
-    core: false,
-  },
-  {
-    id: 'O6',
-    title: 'He knew your name',
-    text: 'The man in the blue jacket called you Sam before he looked at your name tag.',
-    core: false,
-  },
+  clue('C1', true),
+  clue('C2', true),
+  clue('C3', true),
+  clue('C4', true),
+  clue('C5', true),
+  clue('C6', true),
+  clue('C7', true),
+  clue('C8', true),
+  clue('C9', true),
+  clue('O1', false),
+  clue('O2', false),
+  clue('O3', false),
+  clue('O4', false),
+  clue('O5', false),
+  clue('O6', false),
 ];
 
 /** Pairs of clues the clue board connects once both are found (never a puzzle). */

@@ -1,18 +1,20 @@
+import type { TextKey, TextRef } from '../i18n/text';
 import type { StoryLine } from './types';
 import type { Visit } from './visits';
 
 /**
  * Every customer visit of the night (STORY_OUTLINE section 3). Lines stay short: one breath each.
- * Clock minutes are after 11:00 PM (75 = 12:15 AM, 247 = 3:07 AM).
+ * Clock minutes are after 11:00 PM (75 = 12:15 AM, 247 = 3:07 AM). The words are in src/i18n
+ * (`v.<visit>.*`); this file holds who says what, in which order, and what it changes.
  */
 
-const DANIEL = 'MAN IN THE BLUE JACKET';
-const HALE = 'MRS. HALE';
-const NOOR = 'STUDENT';
-const RAY = 'RAY';
+const DANIEL = 'sp.daniel';
+const HALE = 'sp.hale';
+const NOOR = 'sp.noor';
+const RAY = 'sp.ray';
 
-const say = (speaker: string, text: string): StoryLine => ({ speaker, text });
-const narrate = (text: string): StoryLine => ({ text });
+const say = (speaker: TextKey, text: TextRef): StoryLine => ({ speaker, text });
+const narrate = (text: TextRef): StoryLine => ({ text });
 
 /** Where customers who stay in the store stand (world x): by the window, by the fridge, at the
  * front door, and a few steps back inside. */
@@ -22,124 +24,120 @@ export const VISITS: Record<string, Visit> = {
   'daniel-1': {
     id: 'daniel-1',
     customer: 'daniel',
-    name: 'Man in the blue jacket',
+    name: 'name.daniel',
     speaker: DANIEL,
     arriveAt: 2,
     leaveAt: 4,
     items: ['gum', 'coffee'],
-    greet: [say(DANIEL, 'Just these.')],
+    greet: [say(DANIEL, 'v.d1.greet')],
     talk: {
-      lines: [say(DANIEL, 'Keep the receipt.')],
+      lines: [say(DANIEL, 'v.d1.talk')],
       choices: [
-        { id: 'why', label: 'Why?' },
-        { id: 'night', label: 'Sure. Have a good night.' },
+        { id: 'why', label: 'v.d1.why' },
+        { id: 'night', label: 'v.d1.night' },
       ],
       key: 'daniel-1',
-      after: [say(DANIEL, "You'll need it at 3:07.")],
+      after: [say(DANIEL, 'v.d1.after')],
     },
-    waiting: [say(DANIEL, 'Take your time. I have time.')],
+    waiting: [say(DANIEL, 'v.d1.waiting')],
     receipt: 'daniel-1',
     payClue: 'C2',
-    paidWith: 'Paid $2.95 in cash. The screen says: SAM 0412',
-    mustRead: { kind: 'receipt', id: 'daniel-1', objective: 'Read the receipt.' },
+    paidWith: 'v.d1.paid',
+    mustRead: { kind: 'receipt', id: 'daniel-1', objective: 'v.d1.read' },
   },
 
   'hale-1': {
     id: 'hale-1',
     customer: 'hale',
-    name: 'Mrs. Hale',
+    name: 'name.hale',
     speaker: HALE,
     arriveAt: 75,
     leaveAt: 78,
     items: ['catfood', 'oranges', 'newspaper'],
-    greet: [say(HALE, 'Evening, dear. The usual.')],
+    greet: [say(HALE, 'v.h1.greet')],
     talk: {
-      lines: [say(HALE, 'You moved the oranges.')],
+      lines: [say(HALE, 'v.h1.talk')],
       choices: [
-        { id: 'no', label: "I didn't touch them." },
-        { id: 'sorry', label: "Sorry. I'll put them back." },
+        { id: 'no', label: 'v.h1.no' },
+        { id: 'sorry', label: 'v.h1.sorry' },
       ],
       key: 'hale-1',
-      after: [say(HALE, 'Hm. Everything is one step to the left tonight.')],
+      after: [say(HALE, 'v.h1.after')],
     },
-    waiting: [say(HALE, 'No rush, dear. Only the cat waits up for me.')],
+    waiting: [say(HALE, 'v.h1.waiting')],
     receipt: 'hale-1',
   },
 
   noor: {
     id: 'noor',
     customer: 'noor',
-    name: 'Student',
+    name: 'name.noor',
     speaker: NOOR,
     arriveAt: 160,
     leaveAt: 164,
     items: ['energy', 'noodles'],
-    greet: [say(NOOR, "Hi. Do you have the extra spicy noodles? I can't find them.")],
-    fetch: { item: 'noodles', from: 'shelf-snacks', label: 'Take the extra spicy noodles', objective: 'Find the extra spicy noodles on the snack shelf.' },
+    greet: [say(NOOR, 'v.n.greet')],
+    fetch: { item: 'noodles', from: 'shelf-snacks', label: 'v.n.take', objective: 'v.n.find' },
     talk: {
-      lines: [say(NOOR, 'Your clock is seven minutes fast, by the way.')],
+      lines: [say(NOOR, 'v.n.talk')],
       choices: [
-        { id: 'fix', label: "Thanks. I'll fix it." },
-        { id: 'always', label: "It's always been like that." },
+        { id: 'fix', label: 'v.n.fix' },
+        { id: 'always', label: 'v.n.always' },
       ],
       key: 'noor',
-      after: [say(NOOR, 'Huh. My phone says 1:40. Good luck with the night.')],
+      after: [say(NOOR, 'v.n.after')],
     },
-    waiting: [say(NOOR, 'Exam at nine. Noodles are brain food, right?')],
+    waiting: [say(NOOR, 'v.n.waiting')],
     receipt: 'noor',
-    paidWith: 'She pays by card',
+    paidWith: 'v.n.paid',
   },
 
   'ray-1': {
     id: 'ray-1',
     customer: 'ray',
-    name: 'Delivery driver',
+    name: 'name.driver',
     speaker: RAY,
     arriveAt: 210,
     leaveAt: 213,
     items: ['energy', 'energy2'],
-    greet: [say(RAY, 'Two of these. Nineteen hours on the road. One more drop at four.')],
+    greet: [say(RAY, 'v.r1.greet')],
     talk: {
-      lines: [say(RAY, "Rain's not stopping. The roads are glass tonight.")],
+      lines: [say(RAY, 'v.r1.talk')],
       choices: [
-        { id: 'safe', label: 'Drive safe.' },
-        { id: 'rest', label: 'You should rest first.' },
+        { id: 'safe', label: 'v.r1.safe' },
+        { id: 'rest', label: 'v.r1.rest' },
       ],
       key: 'ray-1',
-      after: { safe: [say(RAY, 'Always do.')], rest: [say(RAY, 'Rest is for people paid by the hour.')] },
+      after: { safe: [say(RAY, 'v.r1.afterSafe')], rest: [say(RAY, 'v.r1.afterRest')] },
     },
-    waiting: [say(RAY, 'Cash. Whatever is faster.')],
+    waiting: [say(RAY, 'v.r1.waiting')],
     receipt: 'ray-1',
     leaves: 'ray-slip',
-    mustRead: { kind: 'note', id: 'ray-slip', objective: 'He dropped something on the counter.' },
+    mustRead: { kind: 'note', id: 'ray-slip', objective: 'v.r1.dropped' },
   },
 
   'daniel-2': {
     id: 'daniel-2',
     customer: 'daniel',
-    name: 'Man in the blue jacket',
+    name: 'name.daniel',
     speaker: DANIEL,
     arriveAt: 247,
     leaveAt: 250,
     items: ['bandages', 'flashlight', 'water'],
-    greet: [
-      say(DANIEL, "It's 3:07."),
-      narrate('He is soaked. A thin cut runs across his hand. Bandages, a flashlight and a bottle of water go on the counter.'),
-      say(DANIEL, 'This should cover it.'),
-    ],
+    greet: [say(DANIEL, 'v.d2.greet1'), narrate('v.d2.greet2'), say(DANIEL, 'v.d2.greet3')],
     shows: 'daniel-2',
     message: 'unknown-1',
     decide: {
-      lines: [narrate('He waits. Rain drips from his sleeve onto the counter you cleaned.')],
+      lines: [narrate('v.d2.decide')],
       choices: [
-        { id: 'serve', label: 'Serve him.' },
-        { id: 'refuse', label: '"Sorry. I can\'t serve you."' },
+        { id: 'serve', label: 'v.d2.serve' },
+        { id: 'refuse', label: 'v.d2.refuse' },
       ],
       key: 'daniel-2',
       ask: {
         id: 'ask',
-        label: 'Who are you?',
-        lines: [say('SAM', 'Who are you?'), say(DANIEL, 'You know me, Sam. You always ask.')],
+        label: 'v.d2.ask',
+        lines: [say('sp.sam', 'v.d2.ask'), say(DANIEL, 'v.d2.askAnswer')],
         clue: 'O6',
       },
       skipBuying: ['refuse'],
@@ -147,80 +145,77 @@ export const VISITS: Record<string, Visit> = {
     talk: (run) =>
       run.choices['daniel-2'] === 'refuse'
         ? {
-            lines: [say(DANIEL, 'I understand. You were told not to.'), say(DANIEL, "I'll wait for the rain to ease.")],
+            lines: [say(DANIEL, 'v.d2.refused'), say(DANIEL, 'v.d2.wait')],
             stay: { x: SEATS.window },
           }
         : {
-            lines: [say(DANIEL, 'Thank you, Sam.'), say(DANIEL, "I'll wait for the rain to ease.")],
+            lines: [say(DANIEL, 'v.d2.thanks'), say(DANIEL, 'v.d2.wait')],
             stay: { x: SEATS.window },
           },
-    waiting: [say(DANIEL, 'Take your time.')],
-    paidWith: 'He pays with the receipt. The register takes it without a sound',
-    objectives: { greet: 'He came back at 3:07.', decide: 'Decide: serve him or not.', seating: 'He is going to the window.' },
+    waiting: [say(DANIEL, 'v.d2.waiting')],
+    paidWith: 'v.d2.paid',
+    objectives: { greet: 'v.d2.objGreet', decide: 'v.d2.objDecide', seating: 'v.d2.objSeating' },
   },
 
   'hale-2': {
     id: 'hale-2',
     customer: 'hale',
-    name: 'Mrs. Hale',
+    name: 'name.hale',
     speaker: HALE,
     arriveAt: 260,
     leaveAt: 264,
     items: [],
-    greet: [narrate('Mrs. Hale. She never comes twice in one night.'), say(HALE, 'The receipt said I would be here.')],
+    greet: [narrate('v.h2.greet1'), say(HALE, 'v.h2.greet2')],
     shows: 'hale-2',
     talk: {
-      lines: [say(HALE, 'Twenty years ago tonight, a boy was hit by a car on this corner.'), say(HALE, 'This place was a pharmacy then. He ran out for medicine.')],
+      lines: [say(HALE, 'v.h2.talk1'), say(HALE, 'v.h2.talk2')],
       clue: 'C8',
       choices: [
-        { id: 'accident', label: 'What happened that night?' },
-        { id: 'key', label: 'Do you still have a key to this place?' },
+        { id: 'accident', label: 'v.h2.accident' },
+        { id: 'key', label: 'v.h2.key' },
       ],
       key: 'hale-2',
       after: {
-        accident: [say(HALE, 'A delivery van. The driver had been awake for a whole day. Nobody saw it in the rain.')],
-        key: [
-          say(HALE, 'Old Mr. Doyle gave me one, back when I helped with the stock. Here. I never had a use for it.'),
-          narrate('She puts an old brass key on the counter. The tag says STORAGE.'),
-        ],
+        accident: [say(HALE, 'v.h2.afterAccident')],
+        key: [say(HALE, 'v.h2.afterKey1'), narrate('v.h2.afterKey2')],
       },
       flags: { key: { 'storage-key': true } },
     },
-    waiting: [say(HALE, 'Take your time, dear. I have all night.')],
-    objectives: { greet: 'Mrs. Hale came back.', talk: 'Listen to Mrs. Hale.' },
+    waiting: [say(HALE, 'v.h2.waiting')],
+    objectives: { greet: 'v.h2.objGreet', talk: 'v.h2.objTalk' },
   },
 
   'ray-2': {
     id: 'ray-2',
     customer: 'ray',
-    name: 'Ray',
+    name: 'name.ray',
     speaker: RAY,
     arriveAt: 270,
     leaveAt: 273,
     items: [],
-    greet: [narrate('Ray again. His hands are shaking.'), say(RAY, 'I closed my eyes for a second out there. Just a second.')],
+    greet: [narrate('v.r2.greet1'), say(RAY, 'v.r2.greet2')],
     talk: {
-      lines: [say(RAY, 'One more drop at four. Then I sleep.')],
+      lines: [say(RAY, 'v.r2.talk')],
       choices: [
-        { id: 'rest', label: "Sit down. Coffee's on me." },
-        { id: 'drinks', label: 'Here. Two more energy drinks.' },
-        { id: 'home', label: 'Go home, Ray. Please.' },
+        { id: 'rest', label: 'v.r2.rest' },
+        { id: 'drinks', label: 'v.r2.drinks' },
+        { id: 'home', label: 'v.r2.home' },
       ],
       key: 'ray-2',
       after: {
-        rest: [say(RAY, 'Ten minutes. Then I go.'), narrate('He sits down by the fridge with a coffee, keys still in his hand.')],
-        drinks: [say(RAY, 'Thanks. That gets me to four.')],
-        home: [say(RAY, 'After the last drop. Promise.')],
+        rest: [say(RAY, 'v.r2.afterRest1'), narrate('v.r2.afterRest2')],
+        drinks: [say(RAY, 'v.r2.afterDrinks')],
+        home: [say(RAY, 'v.r2.afterHome')],
       },
       stay: { x: SEATS.fridge, choices: ['rest'] },
     },
-    waiting: [say(RAY, 'Just need a minute.')],
-    objectives: { greet: 'Ray came back.', talk: 'Ray is in no state to drive.' },
+    waiting: [say(RAY, 'v.r2.waiting')],
+    objectives: { greet: 'v.r2.objGreet', talk: 'v.r2.objTalk' },
   },
 };
 
 /** What a customer who stayed says when tapped. */
 export const SEATED_LINES: Record<string, StoryLine[]> = {
-  daniel: [say(DANIEL, "I'll wait for the rain to ease."), narrate('He watches the crossing. He does not look at his phone.')],
-  ray: [say(RAY, 'Ten more minutes.'), narrate('His keys never leave his hand.')],
+  daniel: [say(DANIEL, 'v.d2.wait'), narrate('v.d2.seated')],
+  ray: [say(RAY, 'v.r2.seated1'), narrate('v.r2.seated2')],
 };

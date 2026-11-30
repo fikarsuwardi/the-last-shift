@@ -1,13 +1,15 @@
 import { audio } from '../audio/sound';
 import { bridge } from '../bridge';
+import { STORE_NAME } from '../config';
+import { formatAmount, formatMoney, txt } from '../i18n/text';
 import { advance } from '../play';
-import { money } from '../story/items';
 import { RECEIPTS, type Receipt, type ReceiptField } from '../story/receipts';
 import { readReceipt } from '../story/visits';
 import { session } from '../systems/session';
 import { clueFound, cluesSince } from './clueNote';
 import { h } from './dom';
 import { openPanel } from './panels';
+import { clockText, t } from './text';
 
 /**
  * The receipt view: the paper as printed (store, number, customer, date, time, items, total,
@@ -20,11 +22,11 @@ function row(label: string, value: string, odd: boolean): HTMLElement {
 }
 
 function header(): HTMLElement[] {
-  return [h('div', { class: 'receipt-store' }, 'EVERGREEN 24'), h('div', { class: 'receipt-sub' }, 'OPEN 24 HOURS · EVERY NIGHT'), h('div', { class: 'receipt-rule' })];
+  return [h('div', { class: 'receipt-store' }, STORE_NAME), h('div', { class: 'receipt-sub' }, t('rc.sub')), h('div', { class: 'receipt-rule' })];
 }
 
 export function receiptTitle(r: Receipt): string {
-  return r.blank ? 'A receipt with nothing on it' : `Receipt ${r.number}`;
+  return r.blank ? t('rc.blankTitle') : t(txt('rc.title', { number: r.number }));
 }
 
 export function renderReceipt(r: Receipt): HTMLElement {
@@ -33,27 +35,28 @@ export function renderReceipt(r: Receipt): HTMLElement {
       'div',
       { class: 'paper receipt blank', role: 'document', 'aria-label': receiptTitle(r) },
       ...header(),
-      ...r.blank.map((text) => h('div', { class: 'receipt-blank-line' }, text)),
+      ...r.blank.map((text) => h('div', { class: 'receipt-blank-line' }, t(text))),
       h('div', { class: 'receipt-rule' }),
       h('div', { class: 'receipt-barcode', 'aria-hidden': 'true' }),
     );
   }
   const odd = (field: ReceiptField): boolean => r.odd.includes(field);
+  const lang = session.lang;
   return h(
     'div',
     { class: 'paper receipt', role: 'document', 'aria-label': receiptTitle(r) },
     ...header(),
-    row('RECEIPT', r.number, odd('number')),
-    row('CUSTOMER', r.customer, false),
-    row('DATE', r.date, odd('date')),
-    row('TIME', r.time, odd('time')),
+    row(t('rc.number'), r.number, odd('number')),
+    row(t('rc.customer'), r.customer, false),
+    row(t('rc.date'), r.date ? t(r.date) : '', odd('date')),
+    row(t('rc.time'), r.time === undefined ? '' : clockText(r.time), odd('time')),
     h('div', { class: 'receipt-rule' }),
-    ...r.items.map((item) => row(item.name, item.price.toFixed(2), odd('items'))),
+    ...r.items.map((item) => row(t(item.name), formatAmount(item.price, lang), odd('items'))),
     h('div', { class: 'receipt-rule' }),
-    row('TOTAL', money(r.total), odd('total')),
-    row('PAID', r.paid, false),
-    r.note ? h('div', { class: `receipt-note${odd('note') ? ' odd' : ''}` }, `NOTE: ${r.note}`) : null,
-    row('STAFF', r.staff, false),
+    row(t('rc.total'), formatMoney(r.total, lang), odd('total')),
+    row(t('rc.paid'), r.paid ? t(r.paid) : '', false),
+    r.note ? h('div', { class: `receipt-note${odd('note') ? ' odd' : ''}` }, t(txt('rc.note', { note: { t: r.note } }))) : null,
+    row(t('rc.staff'), r.staff, false),
     h('div', { class: 'receipt-barcode', 'aria-hidden': 'true' }),
   );
 }
@@ -69,9 +72,9 @@ export function openReceipt(id: string): void {
   // Reaction moment: a receipt with a note, or one with almost nothing on it.
   if (firstRead && (receipt.note || receipt.blank)) audio.play('sting');
   openPanel({
-    tag: receipt.source === 'handed' ? 'Handed to you' : 'Receipt',
+    tag: t(receipt.source === 'handed' ? 'rc.handed' : 'rc.tag'),
     title: receiptTitle(receipt),
     className: 'receipt-panel',
-    body: [receipt.context ? h('p', { class: 'receipt-context' }, receipt.context) : null, renderReceipt(receipt), ...cluesSince(before).map(clueFound)],
+    body: [receipt.context ? h('p', { class: 'receipt-context' }, t(receipt.context)) : null, renderReceipt(receipt), ...cluesSince(before).map(clueFound)],
   });
 }

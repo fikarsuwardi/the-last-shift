@@ -399,6 +399,85 @@ button {
   color: #ffd4d5;
 }
 
+/* Language: a row of buttons, the current one pressed. Settings shows the names; the title
+   screen corner shows short codes. */
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.setting-row strong {
+  font-size: var(--fs-md);
+}
+
+.lang-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lang-option {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-edge);
+  background: rgba(247, 244, 236, 0.06);
+  color: var(--paper);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-option:hover {
+  background: rgba(247, 244, 236, 0.14);
+}
+
+.lang-option.active {
+  background: var(--green);
+  border-color: #2f9c77;
+  color: var(--paper);
+}
+
+.lang-switch.short {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  gap: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(16, 27, 45, 0.78);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--panel-edge);
+}
+
+.lang-switch.short .lang-option {
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  letter-spacing: 0.06em;
+}
+
+.lang-switch.short .lang-option.active {
+  background: var(--green);
+}
+
+/* Phones on their side: the title is wide and near the top, so the switch moves to the bottom
+   left corner, clear of the centered menu. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .lang-switch.short {
+    top: auto;
+    right: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: calc(10px + env(safe-area-inset-left));
+  }
+}
+
 /* Settings toggles. */
 .toggle {
   display: flex;
@@ -530,6 +609,13 @@ button {
   font-size: var(--fs-sm);
   color: var(--muted);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* Narrow screens: the title spans the width, so it starts below the language switch. */
+@media (max-width: 720px) {
+  .title-screen {
+    padding-top: calc(max(9vh, 76px) + env(safe-area-inset-top));
+  }
 }
 
 /* Small things. */

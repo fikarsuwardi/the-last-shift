@@ -13,6 +13,8 @@ export interface FeedFrame {
   /** 0 to 1, how much static. */
   noise: number;
   recording: boolean;
+  /** Top right: "REC" live, "PLAYBACK" for a recording (in the player's language). */
+  mode: string;
   highlights: Detail[];
   /** 0 to 1, for a gentle pulse on highlights (constant when calm). */
   pulse: number;
@@ -146,7 +148,7 @@ export function drawFeed(ctx: Ctx, w: number, h: number, frame: FeedFrame): void
   ctx.fillText(frame.label, size * 0.6, size * 0.5);
   ctx.textAlign = 'right';
   ctx.fillStyle = frame.recording ? '#E5484D' : 'rgba(235, 245, 240, 0.9)';
-  ctx.fillText(frame.recording ? 'REC' : 'PLAYBACK', w - size * 0.6, size * 0.5);
+  ctx.fillText(frame.mode, w - size * 0.6, size * 0.5);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'bottom';
   ctx.fillStyle = 'rgba(235, 245, 240, 0.9)';

@@ -5,7 +5,9 @@ import '@fontsource/special-elite/400.css';
 import './styles.css';
 import { audio } from './audio/sound';
 import { bridge } from './bridge';
+import { repaintSigns } from './art/textures';
 import { DEBUG, FONT_DISPLAY, FONT_UI } from './config';
+import { tr } from './i18n/text';
 import { attachDisplay } from './display';
 import { createGame } from './game';
 import { session } from './systems/session';
@@ -15,6 +17,7 @@ import { mountHud } from './ui/hud';
 import { mountInspect } from './ui/inspect';
 import { mountServe } from './ui/serve';
 import { applySettings } from './ui/settings';
+import { t } from './ui/text';
 
 /**
  * The placeholder art paints text (store signs) into canvases, so the fonts must be ready first.
@@ -33,7 +36,7 @@ async function waitForFonts(timeoutMs = 2000): Promise<void> {
 }
 
 function fail(): void {
-  byId('stage').textContent = 'The Last Shift could not start in this browser. Try reloading the page.';
+  byId('stage').textContent = t('doc.fail');
 }
 
 // Sound waits for the first tap or key; the lights stuttering in the story make a small buzz.
@@ -59,6 +62,13 @@ void waitForFonts().then(() => {
     const stage = byId('stage');
     const game = createGame(stage);
     attachDisplay(game, stage);
+    // The signs in the store are painted in the player's language: a new language repaints them.
+    let signsIn = session.lang;
+    session.onChange(() => {
+      if (session.lang === signsIn) return;
+      signsIn = session.lang;
+      repaintSigns(game.textures, (key) => tr(signsIn, key));
+    });
     if (DEBUG || import.meta.env.DEV) {
       Object.assign(window, { __game: game, __session: session, __bridge: bridge, __audio: audio });
     }

@@ -12,6 +12,8 @@ import { isBusy, onBusyChange } from './busy';
 import { startCall } from './call';
 import { announceClues } from './clueNote';
 import { say, type Line } from './dialogue';
+import { t } from './text';
+import type { TextRef } from '../i18n/text';
 import { askFinalChoice, showEnding } from './ending';
 import { audio } from '../audio/sound';
 import { caption, cue } from './feedback';
@@ -25,17 +27,14 @@ import { openReceipt } from './receipt';
  * It always waits for open panels to close, so nothing ever talks over what the player reads.
  */
 
-const SAM = 'SAM';
+const SAM = 'sp.sam';
 
 /** What the player notices when an event starts (played once). */
 const EVENT_LINES: Record<string, Line[]> = {
-  'quiet-print': [{ text: 'The receipt printer whirs. Nobody is at the register.' }],
-  'cctv-anomaly': [
-    { text: 'The CCTV monitor hisses. On camera 4, the storage room, something moves.' },
-    { speaker: SAM, text: 'That room is locked. Nobody has the key but Mr. Doyle.' },
-  ],
-  'locker-note': [{ text: 'A metal bang from the back room. Like a locker door, closing.' }],
-  'last-receipt': [{ text: 'Every screen in the store flickers at once. The printer starts again.' }],
+  'quiet-print': [{ text: 'ev.quietPrintLine' }],
+  'cctv-anomaly': [{ text: 'ev.cctvLine' }, { speaker: SAM, text: 'ev.cctvSam' }],
+  'locker-note': [{ text: 'ev.lockerLine' }],
+  'last-receipt': [{ text: 'ev.lastLine' }],
 };
 
 let running = false;
@@ -57,11 +56,16 @@ function untilIdle(): Promise<void> {
 
 const pause = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-/** A choice label in quotes is something Sam says out loud. */
-function spoken(label: string | undefined): Line[] {
+/** A choice label in quotes ("Sorry. I can't serve you.") is something Sam says out loud. */
+function quoted(label: TextRef | undefined): string | null {
+  return label ? (/^"(.*)"$/.exec(t(label))?.[1] ?? null) : null;
+}
+
+/** What Sam says for a choice: the words in its quotes, or the label as it is. */
+function spoken(label: TextRef | undefined): Line[] {
   if (!label) return [];
-  const quoted = /^"(.*)"$/.exec(label);
-  return [{ speaker: SAM, text: quoted ? quoted[1] : label }];
+  const words = quoted(label);
+  return [{ speaker: SAM, text: words === null ? label : { raw: words } }];
 }
 
 async function greet(visit: Visit): Promise<boolean> {
@@ -73,8 +77,8 @@ async function greet(visit: Visit): Promise<boolean> {
   if (visit.message) {
     const flag = `msg:${visit.message}`;
     advance((r) => withFlag(r, flag, true));
-    cue('buzz', '[Phone buzzes]');
-    await say([{ text: 'Your phone buzzes on the counter. Unknown number.' }], [{ id: 'read', label: 'Read it' }]);
+    cue('buzz', 'cap.buzz');
+    await say([{ text: 'serve.buzzUnknown' }], [{ id: 'read', label: 'serve.readIt' }]);
     openPhone();
     await untilIdle();
   }
@@ -97,7 +101,7 @@ async function decide(visit: Visit): Promise<boolean> {
     return true;
   }
   const label = spec.choices.find((c) => c.id === pick)?.label;
-  if (label?.startsWith('"')) await say(spoken(label));
+  if (quoted(label) !== null) await say(spoken(label));
   advance((r) => decided(r, pick));
   return true;
 }
@@ -124,10 +128,10 @@ async function onEvent(id: string): Promise<boolean> {
   if (!run) return false;
   if (id === 'doyle-call') {
     if (callState(run) !== 'ringing') return false;
-    cue('ring', '[Phone ringing]');
-    const pick = await say([{ text: 'Your phone rings. Mr. Doyle.' }], [
-      { id: 'answer', label: 'Answer' },
-      { id: 'later', label: 'Not now' },
+    cue('ring', 'cap.ring');
+    const pick = await say([{ text: 'serve.ring' }], [
+      { id: 'answer', label: 'serve.answer' },
+      { id: 'later', label: 'serve.notNow' },
     ]);
     if (pick === 'answer') await startCall();
     else if (pick === 'later') advance(missCall);
@@ -138,7 +142,7 @@ async function onEvent(id: string): Promise<boolean> {
   advance((r) => withFlag(r, told, true));
   if (id === 'last-receipt') bridge.emit('fx', { kind: 'flicker' });
   if (id === 'cctv-anomaly') {
-    cue('static', '[CCTV static]');
+    cue('static', 'cap.static');
     audio.play('sting');
   }
   await say(EVENT_LINES[id]);

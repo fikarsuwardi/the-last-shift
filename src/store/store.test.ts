@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGE } from '../config';
+import { LANGS } from '../i18n/lang';
+import { tr } from '../i18n/text';
 import { clampCenterX, coverZoom, fitStage } from './camera';
 import { HOTSPOTS, LOCATIONS, LOCATION_IDS, hotspotById, nearestLocation } from './hotspots';
 
@@ -40,9 +42,14 @@ describe('hotspots', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const h of HOTSPOTS) {
       expect(LOCATION_IDS).toContain(h.location);
-      expect(h.name.length).toBeGreaterThan(0);
-      expect(h.text.length).toBeLessThanOrEqual(140);
-      expect(`${h.name} ${h.text}`).not.toMatch(/[\u2013\u2014]/);
+      for (const lang of LANGS) {
+        const name = tr(lang, h.name);
+        const text = h.text ? tr(lang, h.text) : '';
+        expect(name.length).toBeGreaterThan(0);
+        expect(text.length).toBeGreaterThan(0);
+        expect(text.length).toBeLessThanOrEqual(140);
+        expect(`${name} ${text}`).not.toMatch(/[\u2013\u2014]/);
+      }
       expect(hotspotById(h.id)).toBe(h);
     }
   });

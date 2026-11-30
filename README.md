@@ -8,6 +8,8 @@ night goes on, the store, the customers and the receipts turn out to be connecte
 that has not happened yet.
 
 - Point-and-click, choice-driven, 20 to 35 minutes for a first playthrough
+- In English and Bahasa Indonesia: follows the browser at first, switch any time in Settings or
+  on the title screen
 - Desktop first, playable on phones in portrait and landscape
 - Saves on its own; Continue picks up where you left off
 - Streamer Mode: larger text and fewer flashes
@@ -15,8 +17,8 @@ that has not happened yet.
 - Plays offline after the first visit
 
 Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
-(1.0.2, 2026-11-27). The whole story plays from 11:00 PM to one of three
-endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
+(1.1.0, 2026-11-30: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
+three endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 
 ## Quick start
@@ -42,6 +44,9 @@ Open the address Vite prints (http://localhost:5174). On a phone in the same net
 Add `?debug=1` to the address to see the clickable areas outlined (and a button on the clue board
 that pins every clue, for testing).
 
+To add or change text, edit both `src/i18n/en.ts` and `src/i18n/id.ts` (same key in each);
+`npm test` fails if a key is missing, unused, too long or has a dash.
+
 The production build registers a service worker (`sw.js`, written by `vite.config.ts`), so after
 a new build reload the preview once to get it. The dev server never uses it.
 
@@ -57,7 +62,10 @@ src/
   config.ts         Stage size, palette, fonts, flags
   bridge.ts         Typed events between Phaser and the HTML UI
   styles.css        All UI styles, Streamer Mode
-  art/              Placeholder art painted in code (store, back room, title, people), rain
+  i18n/             Every word the player reads: en.ts (source), id.ts (Bahasa Indonesia),
+                    the lookup and formatting (text.ts), the language list (lang.ts)
+  art/              Placeholder art painted in code (store, back room, title, people), rain,
+                    the texture list (textures.ts; signs are repainted per language)
   audio/            Sound made with Web Audio: background loops and cues
   scenes/           Boot, Title, RoomScene (shared), Store, BackRoom
   store/            Places, objects (hotspots), layout and camera math for both rooms
@@ -66,8 +74,8 @@ src/
   cctv/             Cameras, recordings (keyframes, details) and feed drawing
   systems/          Run state, clock, save data, session
   ui/               HUD, navigation, panels, dialogue, phone, clue board, CCTV, paper
-                    close-ups, title menu, settings, toast, the night's director (serve.ts),
-                    the final choice and ending screen
+                    close-ups, title menu, settings, language switch, toast, the night's
+                    director (serve.ts), the final choice and ending screen
 ```
 
 Design: [GAME_DESIGN.md](GAME_DESIGN.md). Story (spoilers): [STORY_OUTLINE.md](STORY_OUTLINE.md).

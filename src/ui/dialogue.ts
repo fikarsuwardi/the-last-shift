@@ -1,23 +1,19 @@
+import type { StoryChoice, StoryLine } from '../story/types';
 import { session } from '../systems/session';
 import { setBusy } from './busy';
 import { h } from './dom';
+import { t } from './text';
 
 /**
  * The dialogue box: a speaker name, one short line, then 2 or 3 responses (or tap to continue).
  * Lines type out quickly; a tap finishes the line at once. Streamer Mode and Reduce flashing
- * show lines instantly. Keys: Space or Enter to continue, 1 to 3 to answer.
+ * show lines instantly. Keys: Space or Enter to continue, 1 to 3 to answer. Lines and choices are
+ * story data (text keys); each is written in the player's language as it appears.
  */
 
-export interface Line {
-  /** Who speaks. Leave out for narration (shown in italics). */
-  speaker?: string;
-  text: string;
-}
-
-export interface Choice {
-  id: string;
-  label: string;
-}
+/** A line: who speaks (left out for narration, shown in italics) and what. */
+export type Line = StoryLine;
+export type Choice = StoryChoice;
 
 const CHARS_PER_SECOND = 60;
 
@@ -44,9 +40,9 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
   return new Promise((resolve) => {
     const speakerEl = h('div', { class: 'dialogue-speaker' });
     const textEl = h('p', { class: 'dialogue-text', 'aria-live': 'polite' });
-    const hintEl = h('div', { class: 'dialogue-hint' }, 'Tap to continue');
+    const hintEl = h('div', { class: 'dialogue-hint' }, t('dlg.tap'));
     const choicesEl = h('div', { class: 'dialogue-choices' });
-    const box = h('div', { class: 'dialogue-box', role: 'dialog', 'aria-label': 'Dialogue' }, speakerEl, textEl, choicesEl, hintEl);
+    const box = h('div', { class: 'dialogue-box', role: 'dialog', 'aria-label': t('dlg.aria') }, speakerEl, textEl, choicesEl, hintEl);
     const layer = h('div', { class: 'dialogue-layer' }, box);
     document.body.append(layer);
 
@@ -99,7 +95,7 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
               onclick: (event: Event) => {
                 if (!tooSoon(event, choicesAt)) finish(choice.id);
               },
-            }, h('span', { class: 'dialogue-key' }, String(i + 1)), choice.label),
+            }, h('span', { class: 'dialogue-key' }, String(i + 1)), t(choice.label)),
           ),
         );
         choicesAt = performance.now();
@@ -116,12 +112,12 @@ export function say(lines: Line[], choices: Choice[] = []): Promise<string | nul
         return;
       }
       const line = lines[index];
-      speakerEl.textContent = line.speaker ?? '';
+      speakerEl.textContent = line.speaker ? t(line.speaker) : '';
       speakerEl.hidden = !line.speaker;
       textEl.classList.toggle('narration', !line.speaker);
       choicesEl.replaceChildren();
       hintEl.hidden = true;
-      full = line.text;
+      full = t(line.text);
       shown = 0;
       textEl.textContent = '';
       lastTick = 0;

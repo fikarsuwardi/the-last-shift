@@ -33,9 +33,9 @@ export const END_AT = 300;
 export const FINALE_DELAY_S = 20;
 
 export const FINAL_CHOICES: StoryChoice[] = [
-  { id: 'show', label: 'Show him the receipt.' },
-  { id: 'go', label: 'Let him go.' },
-  { id: 'loop', label: 'Go to the back and write the note.' },
+  { id: 'show', label: 'fin.show' },
+  { id: 'go', label: 'fin.go' },
+  { id: 'loop', label: 'fin.loop' },
 ];
 
 const ENDING_FOR: Record<string, MvpEnding> = { show: 'prevented', go: 'failed', loop: 'loop' };
@@ -85,9 +85,9 @@ export function quietDelayS(run: RunState): number {
 export function standLines(run: RunState): StoryLine[] {
   const ray: StoryLine[] =
     run.choices['ray-2'] === 'rest'
-      ? [{ text: 'Ray gets up, keys in hand.' }, { speaker: 'RAY', text: "Ten minutes. I'm good now. Thanks, Sam." }, { text: 'He goes out to his van.' }]
+      ? [{ text: 'fin.rayUp' }, { speaker: 'sp.ray', text: 'fin.rayThanks' }, { text: 'fin.rayOut' }]
       : [];
-  return [...ray, { speaker: 'MAN IN THE BLUE JACKET', text: "Rain's easing. My daughter's waiting." }, { text: 'He walks to the front door.' }];
+  return [...ray, { speaker: 'sp.daniel', text: 'fin.daniel' }, { text: 'fin.toDoor' }];
 }
 
 /** The scene walked him to the door. */

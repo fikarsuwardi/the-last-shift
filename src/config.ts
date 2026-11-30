@@ -27,6 +27,9 @@ export const COLORS = {
   text: 0x1b1f27,
 } as const;
 
+/** The store's name: the same in every language. */
+export const STORE_NAME = 'EVERGREEN 24';
+
 export const FONT_UI = 'Inter';
 export const FONT_DISPLAY = 'Special Elite';
 
