@@ -296,7 +296,9 @@ area and renders at the device pixel ratio (up to 2x) for sharp art.
 ## 12. Technical
 
 - Vite 6, TypeScript strict, Phaser 4, Vitest. Node 22.11 on the build machine.
-- Static build in `dist/` for Cloudflare Pages. No backend, no analytics, no ads, no login.
+- Static build in `dist/` for Cloudflare Pages. No backend, no ads, no login. Visits are counted
+  by Cloudflare Web Analytics (cookie-free, turned on in the Pages project on 2026-11-30 at the
+  owner's request; nothing in the code).
 - Initial download target under 8 MB (Phaser is about 0.4 MB gzipped; placeholder art is drawn in
   code).
 - Playable offline after the first load: a service worker generated at build time stores the page,

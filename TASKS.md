@@ -197,6 +197,10 @@ desktop; no console errors.
   EN / ID switch is saved and the shift plays in the language picked, the service worker stores
   13 files and an offline reload shows the title in the saved language, debug tools off, no
   console errors
+- [x] Cloudflare Web Analytics on 2026-11-30 (asked by the owner): turned on in the Pages project
+  and deployed again with the same build. Checked live in Chrome and WebKit (iPhone 13): the
+  beacon loads and its reports are accepted, no console errors online, the service worker is
+  active and an offline reload still shows the title
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

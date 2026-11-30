@@ -98,6 +98,11 @@ cd /tmp && "$HOME/Documents/Cipta Asa Digital/reseller/worker/node_modules/.bin/
 
 Production: https://the-last-shift.pages.dev. Each deploy also gets its own preview address.
 
+Visits are counted by Cloudflare Web Analytics (cookie-free, asked for by the owner on
+2026-11-30). It is turned on in the Pages project (Metrics, Web Analytics), so Cloudflare adds its
+beacon to the page it serves; nothing is in the code, and local builds have none. The numbers are
+in the Cloudflare dashboard under Analytics, Web analytics, `the-last-shift.pages.dev`.
+
 ## Assets and licenses
 
 - Code, placeholder art and all sound: original, made for this project (sound is synthesized in
