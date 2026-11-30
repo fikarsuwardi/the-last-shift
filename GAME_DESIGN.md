@@ -281,7 +281,7 @@ press, and a tab in the background is silent.
   same on mute and on stream.
 - **Settings:** Sound on or off, Volume. Streamer Mode lowers the background and raises the cues.
   Since 1.2.1 (owner request 2026-11-30) Settings also has a "Support the developer" row with a
-  link to the owner's Trakteer page (https://trakteer.id/zulfikar_suwardi), opened in a new tab.
+  link to the owner's Trakteer page (https://trakteer.id/fikarsuwardi), opened in a new tab.
 - Real recordings can replace any cue later under the same name (`src/audio/cues.ts`).
 
 ## 11. Responsive layout
