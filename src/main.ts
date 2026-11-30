@@ -18,6 +18,7 @@ import { mountInspect } from './ui/inspect';
 import { mountServe } from './ui/serve';
 import { applySettings } from './ui/settings';
 import { t } from './ui/text';
+import { logVisit } from './visitLog';
 
 /**
  * The placeholder art paints text (store signs) into canvases, so the fonts must be ready first.
@@ -49,6 +50,9 @@ mountHud();
 mountHoverLabel();
 mountInspect();
 mountServe();
+
+// One record per page load for the owner's private visit report (live site only, see visitLog.ts).
+logVisit();
 
 // Offline play after the first visit (production builds only; the dev server stays uncached).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

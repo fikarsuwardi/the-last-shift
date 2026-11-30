@@ -69,6 +69,7 @@ export function openSettings(onClose?: () => void): void {
       toggle('streamerMode', 'set.streamer', 'set.streamerText'),
       toggle('reduceFlashing', 'set.calm', 'set.calmText'),
       h('p', { class: 'muted' }, t('set.local')),
+      h('p', { class: 'muted' }, t('set.visits')),
     ],
     actions: [{ label: t('ui.done'), primary: true }],
     // Reopening in another language replaces this panel: whatever comes after Settings waits.

@@ -25,8 +25,9 @@
 - Work only inside this folder. Do not create or modify any other project.
 - Since 2026-11-27 (after 1.0.0) the owner wants the work done without questions: test, fix,
   commit and deploy on your own, then report what was done. Still no ads, login, backend,
-  payments or monetization unless the owner asks, and no analytics beyond the Cloudflare Web
-  Analytics the owner asked for on 2026-11-30 (see Stack).
+  payments or monetization unless the owner asks, and no analytics beyond what the owner asked
+  for on 2026-11-30 (see Stack): Cloudflare Web Analytics and the visit log for the owner's
+  private report.
 
 ## Stack
 
@@ -42,6 +43,13 @@
   local dev and preview have none. The service worker ignores other origins, so the beacon goes
   straight to the network; offline it fails to load (one console error on the live site, the game
   is not affected).
+- Visit log (owner request 2026-11-30): `src/visitLog.ts` sends one record per page load from
+  the live site only to `https://laporan-game.pages.dev/api/visit` (the owner's private report,
+  its own project in `../laporan-game`): a random device id (`tls:device`), version, user agent,
+  phone model (Client Hints), language, time zone, screen. The report adds the approximate city
+  from Cloudflare; the IP address is never stored. Fire and forget, `navigator.sendBeacon`, not
+  sent offline, with `?debug=1`, from the dev server or any other host. If it starts recording
+  something new, update the notice in Settings (`set.visits`) and the report's `lib/visit.ts`.
 
 ## Commands
 

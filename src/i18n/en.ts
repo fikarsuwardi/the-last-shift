@@ -51,6 +51,7 @@ export const EN = {
   'set.calm': 'Reduce flashing',
   'set.calmText': 'Turns off the flickering lights and calms the CCTV static.',
   'set.local': 'Settings and your progress are saved in this browser only.',
+  'set.visits': 'Each visit is counted for our statistics: device type and approximate city. No IP address is stored.',
 
   // Title screen.
   'title.tagline': 'The receipt was dated tomorrow.',

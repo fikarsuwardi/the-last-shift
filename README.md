@@ -17,7 +17,7 @@ that has not happened yet.
 - Plays offline after the first visit
 
 Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
-(1.1.0, 2026-11-30: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
+(1.2.0, 2026-11-30: visit log for the owner's report; 1.1.0: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
 three endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 
@@ -102,6 +102,10 @@ Visits are counted by Cloudflare Web Analytics (cookie-free, asked for by the ow
 2026-11-30). It is turned on in the Pages project (Metrics, Web Analytics), so Cloudflare adds its
 beacon to the page it serves; nothing is in the code, and local builds have none. The numbers are
 in the Cloudflare dashboard under Analytics, Web analytics, `the-last-shift.pages.dev`.
+
+Since 1.2.0 the live game also sends one record per visit to the owner's private report
+(https://laporan-game.pages.dev, password only): players per day, country and city, device. See
+`src/visitLog.ts`; Settings tells players in one line. Nothing is sent from local builds.
 
 ## Assets and licenses
 
