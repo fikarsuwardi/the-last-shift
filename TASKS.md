@@ -192,6 +192,11 @@ desktop; no console errors.
 - [x] 1.0.2 live on 2026-11-27: a player got stuck at 5/9 clues (camera 4). The CCTV view now
   says what to do: tapping the live figure points to the 3:12 recording, and a recording with
   something outlined in red says to tap it until it has been seen
+- [x] 1.1.0 live on 2026-11-30 (commit 0c6a4fd): English and Bahasa Indonesia. Checked live as
+  an iPhone 13 in id-ID and desktop Chrome in en-US: each starts in its browser's language, the
+  EN / ID switch is saved and the shift plays in the language picked, the service worker stores
+  13 files and an offline reload shows the title in the saved language, debug tools off, no
+  console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
