@@ -52,6 +52,9 @@ export const EN = {
   'set.calmText': 'Turns off the flickering lights and calms the CCTV static.',
   'set.local': 'Settings and your progress are saved in this browser only.',
   'set.visits': 'Each visit is counted for our statistics: device type and approximate city. No IP address is stored.',
+  'set.support': 'Support the developer',
+  'set.supportText': 'The game is free. If you enjoyed it, you can treat the developer on Trakteer.',
+  'set.supportLink': 'Open Trakteer',
 
   // Title screen.
   'title.tagline': 'The receipt was dated tomorrow.',

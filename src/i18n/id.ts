@@ -53,6 +53,9 @@ export const ID: Record<TextKey, string> = {
   'set.calmText': 'Mematikan lampu yang berkedip dan meredam semut di layar CCTV.',
   'set.local': 'Pengaturan dan progresmu hanya tersimpan di browser ini.',
   'set.visits': 'Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.',
+  'set.support': 'Dukung pembuatnya',
+  'set.supportText': 'Game ini gratis. Kalau kamu suka, kamu bisa mentraktir pembuatnya lewat Trakteer.',
+  'set.supportLink': 'Buka Trakteer',
 
   // Title screen.
   'title.tagline': 'Struk itu bertanggal besok.',

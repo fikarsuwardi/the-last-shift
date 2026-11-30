@@ -30,6 +30,9 @@ export const COLORS = {
 /** The store's name: the same in every language. */
 export const STORE_NAME = 'EVERGREEN 24';
 
+/** The owner's Trakteer page, linked from Settings (owner request 2026-11-30). */
+export const SUPPORT_URL = 'https://trakteer.id/zulfikar_suwardi';
+
 export const FONT_UI = 'Inter';
 export const FONT_DISPLAY = 'Special Elite';
 

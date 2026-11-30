@@ -415,6 +415,25 @@ button {
   font-size: var(--fs-md);
 }
 
+.support-row > div {
+  flex: 1 1 220px;
+}
+
+.support-row span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .lang-switch {
   display: inline-flex;
   flex-wrap: wrap;

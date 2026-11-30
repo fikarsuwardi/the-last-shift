@@ -207,6 +207,10 @@ desktop; no console errors.
   city and country (panel Chrome, iPhone 13 WebKit and Pixel 7 Chrome each answered 204), real
   players appeared within minutes; offline reload still shows the title and sends nothing; the
   only offline console error is the Cloudflare Web Analytics beacon, as before
+- [x] 1.2.1 on 2026-11-30 (owner request): "Support the developer" row in Settings (one panel for the title and
+  pause menu) in both languages, with a link that opens https://trakteer.id/zulfikar_suwardi in a
+  new tab. Checked in the browser at desktop size (English) and 375 x 812 (Indonesian), no
+  console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

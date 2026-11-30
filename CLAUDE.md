@@ -28,6 +28,10 @@
   payments or monetization unless the owner asks, and no analytics beyond what the owner asked
   for on 2026-11-30 (see Stack): Cloudflare Web Analytics and the visit log for the owner's
   private report.
+- Donation link (owner request 2026-11-30): Settings has a "Support the developer" row with a
+  plain link to the owner's Trakteer page (`SUPPORT_URL` in `src/config.ts`, text keys
+  `set.support*`). It opens in a new tab; no payment code, SDK or tracking, and nothing else for
+  donations or payments unless the owner asks.
 
 ## Stack
 
