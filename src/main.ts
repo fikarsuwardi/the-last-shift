@@ -18,6 +18,7 @@ import { mountInspect } from './ui/inspect';
 import { mountServe } from './ui/serve';
 import { applySettings } from './ui/settings';
 import { t } from './ui/text';
+import { fetchPlayerCount } from './playerCount';
 import { logVisit } from './visitLog';
 
 /**
@@ -53,6 +54,8 @@ mountServe();
 
 // One record per page load for the owner's private visit report (live site only, see visitLog.ts).
 logVisit();
+// "Played by 400+ people" on the title screen (rounded, from the owner's report, see playerCount.ts).
+fetchPlayerCount();
 
 // Offline play after the first visit (production builds only; the dev server stays uncached).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

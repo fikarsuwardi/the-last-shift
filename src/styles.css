@@ -788,6 +788,14 @@ a.button {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
+/* "Played by 400+ people" under the tagline (playerCount.ts). */
+.title-players {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
 /* Narrow screens: the title spans the width, so it starts below the language switch. */
 @media (max-width: 720px) {
   .title-screen {

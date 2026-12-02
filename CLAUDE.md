@@ -38,6 +38,13 @@
   `../laporan-game`): score 1 to 10, optional text, name or anonymous. Only the owner reads them,
   one per device (sending again replaces it), no IP stored. The last review sent is kept in
   `tls:review` to prefill the form. No pop-ups and nothing on the ending screen.
+- Player count (owner request 2026-12-02, 1.4.2): the title screen shows "Played by 400+ people"
+  ("Sudah dimainkan 400+ orang", key `title.players`) under the tagline. The number is rounded
+  down (100+, 200+ ... 900+, 1,000+ ...), shows only from 100 players and never goes down.
+  `src/playerCount.ts` reads it once per page load from
+  `https://laporan-game.pages.dev/api/pemain?game=the-last-shift` (read only, nothing about the
+  device is sent) and keeps it in `tls:players` so it shows at once and offline. The exact count
+  stays private to the owner's report.
 
 ## Stack
 

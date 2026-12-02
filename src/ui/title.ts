@@ -4,6 +4,7 @@ import { coreFound } from '../story/clues';
 import { ENDINGS } from '../story/endings';
 import { MVP_ENDINGS, endingOf } from '../story/finale';
 import { txt } from '../i18n/text';
+import { playersText } from '../playerCount';
 import { session } from '../systems/session';
 import { h } from './dom';
 import { languageSwitch, setLanguage } from './language';
@@ -56,6 +57,8 @@ export function showTitle(): void {
   hideTitle();
   const saved = session.savedRun();
   const menu = h('div', { class: 'title-menu' });
+  // "Played by 400+ people", only from 100 players (see playerCount.ts).
+  const players = playersText();
   if (saved) {
     // A finished night shows its ending instead of the time.
     const ended = endingOf(saved);
@@ -78,6 +81,7 @@ export function showTitle(): void {
     // The game's name is the same in every language.
     h('h1', {}, 'THE LAST SHIFT'),
     h('p', { class: 'title-tagline' }, t('title.tagline')),
+    h('p', { class: 'title-players', hidden: !players }, players),
     menu,
     h('p', { class: 'title-note' }, t('title.note')),
     endings > 0 ? h('p', { class: 'title-note' }, t(txt('title.endings', { n: endings, total: MVP_ENDINGS.length }))) : null,

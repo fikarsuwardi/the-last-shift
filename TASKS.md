@@ -255,6 +255,10 @@ desktop; no console errors.
   portrait phone (390 x 844) and a landscape phone (844 x 390), no console errors. Checked live in
   desktop Chrome (en-US) and iPhone 13 WebKit (id-ID): the 1.4.1 build is served, the new title
   shows, New Game opens the store, no console errors
+- [x] 1.4.2 on 2026-12-02 (owner request): "Played by 400+ people" under the title tagline, a
+  rounded number from the owner's report (`src/playerCount.ts`, `tls:players`), shown only from
+  100 players and never lowered. Unit tests for the number and both languages; checked in a
+  browser at desktop and 375 x 812 in English and Indonesian
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

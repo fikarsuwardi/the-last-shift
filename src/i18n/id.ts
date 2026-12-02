@@ -84,6 +84,7 @@ export const ID: Record<TextKey, string> = {
   'title.newGame': 'Mulai Baru',
   'title.note': 'Misteri shift malam. Sekitar 30 menit. Tersimpan otomatis.',
   'title.endings': 'Ending ditemukan: {n}/{total}',
+  'title.players': 'Sudah dimainkan {n}+ orang',
   'title.ending': 'Ending: {title}',
   'title.saveLine': '{where} · {n}/{total} petunjuk · {ago}',
   'title.savedNow': 'baru saja disimpan',
