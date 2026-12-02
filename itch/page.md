@@ -33,7 +33,7 @@ to decide what happens next.
 **Features**
 
 - About 30 minutes for one night, saves on its own
-- 9 core clues and 3 endings
+- 9 core clues, 6 extra clues and 4 endings (one of them secret)
 - Point and click with a mouse or touch, on desktop and phone
 - English and Bahasa Indonesia
 - Streamer Mode: larger text, fewer flashes, clearer sound cues

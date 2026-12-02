@@ -17,8 +17,8 @@ const say = (speaker: TextKey, text: TextRef): StoryLine => ({ speaker, text });
 const narrate = (text: TextRef): StoryLine => ({ text });
 
 /** Where customers who stay in the store stand (world x): by the window, by the fridge, at the
- * front door, and a few steps back inside. */
-export const SEATS = { window: 200, fridge: 990, door: 376, inside: 660 } as const;
+ * front door, a few steps back inside, and at the staff door (the secret ending). */
+export const SEATS = { window: 200, fridge: 990, door: 376, inside: 660, hall: 1852 } as const;
 
 export const VISITS: Record<string, Visit> = {
   'daniel-1': {

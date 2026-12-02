@@ -18,7 +18,8 @@ export type CueId =
   | 'glass'
   | 'ending-prevented'
   | 'ending-failed'
-  | 'ending-loop';
+  | 'ending-loop'
+  | 'ending-secret';
 
 /** Background loops per place: the title street, the store, the back room, or quiet. */
 export type AmbienceId = 'title' | 'store' | 'backroom' | 'quiet';

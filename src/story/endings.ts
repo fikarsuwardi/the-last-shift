@@ -1,13 +1,16 @@
 import type { CueId } from '../audio/cues';
 import type { TextKey } from '../i18n/text';
-import type { RoomId, RunState } from '../systems/runState';
-import type { MvpEnding } from './finale';
+import type { FlagValue, RoomId, RunState } from '../systems/runState';
+import type { EndingId } from '../systems/saveData';
+import { CRASH_AT } from './finale';
 import type { StoryLine } from './types';
+import { SEATS } from './visitData';
 
 /**
- * The three MVP endings (STORY_OUTLINE section 4). Each plays as a few short beats in the store,
- * with variations from earlier choices, then the ending screen shows its title and epilogue.
- * The mechanism is never explained. The words are keys in src/i18n (`end.*`, `sum.*`).
+ * The four endings (STORY_OUTLINE section 4): the three from the MVP and, since 1.5.0, the secret
+ * one for a night with every extra clue. Each plays as a few short beats, with variations from
+ * earlier choices, then the ending screen shows its title and epilogue. The mechanism is never
+ * explained. The words are keys in src/i18n (`end.*`, `sum.*`).
  */
 
 export interface EndingBeat {
@@ -21,10 +24,12 @@ export interface EndingBeat {
   room?: RoomId;
   /** The clock jumps here as the beat starts. */
   clock?: number;
+  /** Someone in the store walks somewhere as the beat starts (`seated:<who>`; 'left' is gone). */
+  move?: { who: string; to: FlagValue };
 }
 
 export interface Ending {
-  id: MvpEnding;
+  id: EndingId;
   title: TextKey;
   /** One line under the title. */
   tagline: TextKey;
@@ -38,6 +43,7 @@ export interface Ending {
 const DANIEL = 'sp.daniel';
 const RAY = 'sp.ray';
 const DOYLE = 'sp.doyle';
+const SAM = 'sp.sam';
 
 const say = (speaker: TextKey, text: TextKey): StoryLine => ({ speaker, text });
 const narrate = (text: TextKey): StoryLine => ({ text });
@@ -45,7 +51,7 @@ const narrate = (text: TextKey): StoryLine => ({ text });
 const rested = (run: RunState): boolean => run.choices['ray-2'] === 'rest';
 const served = (run: RunState): boolean => run.choices['daniel-2'] === 'serve';
 
-export const ENDINGS: Record<MvpEnding, Ending> = {
+export const ENDINGS: Record<EndingId, Ending> = {
   prevented: {
     id: 'prevented',
     title: 'end.prevented',
@@ -95,6 +101,32 @@ export const ENDINGS: Record<MvpEnding, Ending> = {
     lastLine: 'end.l.last',
     epilogue: () => ['end.l.epi1', 'end.l.epi2', 'end.l.epi3'],
   },
+
+  // Every extra clue found: Sam tells him everything, and they leave through the back door
+  // before 3:58. Nobody stands at the front when the van comes. The printer stops.
+  secret: {
+    id: 'secret',
+    title: 'end.secret',
+    tagline: 'end.secret.tag',
+    beats: (run) => [
+      { lines: [narrate('end.s.tell'), say(DANIEL, 'end.s.believe'), say(DANIEL, 'end.s.front'), say(SAM, 'end.s.back')] },
+      { move: { who: 'daniel', to: SEATS.hall }, lines: [narrate('end.s.walk')] },
+      { room: 'backroom', lines: [narrate('end.s.boxes'), narrate('end.s.key')] },
+      { move: { who: 'daniel', to: 'left' }, lines: [narrate('end.s.alley')] },
+      { clock: CRASH_AT, sound: 'brakes', caption: 'cap.brakes', lines: [narrate('end.s.brakes'), narrate('end.s.quiet')] },
+      {
+        room: 'store',
+        lines: [
+          narrate('end.s.around'),
+          narrate('end.s.van'),
+          ...(rested(run) ? [narrate('end.p.rayOk'), say(RAY, 'end.s.rayLine')] : [narrate('end.p.rayHurt'), say(DANIEL, 'end.p.danielCalls')]),
+        ],
+      },
+      { lines: [say(DANIEL, 'end.s.daughter'), say(SAM, 'end.s.longWay')] },
+    ],
+    lastLine: 'end.s.last',
+    epilogue: (run) => ['end.s.epi1', rested(run) ? 'end.s.epiRayOk' : 'end.p.epiRayHurt', 'end.s.epi3', 'end.s.epi4'],
+  },
 };
 
 /** The choices of the night, for the ending screen. */
@@ -103,7 +135,7 @@ const CHOICE_TEXT: { key: string; label: TextKey; text: Record<string, TextKey> 
   { key: 'hale-2', label: 'sum.hale', text: { accident: 'sum.accident', key: 'sum.key' } },
   { key: 'ray-2', label: 'sum.ray', text: { rest: 'sum.rest', drinks: 'sum.drinks', home: 'sum.home' } },
   { key: 'doyle-call', label: 'sum.doyle', text: { receipts: 'sum.receipts', storage: 'sum.storage', fine: 'sum.fine' } },
-  { key: 'final', label: 'sum.final', text: { show: 'sum.show', go: 'sum.go', loop: 'sum.loop' } },
+  { key: 'final', label: 'sum.final', text: { show: 'sum.show', go: 'sum.go', loop: 'sum.loop', tell: 'sum.tell' } },
 ];
 
 /** One row per big choice: who and when, then one or two short sentences (the UI joins them). */

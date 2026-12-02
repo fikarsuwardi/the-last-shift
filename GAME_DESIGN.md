@@ -157,17 +157,30 @@ front door. The state lives in run flags (`src/story/finale.ts`): stand → door
 
 At the door the final choice is a panel docked low, with no timer and a way to the clue board
 first: Show him the receipt (PREVENTED), Let him go (FAILED), Go to the back and write the note
-(LOOP). Every option is always there, so the story can never dead end.
+(LOOP). Every option is always there, so the story can never dead end. Since 1.5.0 a night with
+all six extra clues adds a fourth: Tell him everything (TOGETHER, the secret ending).
 
 Each ending (`src/story/endings.ts`) plays as a few short beats, each with optional caption, light
 stutter (skipped when calm), room change and clock jump, then its last line. Variations come from
 earlier choices: whether Ray rested (he is unhurt, or hurt in the van) and whether Daniel was
 served (the bag he bought, or the shelf). LOOP is the one place the clock goes back, to 11:00 PM.
 
+TOGETHER (1.5.0, the secret ending): Sam tells him everything at 3:52. He follows Sam across the
+store to the staff door (a beat can move someone, `move`, and the view follows him), waits in the
+back room while Sam clears the stock boxes off the old back door (painted half hidden behind them
+since 1.5.0, a hotspot that says nobody has used it in years), and the two go out into the alley.
+At 3:58 the van slides up to the empty storefront and stops; nobody is hurt but Ray, if he did
+not rest. They come round the front, and the printer prints one last receipt with no note.
+
 The ending screen (`src/ui/ending.ts`): the time, the ending title and one line, a 3 or 4 line
-epilogue, clues x/9, extra clues x/6, endings found x/3 (unfound ones show as ???), the night's
-five big choices, Replay (a new shift at once) and Title. Endings found are kept for good in
-`tls:progress`; the title shows them, and a finished save shows its ending on Continue.
+epilogue, clues x/9, extra clues x/6, endings found x/4 (unfound ones show as ???), the night's
+five big choices, Replay (a new shift at once) and Title. Until the secret ending is found, one
+line under the endings says plainly that a fourth needs all six extra clues, and a short list
+says vaguely where the extra clues missed tonight are (`EXTRA_HINTS` in `src/story/clues.ts`, for
+example "The clock in the back room."). Mrs. Hale's receipt (O1) is the one with a time window:
+it is in the printer from her visit until the next receipt prints. Endings found are
+kept for good in `tls:progress`; the title shows them, and a finished save shows its ending on
+Continue.
 
 ## 7. UI
 
@@ -336,7 +349,8 @@ Made during Milestone 1 and open for review:
 1. Phaser 4 (same engine as Don't Spill the Coffee).
 2. Project folder: `~/Documents/Cipta Asa Digital/the-last-shift`.
 3. Store name **Evergreen 24**, player name **Sam**, staff ID **0412**.
-4. The mystery's answer and the three endings in STORY_OUTLINE.md.
+4. The mystery's answer and the endings in STORY_OUTLINE.md (three in the MVP, the secret one in
+   1.5.0 at the owner's request).
 5. HTML for the UI, Phaser for the store.
 6. Two languages from 1.1.0: English (source) and Bahasa Indonesia, picked by the browser at
    first and switchable any time (owner's request, 2026-11-30).

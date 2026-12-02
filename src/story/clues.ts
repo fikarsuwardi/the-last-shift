@@ -52,6 +52,24 @@ export const CLUE_LINKS: readonly (readonly [ClueId, ClueId])[] = [
 
 export const CORE_IDS = CLUES.filter((c) => c.core).map((c) => c.id);
 
+/**
+ * Where to look for each extra clue, said vaguely: the ending screen lists the ones not found
+ * tonight until the secret ending (which needs all six) has been seen.
+ */
+export const EXTRA_HINTS: Readonly<Partial<Record<ClueId, TextKey>>> = {
+  O1: 'end.miss.O1',
+  O2: 'end.miss.O2',
+  O3: 'end.miss.O3',
+  O4: 'end.miss.O4',
+  O5: 'end.miss.O5',
+  O6: 'end.miss.O6',
+};
+
+/** Hints for the extra clues not found in this run, in clue order. */
+export function missedExtras(found: readonly string[]): TextKey[] {
+  return CLUES.filter((c) => !c.core && !found.includes(c.id)).flatMap((c) => EXTRA_HINTS[c.id] ?? []);
+}
+
 export function isClueId(value: unknown): value is ClueId {
   return typeof value === 'string' && CLUES.some((c) => c.id === value);
 }

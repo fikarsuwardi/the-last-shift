@@ -1,11 +1,11 @@
 import { bridge } from '../bridge';
-import { FADE_MS } from '../config';
+import { FADE_MS, WALK_SPEED } from '../config';
 import { advance } from '../play';
 import { callState, missCall } from '../story/calls';
 import { ENDINGS } from '../story/endings';
 import { chooseEnding, endingOf, finaleState, finishEnding, standLines, type FinaleState } from '../story/finale';
 import { activeEvent } from '../story/night';
-import { asked, currentVisit, decided, greeted, phaseOf, talkOf, talked, type Visit } from '../story/visits';
+import { asked, currentVisit, decided, greeted, phaseOf, seatOf, talkOf, talked, type Visit } from '../story/visits';
 import { withClockSetTo, withFlag } from '../systems/runState';
 import { session } from '../systems/session';
 import { isBusy, onBusyChange } from './busy';
@@ -176,10 +176,19 @@ async function onFinale(state: FinaleState): Promise<boolean> {
       const id = endingOf(run);
       if (!id) return false;
       const ending = ENDINGS[id];
+      // When someone walks somewhere, the view stays until they get there.
+      let walkUntil = 0;
       for (const beat of ending.beats(run)) {
         if (beat.room && session.run?.room !== beat.room) {
+          await pause(Math.max(0, walkUntil - Date.now()));
           bridge.emit('enterRoom', { room: beat.room });
           await pause(FADE_MS * 2);
+        }
+        const move = beat.move;
+        if (move) {
+          const from = session.run ? seatOf(session.run, move.who) : null;
+          if (from !== null && typeof move.to === 'number') walkUntil = Date.now() + (Math.abs(move.to - from) / WALK_SPEED) * 1000;
+          advance((r) => withFlag(r, `seated:${move.who}`, move.to));
         }
         const clock = beat.clock;
         if (clock !== undefined) advance((r) => withClockSetTo(r, clock));

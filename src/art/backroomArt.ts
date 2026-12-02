@@ -6,7 +6,8 @@ import { castShadow, contactShadow, fillRect, fitText, glow, hGradient, roundRec
 
 /**
  * Placeholder art for the back room: one buzzing tube, painted block walls, a concrete floor,
- * lockers, the shift log, key hooks, a clock stopped at 3:58, the schedule board, a desk, a mop.
+ * lockers, the shift log, key hooks, a clock stopped at 3:58, the schedule board, a desk, a mop,
+ * and an old back door half hidden behind the stock boxes.
  * Cooler and dimmer than the store so it reads as "behind the scenes": the only warm light comes
  * through the door back to the store and from the old computer.
  */
@@ -28,6 +29,7 @@ export function paintBackroom(ctx: Ctx, words: Words): void {
   paintClock(ctx, ink);
   paintSchedule(ctx, paper);
   paintDesk(ctx, paper);
+  paintBackDoor(ctx);
   paintMop(ctx);
   paintBoxes(ctx);
   // The corners fall into shade, far from the one tube.
@@ -54,7 +56,7 @@ function paintRoom(ctx: Ctx): void {
   fillRect(ctx, { x: 0, y: 0, w: W, h: CEILING }, vGradient(ctx, 0, CEILING, [[0, '#6c6a58'], [1, '#858270']]));
   roundRect(ctx, { x: 0, y: 12, w: W, h: 14 }, 7, vGradient(ctx, 12, 26, [[0, '#a3a69f'], [0.5, '#7d817b'], [1, '#5a5d58']]));
   for (let x = 120; x < W; x += 300) fillRect(ctx, { x, y: 10, w: 10, h: 18 }, '#5a5d58');
-  fillRect(ctx, { x: 1180, y: 26, w: 8, h: FLOOR_Y - 26 }, hGradient(ctx, 1180, 1188, [[0, '#8f928c'], [1, '#5a5d58']]));
+  fillRect(ctx, { x: 1144, y: 26, w: 8, h: FLOOR_Y - 26 }, hGradient(ctx, 1144, 1152, [[0, '#8f928c'], [1, '#5a5d58']]));
   fillRect(ctx, { x: 0, y: CEILING - 4, w: W, h: 4 }, 'rgba(20,20,15,0.3)');
   // The tube: one end has gone grey.
   glow(ctx, TUBE_X, 41, 300, '#eaf6e0', 0.45, 0.35);
@@ -405,7 +407,55 @@ function paintMop(ctx: Ctx): void {
   ctx.restore();
 }
 
-/** Stock boxes stacked in the far corner (scenery, nothing to tap). */
+/**
+ * The back door to the alley: grey steel, a small wired window onto the dark, a green sign with
+ * an arrow (no words) above it. The stock boxes are stacked in front of it, so only the top shows.
+ */
+function paintBackDoor(ctx: Ctx): void {
+  const d = BR.backDoor;
+  fillRect(ctx, { x: d.x - 8, y: d.y - 8, w: d.w + 16, h: d.h + 8 }, vGradient(ctx, d.y, FLOOR_Y, [[0, '#55564c'], [1, '#3f4038']]));
+  fillRect(ctx, d, vGradient(ctx, d.y, d.y + d.h, [[0, '#6c726f'], [1, '#4d5250']]));
+  // Recessed panels, and dust nobody has wiped.
+  for (const py of [d.y + 18, d.y + 190]) roundRect(ctx, { x: d.x + 14, y: py, w: d.w - 28, h: 140 }, 3, undefined, 'rgba(20,24,22,0.25)', 2);
+  speckle(ctx, d, 51, 160, 'rgba(30,30,24,0.1)', 2);
+  // The window: the night outside, through wired glass.
+  const win = { x: d.x + d.w / 2 - 26, y: d.y + 32, w: 52, h: 66 };
+  roundRect(ctx, win, 3, vGradient(ctx, win.y, win.y + win.h, [[0, '#1b2534'], [1, '#2b3a4f']]), '#2f3532', 4);
+  glow(ctx, win.x + win.w * 0.7, win.y + 14, 26, '#9fb6d6', 0.25, 1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(win.x, win.y, win.w, win.h);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(150,160,170,0.25)';
+  ctx.lineWidth = 1;
+  for (let i = -win.h; i < win.w; i += 11) {
+    ctx.beginPath();
+    ctx.moveTo(win.x + i, win.y);
+    ctx.lineTo(win.x + i + win.h, win.y + win.h);
+    ctx.moveTo(win.x + i + win.h, win.y);
+    ctx.lineTo(win.x + i, win.y + win.h);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // The push bar and hinges.
+  roundRect(ctx, { x: d.x + 12, y: d.y + 168, w: d.w - 24, h: 12 }, 4, vGradient(ctx, d.y + 168, d.y + 180, [[0, '#c9cdce'], [1, '#7d8486']]));
+  for (const hy of [d.y + 40, d.y + d.h - 80]) fillRect(ctx, { x: d.x + d.w - 4, y: hy, w: 6, h: 26 }, '#7f847e');
+  shadeOver(ctx, d, 0.04, 0.3, 0.16, 'right');
+  // The sign above: a green box with a white arrow pointing out.
+  const sign = { x: d.x + d.w / 2 - 28, y: d.y - 40, w: 56, h: 24 };
+  glow(ctx, sign.x + sign.w / 2, sign.y + sign.h / 2, 60, '#3fd18f', 0.22, 0.8);
+  roundRect(ctx, sign, 3, vGradient(ctx, sign.y, sign.y + sign.h, [[0, '#2fa872'], [1, '#1d7a52']]), '#16583c', 1.5);
+  fillRect(ctx, { x: sign.x + 12, y: sign.y + 10, w: 22, h: 4 }, 'rgba(240,255,245,0.95)');
+  ctx.fillStyle = 'rgba(240,255,245,0.95)';
+  ctx.beginPath();
+  ctx.moveTo(sign.x + 44, sign.y + 12);
+  ctx.lineTo(sign.x + 33, sign.y + 5);
+  ctx.lineTo(sign.x + 33, sign.y + 19);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Stock boxes stacked in the far corner, in front of the back door (scenery). */
 function paintBoxes(ctx: Ctx): void {
   const rand = seeded(41);
   const stack: Rect[] = [

@@ -117,9 +117,18 @@ PREVENTED, a served Daniel opens the bag he bought; a refused one takes the item
 In FAILED, a rested Ray is out of the cab shouting for help; otherwise the van's horn does not
 stop. LOOP goes to the back room to write the memo and comes back to 11:00 PM and "Just these."
 
-**SECRET (after MVP).** Requires all six optional clues. A fourth option appears at the door:
-"Tell him everything." Sam and Daniel leave together through the back, away from the crossing,
-before 3:58. The printer stops for good.
+**SECRET: TOGETHER (built in 1.5.0, owner request 2026-12-02).** Requires all six optional clues.
+A fourth option appears at the door: "Tell him everything." Sam and Daniel leave together through
+the back, away from the crossing, before 3:58. The printer stops for good. As built: Sam tells
+him at 3:52 and he believes it ("I think I knew before I came in"), asks for another way out, and
+follows Sam through the staff door. Behind the stock boxes in the back room is a door nobody
+uses (painted there since 1.5.0, half hidden); the key marked BACK still fits. They are in the
+alley at 3:58 when the van slides up to the empty storefront and stops a hand's width from the
+glass. Round the front: Ray unhurt if he rested, slumped in the cab if not. "My daughter will ask
+why I'm late." / "Tell her you took the long way." Last line: the printer prints one last
+receipt, no note, dated today. Epilogue: the next night was the fifteenth and nothing printed
+by itself; staff ID 0412 never signed another note. The ending screen says, until it is found,
+that a fourth ending needs all six extra clues, and lists vague hints for the ones missed.
 
 ## 5. Clues
 

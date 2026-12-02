@@ -123,8 +123,8 @@ desktop and a portrait phone size).
   does), `visitData.ts` (every customer visit) run by `visits.ts` (the arriving / greet / decide /
   fetch / scan / pay / talk / leaving / seating / read steps kept in run flags), `night.ts` (the
   night's steps in order: visits and events, and when the next one starts), `finale.ts` (Act 3:
-  Daniel at the door, the final choice, the ending state), `endings.ts` (the three endings, their
-  beats and epilogues, the choice summary), `receipts.ts`,
+  Daniel at the door, the final choice, the ending state), `endings.ts` (the four endings, their
+  beats and epilogues, the choice summary; the secret one needs all six extra clues), `receipts.ts`,
   `notes.ts`, `items.ts`, `beats.ts` (beat, objective and attention rings, always worked out from
   the run). Add story content there, not in scenes. Change the run through `advance()` in
   `src/play.ts`, which applies the change and syncs beat and objective before saving.

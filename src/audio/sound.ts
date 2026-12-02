@@ -340,6 +340,13 @@ class SoundEngine {
         this.bell(1318.5, t + 3.4, 0.16);
         this.bell(1046.5, t + 3.72, 0.14);
         return;
+      case 'ending-secret':
+        // A warm open chord, then three bells climbing: the night lets go.
+        for (const f of [146.83, 220, 293.66, 369.99]) this.tone(f, t, 6.5, { gain: 0.05, attack: 1.4 });
+        this.bell(1174.66, t + 1.2, 0.12);
+        this.bell(1479.98, t + 1.6, 0.11);
+        this.bell(1760, t + 2, 0.1);
+        return;
     }
   }
 }

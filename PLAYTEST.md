@@ -81,8 +81,14 @@ Play to 3:45 AM once, then reach each ending (New Game each time, or keep a copy
 - [ ] PREVENTED: brakes, glass, the ending line; the epilogue changes with Ray's rest.
 - [ ] FAILED: Daniel walks out, brakes; YOU HAD THE RECEIPT.
 - [ ] LOOP: the back room, then the store at 11:00 PM and "Just these."
-- [ ] Ending screen: title, epilogue, 9/9 clues, extra clues, the five choices, endings found.
-- [ ] Endings found goes 1/3, 2/3, 3/3 across runs, and the title screen shows it.
+- [ ] TOGETHER (secret): with all six extra clues the door shows a fourth choice, Tell him
+      everything. He walks to the staff door, waits in the back room by the boxes, goes out the
+      back door; brakes at 3:58 with no glass; the store at the end; the epilogue changes with
+      Ray's rest. Without all six, only three choices.
+- [ ] Ending screen: title, epilogue, 9/9 clues, extra clues, the five choices, endings found,
+      and the hint about the fourth ending with the list of extra clues missed tonight, until
+      the fourth ending is found.
+- [ ] Endings found goes 1/4 to 4/4 across runs, and the title screen shows it.
 - [ ] Replay starts a new shift at once. Title, then Continue, shows the ending again.
 
 ## Saving

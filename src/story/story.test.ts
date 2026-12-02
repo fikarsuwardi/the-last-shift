@@ -7,22 +7,26 @@ import { BACKROOM_HOTSPOTS, BACKROOM_STAGE } from '../store/backroom';
 import { newRun, parseRun, withClue, withFlag, type RunState } from '../systems/runState';
 import { attentionFor, syncStory } from './beats';
 import { answerCall, callState, missCall } from './calls';
-import { CLUES, CLUE_LINKS, CORE_IDS, clueById, coreFound, isClueId, linkedFound } from './clues';
+import { CLUES, CLUE_LINKS, CORE_IDS, clueById, coreFound, isClueId, linkedFound, missedExtras } from './clues';
 import { ENDINGS, choiceSummary } from './endings';
 import {
   CRASH_AT,
   END_AT,
   FINALE_AT,
   FINAL_CHOICES,
+  SECRET_CHOICE,
+  TELL_AT,
   atDoor,
   canContinue,
   canStartFinale,
   chooseEnding,
   continueNight,
   endingOf,
+  finalChoices,
   finaleState,
   finishEnding,
   quietDelayS,
+  secretOpen,
   standLines,
   startFinale,
 } from './finale';
@@ -32,7 +36,7 @@ import { NIGHT, activeStep, canStartNext, nextStep, nightOver, startNext } from 
 import { NOTES } from './notes';
 import { openingBeat, wipeCounter } from './opening';
 import { RECEIPTS, receiptForClue } from './receipts';
-import { VISITS } from './visitData';
+import { SEATS, VISITS } from './visitData';
 import {
   arrived,
   asked,
@@ -142,6 +146,17 @@ describe('clues', () => {
         expect(`${tr(lang, c.title)} ${tr(lang, c.text)}`).not.toMatch(DASH);
       }
     }
+  });
+
+  it('has a short hint for every extra clue, for the ones missed tonight', () => {
+    expect(missedExtras([])).toHaveLength(6);
+    expect(missedExtras(['C1', 'O1', 'O4']).map(en)).toEqual([
+      'The clock in the back room.',
+      'The shift log, after the note in the locker.',
+      'The unknown number on your phone.',
+      'Ask the man in the blue jacket who he is.',
+    ]);
+    expect(missedExtras(CLUES.map((c) => c.id))).toEqual([]);
   });
 
   it('links only real clues, and shows a link only when both ends are found', () => {
@@ -440,6 +455,11 @@ describe('receipts and recordings', () => {
   });
 });
 
+/** The night with all six extra clues found (as if the player looked everywhere). */
+function withExtras(run: RunState): RunState {
+  return CLUES.filter((c) => !c.core).reduce((r, c) => withClue(r, c.id), run);
+}
+
 /** Plays Act 3 after the night: Daniel stands, walks to the door, the final choice, the ending. */
 function playFinale(run: RunState, final: string): RunState {
   let next = syncStory(continueNight(run));
@@ -524,11 +544,47 @@ describe('act 3 and the endings', () => {
     expect(text(drinks)).toContain('off the shelf');
   });
 
+  it('opens the fourth choice only on a night with every extra clue', () => {
+    const night = playNight({ ask: true, talk: { 'hale-2': 'key' } });
+    const door = (run: RunState): RunState => syncStory(atDoor(syncStory(continueNight(run))));
+    expect(secretOpen(night)).toBe(false);
+    expect(finalChoices(night)).toEqual(FINAL_CHOICES);
+    expect(chooseEnding(door(night), 'tell')).toEqual(door(night));
+    const all = withExtras(night);
+    expect(secretOpen(all)).toBe(true);
+    expect(finalChoices(all).map((c) => c.id)).toEqual(['show', 'go', 'loop', 'tell']);
+    expect(en(SECRET_CHOICE.label)).toBe('Tell him everything.');
+    const told = chooseEnding(door(all), 'tell');
+    expect(endingOf(told)).toBe('secret');
+    expect(told.clock).toBe(TELL_AT);
+    expect(seatOf(told, 'daniel')).toBe(SEATS.door);
+  });
+
+  it('takes him out through the back in the secret ending, before 3:58', () => {
+    for (const ray of ['rest', 'drinks']) {
+      const night = withExtras(playNight({ talk: { 'ray-2': ray } }));
+      const playing = chooseEnding(syncStory(atDoor(syncStory(continueNight(night)))), 'tell');
+      const ending = ENDINGS.secret;
+      const beats = ending.beats(playing);
+      expect(beats.map((b) => b.move?.to).filter((to) => to !== undefined)).toEqual([SEATS.hall, 'left']);
+      expect(beats.map((b) => b.room).filter(Boolean)).toEqual(['backroom', 'store']);
+      expect(beats.find((b) => b.clock !== undefined)?.clock).toBe(CRASH_AT);
+      expect(beats.some((b) => b.sound === 'glass')).toBe(false);
+      const text = [...beats.flatMap((b) => b.lines.map((l) => en(l.text))), ...ending.epilogue(playing).map(en)].join(' ');
+      expect(text).toContain('back');
+      expect(text).toContain(ray === 'rest' ? 'unhurt' : 'slumped');
+      const run = syncStory(finishEnding(playing));
+      expect(finaleState(run)).toBe('over');
+      expect(run.clock).toBe(END_AT);
+      expect(choiceSummary(run).at(-1)?.text.map(en)).toEqual(['You told him everything.']);
+    }
+  });
+
   it('writes every ending line short, with no dashes', () => {
     for (const decide of ['serve', 'refuse']) {
       for (const ray of ['rest', 'home']) {
-        const night = playNight({ decide, talk: { 'ray-2': ray } });
-        for (const choice of FINAL_CHOICES) {
+        const night = withExtras(playNight({ decide, talk: { 'ray-2': ray } }));
+        for (const choice of finalChoices(night)) {
           const run = playFinale(night, choice.id);
           const ending = ENDINGS[endingOf(run)!];
           for (const lang of LANGS) {

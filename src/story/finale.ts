@@ -1,5 +1,6 @@
 import { withChoice, withClock, withClockSetTo, withFlag, type RunState } from '../systems/runState';
-import type { EndingId } from '../systems/saveData';
+import { ENDING_IDS, type EndingId } from '../systems/saveData';
+import { CLUES } from './clues';
 import { canStartNext, nextStep, nightOver, startNext } from './night';
 import { openingBeat } from './opening';
 import type { StoryChoice, StoryLine } from './types';
@@ -19,13 +20,13 @@ import { phaseOf, seatOf } from './visits';
  */
 
 export type FinaleState = 'stand' | 'door' | 'playing' | 'over';
-export type MvpEnding = Exclude<EndingId, 'secret'>;
 
 const FINALE = 'finale';
 const ENDING = 'ending';
 
-/** Clock minutes: 3:50, 3:58, 4:00 AM. */
+/** Clock minutes: 3:50, 3:52 (telling him everything), 3:58, 4:00 AM. */
 export const FINALE_AT = 290;
+export const TELL_AT = 292;
 export const CRASH_AT = 298;
 export const END_AT = 300;
 
@@ -38,18 +39,31 @@ export const FINAL_CHOICES: StoryChoice[] = [
   { id: 'loop', label: 'fin.loop' },
 ];
 
-const ENDING_FOR: Record<string, MvpEnding> = { show: 'prevented', go: 'failed', loop: 'loop' };
+/** The fourth choice, only for a night where every extra clue was found (the secret ending). */
+export const SECRET_CHOICE: StoryChoice = { id: 'tell', label: 'fin.tell' };
 
-export const MVP_ENDINGS: readonly MvpEnding[] = ['prevented', 'failed', 'loop'];
+const ENDING_FOR: Record<string, EndingId> = { show: 'prevented', go: 'failed', loop: 'loop', tell: 'secret' };
+
+const OPTIONAL_IDS = CLUES.filter((c) => !c.core).map((c) => c.id);
+
+/** All six optional clues found tonight: Sam can tell him everything. */
+export function secretOpen(run: RunState): boolean {
+  return OPTIONAL_IDS.every((id) => run.clues.includes(id));
+}
+
+/** What the player can choose at the door tonight. */
+export function finalChoices(run: RunState): StoryChoice[] {
+  return secretOpen(run) ? [...FINAL_CHOICES, SECRET_CHOICE] : FINAL_CHOICES;
+}
 
 export function finaleState(run: RunState): FinaleState | null {
   const state = run.flags[FINALE];
   return state === 'stand' || state === 'door' || state === 'playing' || state === 'over' ? state : null;
 }
 
-export function endingOf(run: RunState): MvpEnding | null {
+export function endingOf(run: RunState): EndingId | null {
   const ending = run.flags[ENDING];
-  return typeof ending === 'string' && (MVP_ENDINGS as readonly string[]).includes(ending) ? (ending as MvpEnding) : null;
+  return typeof ending === 'string' && (ENDING_IDS as readonly string[]).includes(ending) ? (ending as EndingId) : null;
 }
 
 /** Act 2 is over and nothing else is going on: Daniel can stand up. */
@@ -95,14 +109,19 @@ export function atDoor(run: RunState): RunState {
   return finaleState(run) === 'stand' ? withFlag(run, FINALE, 'door') : run;
 }
 
-/** The final choice. Showing him the receipt keeps him inside; letting him go sends him out. */
+/**
+ * The final choice. Showing him the receipt keeps him inside; letting him go sends him out.
+ * Telling him everything (only with every extra clue) starts at 3:52: the two of them leave
+ * through the back before 3:58, and the ending's beats move him and the clock.
+ */
 export function chooseEnding(run: RunState, choice: string): RunState {
   const ending = ENDING_FOR[choice];
   if (finaleState(run) !== 'door' || !ending) return run;
+  if (choice === SECRET_CHOICE.id && !secretOpen(run)) return run;
   let next = withFlag(withFlag(withChoice(run, 'final', choice), ENDING, ending), FINALE, 'playing');
   if (choice === 'show') next = withFlag(next, 'seated:daniel', SEATS.inside);
   if (choice === 'go') next = withFlag(next, 'seated:daniel', 'left');
-  return withClock(next, CRASH_AT);
+  return withClock(next, choice === SECRET_CHOICE.id ? TELL_AT : CRASH_AT);
 }
 
 /** The ending played out: 4:00 AM, or 11:00 PM again when the night loops. */

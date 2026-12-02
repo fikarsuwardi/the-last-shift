@@ -13,6 +13,8 @@ export const BR = {
   schedule: { x: 800, y: 220, w: 180, h: 150 },
   desk: { x: 620, y: 430, w: 360, h: 210 },
   mop: { x: 1040, y: 360, w: 96, h: 280 },
+  /** Behind the stock boxes: the door to the alley nobody uses (the secret ending). */
+  backDoor: { x: 1160, y: 290, w: 124, h: 350 },
 } satisfies Record<string, Rect>;
 
 export const BR_CLOCK = { x: 700, y: 180, r: 44 } as const;
@@ -73,5 +75,12 @@ export const BACKROOM_HOTSPOTS: readonly Hotspot[] = [
     location: 'backroom',
     rect: BR.mop,
     text: 'spot.brMop.text',
+  },
+  {
+    id: 'br-back',
+    name: 'spot.brBack',
+    location: 'backroom',
+    rect: BR.backDoor,
+    text: 'spot.brBack.text',
   },
 ];

@@ -1,10 +1,11 @@
 import { audio } from '../audio/sound';
 import { bridge } from '../bridge';
 import { CORE_CLUES } from '../config';
-import { CLUES, coreFound } from '../story/clues';
+import { CLUES, coreFound, missedExtras } from '../story/clues';
 import { ENDINGS, choiceSummary } from '../story/endings';
-import { FINAL_CHOICES, MVP_ENDINGS, endingOf } from '../story/finale';
+import { endingOf, finalChoices } from '../story/finale';
 import { txt } from '../i18n/text';
+import { ENDING_IDS } from '../systems/saveData';
 import { session } from '../systems/session';
 import { setBusy } from './busy';
 import { openClueBoard } from './clueBoard';
@@ -21,8 +22,9 @@ import { clockText, t } from './text';
 const OPTIONAL_CLUES = CLUES.filter((c) => !c.core).length;
 
 /**
- * The final choice. Resolves with the choice id, 'board' when the player wants the clue board
- * first, or null if the panel was replaced by something else.
+ * The final choice (a fourth option on a night with every extra clue). Resolves with the choice
+ * id, 'board' when the player wants the clue board first, or null if the panel was replaced by
+ * something else.
  */
 export function askFinalChoice(): Promise<string | null> {
   return new Promise((resolve) => {
@@ -39,7 +41,7 @@ export function askFinalChoice(): Promise<string | null> {
       dismissible: false,
       body: [t('fin.body1'), t('fin.body2')],
       actions: [
-        ...FINAL_CHOICES.map((choice) => ({
+        ...(session.run ? finalChoices(session.run) : []).map((choice) => ({
           label: t(choice.label),
           primary: true,
           keepOpen: true,
@@ -88,7 +90,8 @@ export function showEnding(): void {
   const ending = ENDINGS[id];
   const found = session.progress.endings;
   const optional = run.clues.filter((clue) => CLUES.some((c) => c.id === clue && !c.core)).length;
-  const foundCount = MVP_ENDINGS.filter((e) => found.includes(e)).length;
+  const foundCount = ENDING_IDS.filter((e) => found.includes(e)).length;
+  const missed = missedExtras(run.clues);
 
   const replay = h('button', { type: 'button', class: 'button primary', onclick: () => leave('newGame') }, t('end.replay'));
   root = h(
@@ -106,7 +109,7 @@ export function showEnding(): void {
         { class: 'ending-stats' },
         h('span', {}, h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ` ${t('end.clues')}`),
         h('span', {}, h('b', {}, `${optional}/${OPTIONAL_CLUES}`), ` ${t('end.extra')}`),
-        h('span', {}, h('b', {}, `${foundCount}/${MVP_ENDINGS.length}`), ` ${t('end.found')}`),
+        h('span', {}, h('b', {}, `${foundCount}/${ENDING_IDS.length}`), ` ${t('end.found')}`),
       ),
       h('h2', {}, t('end.night')),
       h(
@@ -117,8 +120,14 @@ export function showEnding(): void {
       h(
         'div',
         { class: 'ending-found', 'aria-label': t('end.foundAria') },
-        ...MVP_ENDINGS.map((e) => h('span', { class: `ending-chip${found.includes(e) ? ' found' : ''}${e === id ? ' current' : ''}` }, found.includes(e) ? t(ENDINGS[e].title) : t('end.unknown'))),
+        ...ENDING_IDS.map((e) => h('span', { class: `ending-chip${found.includes(e) ? ' found' : ''}${e === id ? ' current' : ''}` }, found.includes(e) ? t(ENDINGS[e].title) : t('end.unknown'))),
       ),
+      // Until the secret ending is found, say plainly what it takes and where the extra clues
+      // missed tonight are (no pixel hunting in the dark).
+      found.includes('secret') ? null : h('p', { class: 'ending-hint' }, t('end.hint.secret')),
+      found.includes('secret') || !missed.length
+        ? null
+        : h('div', { class: 'ending-missed' }, h('span', {}, t('end.missed')), h('ul', {}, ...missed.map((key) => h('li', {}, t(key))))),
       h('div', { class: 'ending-actions' }, replay, h('button', { type: 'button', class: 'button', onclick: () => leave('quitToTitle') }, t('end.toTitle'))),
     ),
   );

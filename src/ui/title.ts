@@ -2,8 +2,9 @@ import { bridge } from '../bridge';
 import { CORE_CLUES } from '../config';
 import { coreFound } from '../story/clues';
 import { ENDINGS } from '../story/endings';
-import { MVP_ENDINGS, endingOf } from '../story/finale';
+import { endingOf } from '../story/finale';
 import { txt } from '../i18n/text';
+import { ENDING_IDS } from '../systems/saveData';
 import { playersText } from '../playerCount';
 import { session } from '../systems/session';
 import { h } from './dom';
@@ -68,7 +69,7 @@ export function showTitle(): void {
       h('button', { type: 'button', class: 'button primary', onclick: () => bridge.emit('continueGame') }, t('title.continue'), h('small', {}, t(line))),
     );
   }
-  const endings = MVP_ENDINGS.filter((e) => session.progress.endings.includes(e)).length;
+  const endings = ENDING_IDS.filter((e) => session.progress.endings.includes(e)).length;
   menu.append(
     h('button', { type: 'button', class: saved ? 'button' : 'button primary', onclick: startNew }, t('title.newGame')),
     // Settings can change the language: the title follows when the panel closes.
@@ -84,7 +85,7 @@ export function showTitle(): void {
     h('p', { class: 'title-players', hidden: !players }, players),
     menu,
     h('p', { class: 'title-note' }, t('title.note')),
-    endings > 0 ? h('p', { class: 'title-note' }, t(txt('title.endings', { n: endings, total: MVP_ENDINGS.length }))) : null,
+    endings > 0 ? h('p', { class: 'title-note' }, t(txt('title.endings', { n: endings, total: ENDING_IDS.length }))) : null,
   );
   document.body.append(screen);
   menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });

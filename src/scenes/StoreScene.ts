@@ -6,6 +6,7 @@ import { advance } from '../play';
 import { ITEMS } from '../story/items';
 import { atDoor, canContinue, continueNight, finaleState, quietDelayS } from '../story/finale';
 import { NOTES } from '../story/notes';
+import { SEATS } from '../story/visitData';
 import { RECEIPTS } from '../story/receipts';
 import {
   VISITS,
@@ -91,6 +92,7 @@ export class StoreScene extends RoomScene {
   private idleMs = 0;
   private syncing = false;
   private finaleFocused = false;
+  private hallFocused = false;
 
   constructor() {
     super({
@@ -145,6 +147,7 @@ export class StoreScene extends RoomScene {
     this.paperId = null;
     this.idleMs = 0;
     this.finaleFocused = false;
+    this.hallFocused = false;
   }
 
   protected afterSetup(): void {
@@ -438,10 +441,20 @@ export class StoreScene extends RoomScene {
     });
   }
 
-  /** 3:50: the view turns to the door; once he has reached it, the final choice can come. */
+  /**
+   * 3:50: the view turns to the door; once he has reached it, the final choice can come. In the
+   * secret ending he follows you to the staff door, and the view goes with him.
+   */
   private syncFinale(): void {
     const run = session.run;
-    if (!run || finaleState(run) !== 'stand') return;
+    if (!run) return;
+    if (finaleState(run) === 'playing' && seatOf(run, 'daniel') === SEATS.hall && !this.hallFocused) {
+      this.hallFocused = true;
+      const daniel = this.seats.get('daniel');
+      const ms = daniel ? (Math.abs(daniel.x - SEATS.hall) / WALK_SPEED) * 1000 : FOCUS_MS * 2;
+      this.slideTo(LOCATIONS.backroom.focusX, Math.max(ms, FOCUS_MS * 2));
+    }
+    if (finaleState(run) !== 'stand') return;
     if (!this.finaleFocused) {
       this.finaleFocused = true;
       session.update((r) => withLocation(r, 'entrance'));
