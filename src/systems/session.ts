@@ -35,6 +35,15 @@ export class Session {
     return this.save.loadRun();
   }
 
+  /**
+   * The player has started the story on this device: a shift is open, a saved one exists (New
+   * Game writes it at once and nothing removes it) or one was finished. Settings shows the review
+   * row only then.
+   */
+  get hasPlayed(): boolean {
+    return this.current !== null || this.save.loadRun() !== null || this.progress.finishedRuns > 0;
+  }
+
   /** The language the game speaks right now. */
   get lang(): Lang {
     return this.settings.language;

@@ -55,6 +55,26 @@ export const EN = {
   'set.support': 'Support the developer',
   'set.supportText': 'The game is free. If you enjoyed it, you can treat the developer on Trakteer.',
   'set.supportLink': 'Open Trakteer',
+  'set.review': 'Review',
+  'set.reviewText': 'Tell the developer what you think. Only the developer reads it.',
+  'set.reviewWrite': 'Write a review',
+  'set.reviewEdit': 'Edit your review',
+
+  // Review form (Settings, once the story has started).
+  'rev.title': 'Your review',
+  'rev.score': 'Score (1 to 10)',
+  'rev.text': 'Your review (optional)',
+  'rev.textHint': 'What did you like? What could be better?',
+  'rev.name': 'Name',
+  'rev.nameHint': 'Your name',
+  'rev.anonymous': 'Send anonymously',
+  'rev.note': 'Only the developer reads reviews. They are not shown publicly. Sending again replaces your earlier review.',
+  'rev.send': 'Send review',
+  'rev.needScore': 'Pick a score from 1 to 10.',
+  'rev.offline': 'You are offline. Connect to the internet and try again.',
+  'rev.failed': 'Could not send your review. Please try again later.',
+  'rev.busy': 'Too many reviews right now. Please try again later.',
+  'rev.sent': 'Thank you! Your review was sent.',
 
   // Title screen.
   'title.tagline': 'The receipt was dated tomorrow.',

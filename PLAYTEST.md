@@ -98,6 +98,10 @@ Play to 3:45 AM once, then reach each ending (New Game each time, or keep a copy
 - [ ] Streamer Mode: text about 20 percent larger, no flicker, calmer static, background quieter
       and cues clearer. All panels still fit on a phone.
 - [ ] Reduce flashing: no light flicker; on a device that asks for reduced motion it starts on.
+- [ ] Review (Settings): the row is missing before New Game and appears after it. The form needs
+      a score, keeps the text after a failed or offline send, disables the name when sending
+      anonymously, and on the live site says thank you; the row then says "Edit your review" and
+      the form opens with the review sent. Typing in it never moves the store view.
 - [ ] Keyboard only on desktop: arrows or A / D to look around, Space or Enter in dialogue, 1 to 3
       for answers, Esc closes panels.
 

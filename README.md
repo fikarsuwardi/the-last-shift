@@ -17,7 +17,7 @@ that has not happened yet.
 - Plays offline after the first visit
 
 Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
-(1.2.0, 2026-11-30: visit log for the owner's report; 1.1.0: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
+(1.3.0, 2026-12-02: player reviews from Settings; 1.2.0: visit log for the owner's report; 1.1.0: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
 three endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 
@@ -106,6 +106,10 @@ in the Cloudflare dashboard under Analytics, Web analytics, `the-last-shift.page
 Since 1.2.0 the live game also sends one record per visit to the owner's private report
 (https://laporan-game.pages.dev, password only): players per day, country and city, device. See
 `src/visitLog.ts`; Settings tells players in one line. Nothing is sent from local builds.
+
+Since 1.3.0 players who have started the story can send a review from Settings (score 1 to 10,
+optional text, name or anonymous) to the same report; only the owner reads them, one per device.
+See `src/review.ts`. The report only accepts the live site, so local builds cannot send one.
 
 ## Assets and licenses
 

@@ -214,6 +214,22 @@ describe('session', () => {
     expect(s.continueRun()).toBeNull();
   });
 
+  it('knows when the player has started the story (the review row waits for it)', () => {
+    const store = memoryStore();
+    const a = new Session(new SaveData(store));
+    expect(a.hasPlayed).toBe(false);
+    a.startNew();
+    expect(a.hasPlayed).toBe(true);
+    a.leave();
+    expect(a.hasPlayed).toBe(true);
+    expect(new Session(new SaveData(store)).hasPlayed).toBe(true);
+    // A browser that refuses to save still counts the shift in progress.
+    const blocked = new Session(new SaveData(blockedStore));
+    expect(blocked.hasPlayed).toBe(false);
+    blocked.startNew();
+    expect(blocked.hasPlayed).toBe(true);
+  });
+
   it('remembers endings across runs, each one once, and counts finished runs', () => {
     const store = memoryStore();
     const a = new Session(new SaveData(store));

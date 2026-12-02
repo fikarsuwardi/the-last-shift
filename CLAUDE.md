@@ -32,6 +32,12 @@
   plain link to the owner's Trakteer page (`SUPPORT_URL` in `src/config.ts`, text keys
   `set.support*`). It opens in a new tab; no payment code, SDK or tracking, and nothing else for
   donations or payments unless the owner asks.
+- Player reviews (owner request 2026-12-02): Settings has a Review row once the story has started
+  (`session.hasPlayed`). It opens a form (`src/ui/review.ts`, logic in `src/review.ts`) that posts
+  to the owner's private report `https://laporan-game.pages.dev/api/review` (its own project,
+  `../laporan-game`): score 1 to 10, optional text, name or anonymous. Only the owner reads them,
+  one per device (sending again replaces it), no IP stored. The last review sent is kept in
+  `tls:review` to prefill the form. No pop-ups and nothing on the ending screen.
 
 ## Stack
 
@@ -54,6 +60,10 @@
   from Cloudflare; the IP address is never stored. Fire and forget, `navigator.sendBeacon`, not
   sent offline, with `?debug=1`, from the dev server or any other host. If it starts recording
   something new, update the notice in Settings (`set.visits`) and the report's `lib/visit.ts`.
+- Reviews (owner request 2026-12-02): `src/review.ts` posts the review form to
+  `https://laporan-game.pages.dev/api/review` with the same device id (`tls:device`). Only the live
+  origin is accepted, so local builds always get "could not send" (403). The service worker only
+  handles same-origin GET, so the POST goes straight to the network.
 
 ## Commands
 

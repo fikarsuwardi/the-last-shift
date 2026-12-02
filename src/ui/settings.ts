@@ -5,6 +5,7 @@ import type { Settings } from '../systems/saveData';
 import { h } from './dom';
 import { applyLanguage, languageSwitch, setLanguage } from './language';
 import { openPanel } from './panels';
+import { hasReview, openReview } from './review';
 import { t } from './text';
 import type { TextKey } from '../i18n/text';
 
@@ -59,10 +60,21 @@ function supportRow(): HTMLDivElement {
   );
 }
 
+/** The review form (owner request 2026-12-02). The button says Edit once a review was sent. */
+function reviewRow(open: () => void): HTMLDivElement {
+  return h(
+    'div',
+    { class: 'setting-row review-row' },
+    h('div', {}, h('strong', {}, t('set.review')), h('span', {}, t('set.reviewText'))),
+    h('button', { type: 'button', class: 'button review-open', onclick: open }, t(hasReview() ? 'set.reviewEdit' : 'set.reviewWrite')),
+  );
+}
+
 /**
- * Settings: language, sound, volume, Streamer Mode, Reduce flashing, the support link. Picking a
- * language opens the panel again in that language (the HUD and everything opened later follow on
- * their own).
+ * Settings: language, sound, volume, Streamer Mode, Reduce flashing, the support link and, once
+ * the player has started the story, the review form. Picking a language opens the panel again in
+ * that language (the HUD and everything opened later follow on their own); the review form comes
+ * back to Settings when it closes.
  */
 export function openSettings(onClose?: () => void): void {
   let reopening = false;
@@ -72,6 +84,15 @@ export function openSettings(onClose?: () => void): void {
     openSettings(onClose);
     document.querySelector<HTMLButtonElement>('.panel .lang-option.active')?.focus({ preventScroll: true });
   });
+  const review = session.hasPlayed
+    ? reviewRow(() => {
+        reopening = true;
+        openReview(() => {
+          openSettings(onClose);
+          document.querySelector<HTMLButtonElement>('.panel .review-open')?.focus();
+        });
+      })
+    : null;
   openPanel({
     title: t('ui.settings'),
     body: [
@@ -81,11 +102,13 @@ export function openSettings(onClose?: () => void): void {
       toggle('streamerMode', 'set.streamer', 'set.streamerText'),
       toggle('reduceFlashing', 'set.calm', 'set.calmText'),
       supportRow(),
+      review,
       h('p', { class: 'muted' }, t('set.local')),
       h('p', { class: 'muted' }, t('set.visits')),
     ],
     actions: [{ label: t('ui.done'), primary: true }],
-    // Reopening in another language replaces this panel: whatever comes after Settings waits.
+    // Reopening in another language or opening the review form replaces this panel: whatever
+    // comes after Settings waits.
     onClose: () => {
       if (!reopening) onClose?.();
     },

@@ -73,7 +73,8 @@ export function shouldSend(host: string, online: boolean, debug: boolean, dev: b
   return host === LIVE_HOST && online && !debug && !dev;
 }
 
-function deviceId(): string {
+/** This device's random id (`tls:device`), made once; the review form sends the same one. */
+export function deviceId(): string {
   try {
     const known = localStorage.getItem(DEVICE_KEY);
     if (known && /^[a-z0-9]{20}$/.test(known)) return known;

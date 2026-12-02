@@ -282,6 +282,9 @@ press, and a tab in the background is silent.
 - **Settings:** Sound on or off, Volume. Streamer Mode lowers the background and raises the cues.
   Since 1.2.1 (owner request 2026-11-30) Settings also has a "Support the developer" row with a
   link to the owner's Trakteer page (https://trakteer.id/fikarsuwardi/tip), opened in a new tab.
+  Since 1.3.0 (owner request 2026-12-02), once the player has started the story, Settings also has
+  a Review row: a form with a score from 1 to 10, an optional text and a name (or anonymous),
+  sent to the owner's private report. Only the owner reads reviews; nothing is shown in the game.
 - Real recordings can replace any cue later under the same name (`src/audio/cues.ts`).
 
 ## 11. Responsive layout
@@ -304,7 +307,9 @@ area and renders at the device pixel ratio (up to 2x) for sharp art.
   sends one visit record per page load to the owner's private report (laporan-game.pages.dev):
   random device id, version, browser, phone model, language, time zone, screen; the report adds
   the approximate city from Cloudflare and never stores the IP address. Settings says so in one
-  line. It never blocks or slows the game and is not sent offline.
+  line. It never blocks or slows the game and is not sent offline. Since 1.3.0 (owner request
+  2026-12-02) players can also send one review per device from Settings to the same report
+  (`POST /api/review`); sending again replaces it, and only the owner reads them.
 - Initial download target under 8 MB (Phaser is about 0.4 MB gzipped; placeholder art is drawn in
   code).
 - Playable offline after the first load: a service worker generated at build time stores the page,

@@ -56,6 +56,26 @@ export const ID: Record<TextKey, string> = {
   'set.support': 'Dukung pembuatnya',
   'set.supportText': 'Game ini gratis. Kalau kamu suka, kamu bisa mentraktir pembuatnya lewat Trakteer.',
   'set.supportLink': 'Buka Trakteer',
+  'set.review': 'Review',
+  'set.reviewText': 'Ceritakan pendapatmu ke pembuat game. Hanya pembuat game yang membacanya.',
+  'set.reviewWrite': 'Tulis review',
+  'set.reviewEdit': 'Ubah review',
+
+  // Review form (Settings, once the story has started).
+  'rev.title': 'Review kamu',
+  'rev.score': 'Skor (1 sampai 10)',
+  'rev.text': 'Review (boleh kosong)',
+  'rev.textHint': 'Apa yang kamu suka? Apa yang bisa lebih baik?',
+  'rev.name': 'Nama',
+  'rev.nameHint': 'Namamu',
+  'rev.anonymous': 'Kirim sebagai anonim',
+  'rev.note': 'Review hanya dibaca pembuat game dan tidak ditampilkan ke publik. Kalau dikirim lagi, review lamamu diganti.',
+  'rev.send': 'Kirim review',
+  'rev.needScore': 'Pilih skor 1 sampai 10.',
+  'rev.offline': 'Kamu sedang offline. Sambungkan internet lalu coba lagi.',
+  'rev.failed': 'Review gagal dikirim. Coba lagi nanti.',
+  'rev.busy': 'Sedang terlalu banyak review. Coba lagi nanti.',
+  'rev.sent': 'Terima kasih! Review kamu sudah terkirim.',
 
   // Title screen.
   'title.tagline': 'Struk itu bertanggal besok.',

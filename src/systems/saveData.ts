@@ -51,7 +51,8 @@ export interface Progress {
   finishedRuns: number;
 }
 
-function browserStore(): KeyValueStore | null {
+/** This browser's LocalStorage, or null when the device refuses it. */
+export function browserStore(): KeyValueStore | null {
   try {
     return typeof window !== 'undefined' ? window.localStorage : null;
   } catch {

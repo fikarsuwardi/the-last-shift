@@ -6,6 +6,8 @@ export interface PanelAction {
   label: string;
   primary?: boolean;
   danger?: boolean;
+  /** Extra class on the button, for a panel that changes it later (the review form's Send). */
+  className?: string;
   /** Runs after the panel closes (unless keepOpen). */
   onClick?: () => void;
   keepOpen?: boolean;
@@ -86,7 +88,7 @@ export function openPanel(options: PanelOptions): () => void {
   // dialogue.ts): clicks from a mouse or finger right after opening are ignored.
   const openedAt = performance.now();
   for (const action of actions) {
-    const cls = ['button', action.primary ? 'primary' : '', action.danger ? 'danger' : ''].filter(Boolean).join(' ');
+    const cls = ['button', action.primary ? 'primary' : '', action.danger ? 'danger' : '', action.className].filter(Boolean).join(' ');
     row.append(
       h('button', {
         type: 'button',
