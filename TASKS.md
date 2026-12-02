@@ -245,14 +245,16 @@ desktop; no console errors.
   Indonesian (PREVENTED), Pixel 7 Chrome in Indonesian (LOOP), no console errors, no English
   left in Indonesian. Checked live in desktop Chrome (en-US) and iPhone 13 WebKit (id-ID): the
   1.4.0 build is served, the new art and the vignette show, no console errors
-- [x] 1.4.1 on 2026-12-02 (owner request, "upgrade juga gambar layar judulnya"): the title screen
+- [x] 1.4.1 live on 2026-12-02 (owner request, "upgrade juga gambar layar judulnya", commit d149f56): the title screen
   repainted in the 1.4.0 style, still in code. A skyline with lit windows and red aircraft
   lights, the store's upper floor, a lit Evergreen 24 sign, Sam behind the counter, shelves and
   the fridge glow through the glass, a dripping awning, a zebra crossing, an amber traffic light,
   a street lamp with its cone, and the shop, lamp and signal reflected in the wet road. On a view
   wider than the art the camera keeps the sky, so the tagline no longer sits on the store sign
   on a landscape phone. Typecheck, 80 unit tests and build pass; checked on desktop Chrome, a
-  portrait phone (390 x 844) and a landscape phone (844 x 390), no console errors
+  portrait phone (390 x 844) and a landscape phone (844 x 390), no console errors. Checked live in
+  desktop Chrome (en-US) and iPhone 13 WebKit (id-ID): the 1.4.1 build is served, the new title
+  shows, New Game opens the store, no console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
