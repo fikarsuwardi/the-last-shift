@@ -263,6 +263,11 @@ Stylized 2D, warm interior, cold rainy exterior. No realistic horror, no heavy 3
   fridge and the night outside, soft shadows behind and under every object, and a camera
   vignette that darkens the edges of the view. The back room is cooler and dimmer: one tube,
   painted block walls, a speckled concrete floor.
+- Title screen (1.4.1): Evergreen 24 from across a wet street at night, the only lit shop on the
+  block. A city skyline with lit windows, the store's upper floor (one window lit blue like a
+  TV), Sam behind the counter, shelves and the fridge glow through the glass, a dripping awning,
+  a zebra crossing, an amber traffic light and a street lamp with its light cone, all reflected
+  in the road. A view wider than the art keeps the sky (where the title sits) and loses road.
 - Subtle motion: flickering tube light, rain on the windows, CCTV static, fridge glow, shadows.
 - Important clues visually distinct (red accent, paper texture).
 - Fonts: Inter (UI, SIL Open Font License) and Special Elite (title, receipts, notes, Apache

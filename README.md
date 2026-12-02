@@ -17,7 +17,7 @@ that has not happened yet.
 - Plays offline after the first visit
 
 Status: **MVP complete** (all six milestones approved). Live at https://the-last-shift.pages.dev
-(1.4.0, 2026-12-02: night lighting, faces and more detail in the art; 1.3.0: player reviews from Settings; 1.2.0: visit log for the owner's report; 1.1.0: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
+(1.4.1, 2026-12-02: a new title screen; 1.4.0: night lighting, faces and more detail in the art; 1.3.0: player reviews from Settings; 1.2.0: visit log for the owner's report; 1.1.0: English and Bahasa Indonesia). The whole story plays from 11:00 PM to one of
 three endings, with sound, offline play and a playtest checklist ([PLAYTEST.md](PLAYTEST.md)). See
 [TASKS.md](TASKS.md).
 

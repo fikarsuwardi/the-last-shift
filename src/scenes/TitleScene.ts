@@ -52,8 +52,12 @@ export class TitleScene extends Phaser.Scene {
 
   private placeCamera(): void {
     const cam = this.cameras.main;
-    cam.setZoom(coverZoom(this.scale.width, this.scale.height, TITLE_STAGE.width, TITLE_STAGE.height));
-    cam.centerOn(TITLE_STAGE.width / 2, TITLE_STAGE.height / 2);
+    const zoom = coverZoom(this.scale.width, this.scale.height, TITLE_STAGE.width, TITLE_STAGE.height);
+    cam.setZoom(zoom);
+    // A view wider than the art loses some top and bottom: keep the sky, where the title sits
+    // (otherwise the tagline lands on the store sign), and lose some road instead.
+    const visibleH = this.scale.height / zoom;
+    cam.centerOn(TITLE_STAGE.width / 2, Math.min(TITLE_STAGE.height / 2, visibleH / 2));
   }
 
   /** New Game or Continue: set up the run, fade out, open the store. */
