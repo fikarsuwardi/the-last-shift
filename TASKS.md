@@ -211,13 +211,17 @@ desktop; no console errors.
   pause menu) in both languages, with a link that opens https://trakteer.id/fikarsuwardi/tip in a
   new tab. Checked in the browser at desktop size (English) and 375 x 812 (Indonesian), no
   console errors
-- [ ] 1.3.0 (owner request 2026-12-02): player reviews. Settings gets a Review row once the
+- [x] 1.3.0 (owner request 2026-12-02): player reviews. Settings gets a Review row once the
   story has started; its form (score 1 to 10, optional text up to 1000 characters, name or send
   anonymously, a hidden honeypot) posts to https://laporan-game.pages.dev/api/review. Only the
   owner reads reviews, one per device; the last one sent is kept in `tls:review` and the button
   then says "Edit your review". Offline, busy (429) and failed sends keep what was typed. Both
   languages; typecheck, unit tests (body, anonymous, score, answers, storage) and build pass.
-  Still to check in the browser (desktop, 375 x 812, landscape, offline) and live
+  Checked live on 2026-12-02 (desktop 1280 x 800, 375 x 812, 812 x 375 landscape): the row is
+  hidden before New Game, sending shows the thank-you and the row then says "Edit your review"
+  with the score kept; offline the game loads from the service worker, Continue plays, and the
+  form says it could not send. The form holds the store busy until Settings is open again, so a
+  waiting customer line never starts under it
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

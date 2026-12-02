@@ -3,6 +3,7 @@ import { EMPTY_DRAFT, NAME_MAX, SCORES, TEXT_MAX, loadReview, reviewBody, saveRe
 import { session } from '../systems/session';
 import { deviceId } from '../visitLog';
 import { byId, h } from './dom';
+import { setBusy } from './busy';
 import { openPanel } from './panels';
 import { t } from './text';
 
@@ -46,6 +47,13 @@ function openThanks(onClose: () => void): void {
 
 /** Opens the form. `onClose` runs when it closes, sent or not (Settings opens again). */
 export function openReview(onClose: () => void): void {
+  // Held until Settings is open again: closing a panel makes the store idle for a moment, and a
+  // waiting customer line would then start under the reopened Settings.
+  setBusy('review', true);
+  const done = (): void => {
+    onClose();
+    setBusy('review', false);
+  };
   const form = startingDraft();
   const keep = (): void => {
     draft = { ...form };
@@ -126,7 +134,7 @@ export function openReview(onClose: () => void): void {
     // Closed while it was sending: it is saved, nothing pops up.
     if (closed) return;
     thanked = true;
-    openThanks(onClose);
+    openThanks(done);
   };
 
   openPanel({
@@ -151,7 +159,7 @@ export function openReview(onClose: () => void): void {
     ],
     onClose: () => {
       closed = true;
-      if (!thanked) onClose();
+      if (!thanked) done();
     },
   });
   sendButton = byId('overlay').querySelector<HTMLButtonElement>('.review-send');
