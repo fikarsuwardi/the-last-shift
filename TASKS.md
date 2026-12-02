@@ -230,7 +230,7 @@ desktop; no console errors.
   (FAILED), 9/9 clues each, no console errors, no English left. Checked live in id-ID on iPhone
   13 and desktop Chrome: new build served, new text on the title and HUD, no console errors. The
   owner's list of free asset sources is in README (Assets and licenses)
-- [x] 1.4.0 (owner request 2026-12-02, "upgrade di kode"): better art, still painted in code, no
+- [x] 1.4.0 live on 2026-12-02 (owner request, "upgrade di kode", commit 876dfce): better art, still painted in code, no
   downloads. Store at night: pools of tube light on a worn wall, a glossy tiled floor in
   perspective that reflects the tubes, the fridge and the dark glass, a wet street with the lamp
   and traffic light reflected, soft shadows behind and under every unit, shaded shelves with
@@ -243,7 +243,8 @@ desktop; no console errors.
   4x slowed CPU at phone resolution). Typecheck, 80 unit tests and build pass; whole nights on
   the production build with real taps: desktop Chrome in English (FAILED), iPhone 13 WebKit in
   Indonesian (PREVENTED), Pixel 7 Chrome in Indonesian (LOOP), no console errors, no English
-  left in Indonesian
+  left in Indonesian. Checked live in desktop Chrome (en-US) and iPhone 13 WebKit (id-ID): the
+  1.4.0 build is served, the new art and the vignette show, no console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
