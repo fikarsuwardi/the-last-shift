@@ -14,7 +14,8 @@ export class BackRoomScene extends RoomScene {
       texture: 'backroom',
       stage: BACKROOM_STAGE,
       hotspots: BACKROOM_HOTSPOTS,
-      margin: { ceiling: 0xa99f7d, wallLeft: 0xd6c99b, wallRight: 0xd6c99b, floor: 0x8a877c },
+      // The colors at the edges of the painted room (the floor: its front edge).
+      margin: { ceiling: 0x6b6b5b, wallLeft: 0x6c6c5e, wallRight: 0x656558, floor: 0x434341 },
       flicker: true,
     });
   }

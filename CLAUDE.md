@@ -139,7 +139,13 @@ desktop and a portrait phone size).
   tests in `src/**/*.test.ts`.
 - Placeholder art is painted with Canvas 2D in `src/art/` into textures listed in
   `src/art/textures.ts` (`store`, `title`, ...). Replace them later by loading real images under the
-  same keys (signs with words would then need one image per language).
+  same keys (signs with words would then need one image per language). Lighting helpers live in
+  `src/art/paint.ts`: `glow` (light pools, drawn from a cached sprite per color: never go back to a
+  radial gradient per call, it made painting about 3x slower on phones), `castShadow`,
+  `contactShadow`, `shadeOver` (source-atop shading of what is already painted), `speckle`.
+  Since 1.4.0 the view has a vignette (`vignette` texture, an image fixed to the camera in
+  `RoomScene`), and each room's `margin` colors match the edges of its painted texture: when a
+  room's art changes, sample its edges again.
 - Streamer Mode and Reduce flashing are classes on `<html>` (`streamer`, `calm`), set by
   `applySettings` in `src/ui/settings.ts`. New flashing or flickering effects must check
   `session.calm`.

@@ -51,6 +51,8 @@ export abstract class RoomScene extends Phaser.Scene {
   private extraSpots = new Map<string, { spot: Hotspot; zone: Phaser.GameObjects.Zone }>();
   private debugRects = new Map<Phaser.GameObjects.Zone, Phaser.GameObjects.Rectangle>();
   private dimmer!: Phaser.GameObjects.Rectangle;
+  /** Darker edges of the view, fixed to the camera. */
+  private vignette!: Phaser.GameObjects.Image;
   private flickerStart = -1;
   private nextFlicker = 0;
   private dragFrom: { x: number; center: number } | null = null;
@@ -98,6 +100,7 @@ export abstract class RoomScene extends Phaser.Scene {
     this.attentionGfx = this.add.graphics().setDepth(38);
     this.pulseGfx = this.add.graphics().setDepth(39);
     this.highlightGfx = this.add.graphics().setDepth(40);
+    this.vignette = this.add.image(0, 0, 'vignette').setScrollFactor(0).setDepth(45);
     this.dimmer = this.add.rectangle(0, 0, this.setup.stage.width, this.setup.stage.height, COLORS.night, 0).setOrigin(0).setDepth(50);
     this.createHotspots();
     this.createInput();
@@ -166,7 +169,10 @@ export abstract class RoomScene extends Phaser.Scene {
 
   private layout(): void {
     this.fit = fitStage(this.scale.width, this.scale.height, this.setup.stage.width, this.setup.stage.height);
-    this.cameras.main.setZoom(this.fit.zoom);
+    const cam = this.cameras.main;
+    cam.setZoom(this.fit.zoom);
+    // Fixed to the camera: zoom scales around the middle of the view, so size it back.
+    this.vignette.setPosition(cam.width / 2, cam.height / 2).setDisplaySize(cam.width / cam.zoom + 4, cam.height / cam.zoom + 4);
     this.setCenter(this.centerX);
   }
 

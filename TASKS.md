@@ -230,6 +230,20 @@ desktop; no console errors.
   (FAILED), 9/9 clues each, no console errors, no English left. Checked live in id-ID on iPhone
   13 and desktop Chrome: new build served, new text on the title and HUD, no console errors. The
   owner's list of free asset sources is in README (Assets and licenses)
+- [x] 1.4.0 (owner request 2026-12-02, "upgrade di kode"): better art, still painted in code, no
+  downloads. Store at night: pools of tube light on a worn wall, a glossy tiled floor in
+  perspective that reflects the tubes, the fridge and the dark glass, a wet street with the lamp
+  and traffic light reflected, soft shadows behind and under every unit, shaded shelves with
+  boxes, bags and bottles. Back room: painted block wall, one tube, speckled concrete, shaded
+  lockers, real keys on the hooks (the storage hook still empty), stock boxes in the corner.
+  Customers get simple faces (Mrs. Hale's glasses, Ray tired and worried), hands and clothing
+  details; items and the van are lit. A vignette darkens the edges of the view, and both rooms'
+  margins match their new edges. Glows are drawn from a cached image per color: the language
+  switch repaint is now faster than before the upgrade (worst frame 32 to 50 ms against 367 ms,
+  4x slowed CPU at phone resolution). Typecheck, 80 unit tests and build pass; whole nights on
+  the production build with real taps: desktop Chrome in English (FAILED), iPhone 13 WebKit in
+  Indonesian (PREVENTED), Pixel 7 Chrome in Indonesian (LOOP), no console errors, no English
+  left in Indonesian
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

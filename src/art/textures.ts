@@ -1,8 +1,8 @@
 import type Phaser from 'phaser';
-import { ART_SCALE, STAGE, TITLE_STAGE } from '../config';
+import { ART_SCALE, COLORS, STAGE, TITLE_STAGE } from '../config';
 import { BACKROOM_STAGE } from '../store/backroom';
 import { paintBackroom } from './backroomArt';
-import type { Ctx, Words } from './paint';
+import { withAlpha, type Ctx, type Words } from './paint';
 import {
   ITEM_BOX,
   MORE_ITEM_BOX,
@@ -80,7 +80,21 @@ const ART: Art[] = [
       paintCoffee(ctx);
     },
   },
+  // The night closing in at the edges of the view, stretched over the camera (RoomScene).
+  { key: 'vignette', w: 256, h: 256, scale: 1, paint: paintVignette },
 ];
+
+function paintVignette(ctx: Ctx): void {
+  const night = `#${COLORS.night.toString(16).padStart(6, '0')}`;
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 181);
+  g.addColorStop(0, withAlpha(night, 0));
+  g.addColorStop(0.4, withAlpha(night, 0));
+  g.addColorStop(0.68, withAlpha(night, 0.2));
+  g.addColorStop(0.86, withAlpha(night, 0.4));
+  g.addColorStop(1, withAlpha(night, 0.62));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+}
 
 function paintInto(tex: Phaser.Textures.CanvasTexture, art: Art, words: Words): void {
   const ctx = tex.getContext();

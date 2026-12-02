@@ -36,17 +36,76 @@ export function hGradient(ctx: Ctx, x0: number, x1: number, stops: [number, stri
   return g;
 }
 
+/** Soft round glows, painted once per color and stretched into place (much faster than a new gradient each time). */
+const glowSprites = new Map<string, HTMLCanvasElement>();
+const GLOW_SPRITE = 256;
+
+function glowSprite(color: string): HTMLCanvasElement {
+  let sprite = glowSprites.get(color);
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = GLOW_SPRITE;
+    const c = sprite.getContext('2d') as Ctx;
+    const half = GLOW_SPRITE / 2;
+    const g = c.createRadialGradient(half, half, 0, half, half, half);
+    g.addColorStop(0, withAlpha(color, 1));
+    g.addColorStop(1, withAlpha(color, 0));
+    c.fillStyle = g;
+    c.fillRect(0, 0, GLOW_SPRITE, GLOW_SPRITE);
+    glowSprites.set(color, sprite);
+  }
+  return sprite;
+}
+
 /** A soft round glow (light pools, lamp halos). */
 export function glow(ctx: Ctx, x: number, y: number, radius: number, color: string, alpha: number, scaleY = 1): void {
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(1, scaleY);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-  g.addColorStop(0, withAlpha(color, alpha));
-  g.addColorStop(1, withAlpha(color, 0));
-  ctx.fillStyle = g;
-  ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+  ctx.globalAlpha *= alpha;
+  // Phaser's canvas pool may turn smoothing off: a stretched glow needs it on.
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(glowSprite(color), x - radius, y - radius * scaleY, radius * 2, radius * 2 * scaleY);
   ctx.restore();
+}
+
+/** A soft dark ellipse where something meets the floor. */
+export function contactShadow(ctx: Ctx, x: number, y: number, w: number, alpha = 0.45, h = w * 0.08): void {
+  glow(ctx, x, y, w / 2, '#140c06', alpha, (h * 2) / w);
+}
+
+/**
+ * Light and shade over what is already painted inside `r`, without spilling past it (source-atop):
+ * lit from the ceiling, darker toward the floor, and one side turned away from the light.
+ */
+export function shadeOver(ctx: Ctx, r: Rect, top = 0.1, bottom = 0.22, side = 0.12, darkSide: 'left' | 'right' = 'left'): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  fillRect(ctx, r, vGradient(ctx, r.y, r.y + r.h, [[0, `rgba(255,250,235,${top})`], [0.45, 'rgba(255,250,235,0)'], [1, `rgba(10,8,20,${bottom})`]]));
+  const from = darkSide === 'left' ? r.x : r.x + r.w;
+  const to = darkSide === 'left' ? r.x + r.w * 0.45 : r.x + r.w * 0.55;
+  fillRect(ctx, r, hGradient(ctx, from, to, [[0, `rgba(10,8,20,${side})`], [1, 'rgba(10,8,20,0)']]));
+  ctx.restore();
+}
+
+/**
+ * A soft shadow cast on the wall behind a standing object (lit from the ceiling, so it falls a
+ * little downward). Paint it first, then the object over it: the shape itself is covered.
+ */
+export function castShadow(ctx: Ctx, r: Rect, radius: number, blur = 30, alpha = 0.35, dx = 0, dy = 10): void {
+  ctx.save();
+  const k = ctx.getTransform().a;
+  ctx.shadowColor = `rgba(15,10,5,${alpha})`;
+  ctx.shadowBlur = blur * k;
+  ctx.shadowOffsetX = dx * k;
+  ctx.shadowOffsetY = dy * k;
+  roundRect(ctx, r, radius, '#1a140c');
+  ctx.restore();
+}
+
+/** Fine speckles (concrete, worn paint), always the same for the same seed. */
+export function speckle(ctx: Ctx, r: Rect, seed: number, count: number, color: string, size = 2): void {
+  const rand = seeded(seed);
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) ctx.fillRect(r.x + rand() * r.w, r.y + rand() * r.h, size * (0.5 + rand()), size * (0.5 + rand()));
 }
 
 /** "#rrggbb" plus alpha into an rgba() string. */

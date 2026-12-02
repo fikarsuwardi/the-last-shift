@@ -256,14 +256,22 @@ Stylized 2D, warm interior, cold rainy exterior. No realistic horror, no heavy 3
 | Paper white | `#F7F4EC` |
 | Text | `#1B1F27` |
 
-- Simple characters with distinct silhouettes, no detailed faces at MVP.
+- Simple characters with distinct silhouettes and simple faces (eyes, brows, mouth, ears; since
+  1.4.0), hands and clothing details, lit from the ceiling like everything else.
+- Light (1.4.0): the store is a fluorescent box in a dark wet street. Pools of tube light on a
+  worn wall with the spaces between in shade, a glossy floor that reflects the tubes, the cold
+  fridge and the night outside, soft shadows behind and under every object, and a camera
+  vignette that darkens the edges of the view. The back room is cooler and dimmer: one tube,
+  painted block walls, a speckled concrete floor.
 - Subtle motion: flickering tube light, rain on the windows, CCTV static, fridge glow, shadows.
 - Important clues visually distinct (red accent, paper texture).
 - Fonts: Inter (UI, SIL Open Font License) and Special Elite (title, receipts, notes, Apache
   License 2.0), both bundled.
 
 Placeholder art is painted in code (`src/art/`) into textures with fixed keys. Real art (WebP or
-PNG layers) can replace it later by loading files under the same keys.
+PNG layers) can replace it later by loading files under the same keys. Glows are drawn from one
+cached gradient image per color, so painting stays fast (Phaser's canvas textures rasterize on the
+CPU, where a big radial gradient per glow was slow).
 
 ## 10. Audio (Milestone 6)
 

@@ -99,7 +99,8 @@ export class StoreScene extends RoomScene {
       texture: 'store',
       stage: STAGE,
       hotspots: HOTSPOTS,
-      margin: { ceiling: 0xd9c07e, wallLeft: 0xf8e3a4, wallRight: 0xd2bb7a, floor: 0xcfbd98 },
+      // The colors at the edges of the painted room (the floor: its front edge).
+      margin: { ceiling: 0x979385, wallLeft: 0xbcb396, wallRight: 0x584e3b, floor: 0x524c41 },
       flicker: true,
     });
   }
