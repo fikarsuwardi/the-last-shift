@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { version } from '../package.json';
-import { GAME_ID, LIVE_HOST, VISIT_ENDPOINT, randomDeviceId, shouldSend, visitPayload } from './visitLog';
+import { GAME_ID, ITCH_HOST, LIVE_HOST, VISIT_ENDPOINT, randomDeviceId, shouldSend, visitPayload } from './visitLog';
 
 describe('visit log', () => {
   it('sends only from the live site, online, outside debug and the dev server', () => {
@@ -10,6 +10,13 @@ describe('visit log', () => {
     expect(shouldSend(LIVE_HOST, false, false, false)).toBe(false);
     expect(shouldSend(LIVE_HOST, true, true, false)).toBe(false);
     expect(shouldSend(LIVE_HOST, true, false, true)).toBe(false);
+  });
+
+  it('also sends from the itch.io copy, and from no other itch host', () => {
+    expect(ITCH_HOST).toBe('html-classic.itch.zone');
+    expect(shouldSend(ITCH_HOST, true, false, false)).toBe(true);
+    expect(shouldSend(ITCH_HOST, true, true, false)).toBe(false);
+    expect(shouldSend('img.itch.zone', true, false, false)).toBe(false);
   });
 
   it('goes to the owner report over https', () => {

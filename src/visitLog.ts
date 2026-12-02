@@ -13,6 +13,12 @@ import { DEBUG } from './config';
 
 export const VISIT_ENDPOINT = 'https://laporan-game.pages.dev/api/visit';
 export const LIVE_HOST = 'the-last-shift.pages.dev';
+/**
+ * itch.io (the owner's request, 2026-12-02): the same build also runs at
+ * https://fikarsuwardi.itch.io/the-last-shift, inside an iframe on this host. The report accepts
+ * it and marks those visits " itch".
+ */
+export const ITCH_HOST = 'html-classic.itch.zone';
 export const GAME_ID = 'the-last-shift';
 const DEVICE_KEY = 'tls:device';
 
@@ -68,9 +74,9 @@ export function randomDeviceId(random: () => number = Math.random): string {
   return id;
 }
 
-/** Only the live site sends, and only when it can. */
+/** Only the live site (or its itch.io copy) sends, and only when it can. */
 export function shouldSend(host: string, online: boolean, debug: boolean, dev: boolean): boolean {
-  return host === LIVE_HOST && online && !debug && !dev;
+  return (host === LIVE_HOST || host === ITCH_HOST) && online && !debug && !dev;
 }
 
 /** This device's random id (`tls:device`), made once; the review form sends the same one. */
