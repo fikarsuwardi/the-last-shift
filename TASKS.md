@@ -259,7 +259,7 @@ desktop; no console errors.
   rounded number from the owner's report (`src/playerCount.ts`, `tls:players`), shown only from
   100 players and never lowered. Unit tests for the number and both languages; checked in a
   browser at desktop and 375 x 812 in English and Indonesian
-- [x] 1.5.0 on 2026-12-02 (owner request, "ending ke-4 dulu"): the secret ending, TOGETHER /
+- [x] 1.5.0 live on 2026-12-03 (owner request, "ending ke-4 dulu", commit 084a288): the secret ending, TOGETHER /
   BERSAMA, as STORY_OUTLINE planned it. A night with all six extra clues adds a fourth choice at
   the door, Tell him everything: Daniel follows Sam to the staff door (the view follows him),
   waits in the back room, and they leave through an old back door behind the stock boxes (new
@@ -268,7 +268,12 @@ desktop; no console errors.
   Endings found are now x/4 on the ending screen and the title. Until the secret one is found
   the ending screen says it needs all six extra clues and lists, vaguely, where the extra clues
   missed tonight are (a playtest showed Mrs. Hale's receipt is easy to miss). Its own closing
-  sound. 34 new text keys in both languages, 3 new unit tests (87 in all)
+  sound. 34 new text keys in both languages, 3 new unit tests (87 in all).
+  Whole nights played with real taps on the production build: desktop Chrome in English and
+  iPhone 13 WebKit in Indonesian reached TOGETHER with 15/15 clues (Ray rested and Ray hurt), a
+  Pixel 7 night with 4/6 extra clues reached FAILED with the hint; no console errors and no
+  English left in the Indonesian game. Checked live in desktop Chrome (en-US) and iPhone 13
+  WebKit (id-ID): the 1.5.0 build is served, New Game opens the store, no console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
