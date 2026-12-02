@@ -222,6 +222,13 @@ desktop; no console errors.
   with the score kept; offline the game loads from the service worker, Continue plays, and the
   form says it could not send. The form holds the store busy until Settings is open again, so a
   waiting customer line never starts under it
+- [x] 1.3.2 (owner request 2026-12-02): Indonesian rewritten to sound the way people talk (188
+  lines in `src/i18n/id.ts`): "HP" for the phone, "Tugas" for the objective, "Mulai Baru", Sam
+  calls Daniel "Pak", Noor and Ray casual, no translated phrasing ("Anda", "untuk tak seorang
+  pun"). English unchanged. Typecheck, 80 unit tests and build pass; whole nights played in
+  Indonesian with real taps: iPhone 13 WebKit (PREVENTED), desktop Chrome (LOOP), Pixel 7 Chrome
+  (FAILED), 9/9 clues each, no console errors, no English left. The owner's list of free asset
+  sources is in README (Assets and licenses)
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

@@ -118,3 +118,18 @@ See `src/review.ts`. The report only accepts the live site, so local builds cann
 - Inter: SIL Open Font License 1.1. Special Elite: Apache License 2.0. Both bundled through
   `@fontsource`.
 - Phaser: MIT License.
+
+Sources for real art and sound later (list from the owner, 2026-12-02). Prefer CC0; check the
+license of every pack before using it, and add each one used (pack, URL, license) to the list
+above. Keep the initial download under 8 MB.
+
+- 2D and UI: Kenney (https://kenney.nl/assets, mostly CC0), OpenGameArt
+  (https://opengameart.org, license per asset), itch.io free assets
+  (https://itch.io/game-assets/free, license per pack), game-icons.net (CC BY 3.0, credit needed),
+  CraftPix freebies (https://craftpix.net/freebies, check terms).
+- Textures and 3D: Poly Haven (https://polyhaven.com, CC0), ambientCG (https://ambientcg.com,
+  CC0), Quaternius (https://quaternius.com, mostly CC0), Poly Pizza (https://poly.pizza, license
+  per model).
+- Sound: Freesound (https://freesound.org, license per file), OpenGameArt, Kenney audio.
+- Curated lists: https://github.com/jammyfu/awesome-game-assets,
+  https://github.com/GameDev-Toolkit/awesome-GameDev-tool.

@@ -191,3 +191,7 @@ STAFF: 0412
   `src/i18n/id.ts` and follow the same limits; names stay as they are (Mr. and Mrs. become Pak
   and Bu), and the store's signs and receipts are translated too: DO NOT LET HIM LEAVE is
   JANGAN BIARKAN DIA PERGI.
+- Indonesian is written the way people talk, not word for word (rewritten in 1.3.2): "HP" for
+  the phone, "kamu" in narration, Sam says "saya" to customers (Daniel is "Pak"), Noor and Ray
+  talk casually ("nggak", "aja", "udah"), Mrs. Hale calls Sam "Nak" and Mr. Doyle texts like a
+  tired boss. Avoid translated phrasing such as "untuk tak seorang pun" or "Anda".
