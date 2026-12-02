@@ -31,6 +31,21 @@ interface OpenPanel {
 }
 
 let current: OpenPanel | null = null;
+let holding = 0;
+
+/**
+ * Runs `fn` with the store held busy. Closing a panel and what follows it (Menu to Settings,
+ * Settings back to the Menu) run inside, so the store never looks idle in between: a customer
+ * waiting at the counter would otherwise start talking on top of the next panel.
+ */
+function held(fn: () => void): void {
+  if (holding++ === 0) setBusy('panel-switch', true);
+  try {
+    fn();
+  } finally {
+    if (--holding === 0) setBusy('panel-switch', false);
+  }
+}
 
 export function isPanelOpen(): boolean {
   return current !== null;
@@ -75,14 +90,16 @@ export function openPanel(options: PanelOptions): () => void {
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.removeEventListener('pointerdown', onBackdrop);
-    if (current === handle) {
-      current = null;
-      overlay.classList.remove('open');
-      overlay.replaceChildren();
-      setBusy('panel', false);
-    }
-    options.onClose?.();
-    if (!current) previousFocus?.focus({ preventScroll: true });
+    held(() => {
+      if (current === handle) {
+        current = null;
+        overlay.classList.remove('open');
+        overlay.replaceChildren();
+        setBusy('panel', false);
+      }
+      options.onClose?.();
+      if (!current) previousFocus?.focus({ preventScroll: true });
+    });
   };
   // A tap that opened this panel must not also press one of its buttons (see SETTLE_MS in
   // dialogue.ts): clicks from a mouse or finger right after opening are ignored.
@@ -95,8 +112,10 @@ export function openPanel(options: PanelOptions): () => void {
         class: cls,
         onclick: (event: Event) => {
           if (event instanceof MouseEvent && event.detail > 0 && performance.now() - openedAt < 350) return;
-          if (!action.keepOpen) close();
-          action.onClick?.();
+          held(() => {
+            if (!action.keepOpen) close();
+            action.onClick?.();
+          });
         },
       }, action.label),
     );
