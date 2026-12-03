@@ -273,7 +273,8 @@ desktop; no console errors.
   iPhone 13 WebKit in Indonesian reached TOGETHER with 15/15 clues (Ray rested and Ray hurt), a
   Pixel 7 night with 4/6 extra clues reached FAILED with the hint; no console errors and no
   English left in the Indonesian game. Checked live in desktop Chrome (en-US) and iPhone 13
-  WebKit (id-ID): the 1.5.0 build is served, New Game opens the store, no console errors
+  WebKit (id-ID): the 1.5.0 build is served, New Game opens the store, no console errors. The itch.io
+  page runs the same 1.5.0 build (new zip, old one deleted) and lists 4 endings
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

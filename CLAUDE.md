@@ -45,6 +45,11 @@
   `https://laporan-game.pages.dev/api/pemain?game=the-last-shift` (read only, nothing about the
   device is sent) and keeps it in `tls:players` so it shows at once and offline. The exact count
   stays private to the owner's report.
+- itch.io (owner request 2026-12-02): the same build also runs at
+  https://fikarsuwardi.itch.io/the-last-shift, in an iframe on `html-classic.itch.zone` (`ITCH_HOST`
+  in `src/visitLog.ts`); the report accepts visits from there and marks the version " itch". Every
+  release: build from `git archive HEAD`, zip `dist/` without `_headers`, upload it on the itch edit
+  page, tick "This file will be played in the browser", delete the old zip, Save (`itch/page.md`).
 
 ## Stack
 
