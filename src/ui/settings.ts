@@ -1,5 +1,5 @@
 import { audio } from '../audio/sound';
-import { SUPPORT_URL } from '../config';
+import { KOFI_URL, TRAKTEER_URL } from '../config';
 import { session } from '../systems/session';
 import type { Settings } from '../systems/saveData';
 import { h } from './dom';
@@ -50,13 +50,15 @@ function volumeSlider(): HTMLLabelElement {
   return h('label', { class: 'slider' }, h('strong', {}, t('set.volume')), input, value);
 }
 
-/** A plain link to the owner's Trakteer page; it opens in a new tab and the game keeps running. */
+/** Plain links to the owner's Ko-fi and Trakteer pages, both in every language; a new tab opens. */
 function supportRow(): HTMLDivElement {
+  const link = (href: string, label: string) =>
+    h('a', { class: 'button', href, target: '_blank', rel: 'noopener' }, label);
   return h(
     'div',
     { class: 'setting-row support-row' },
     h('div', {}, h('strong', {}, t('set.support')), h('span', {}, t('set.supportText'))),
-    h('a', { class: 'button', href: SUPPORT_URL, target: '_blank', rel: 'noopener' }, t('set.supportLink')),
+    h('div', { class: 'support-links' }, link(KOFI_URL, t('set.kofi')), link(TRAKTEER_URL, t('set.trakteer'))),
   );
 }
 

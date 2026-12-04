@@ -420,6 +420,12 @@ button {
   flex: 1 1 220px;
 }
 
+.support-row > .support-links {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
 .support-row span,
 .review-row span {
   display: block;

@@ -28,10 +28,11 @@
   payments or monetization unless the owner asks, and no analytics beyond what the owner asked
   for on 2026-11-30 (see Stack): Cloudflare Web Analytics and the visit log for the owner's
   private report.
-- Donation link (owner request 2026-11-30): Settings has a "Support the developer" row with a
-  plain link to the owner's Trakteer page (`SUPPORT_URL` in `src/config.ts`, text keys
-  `set.support*`). It opens in a new tab; no payment code, SDK or tracking, and nothing else for
-  donations or payments unless the owner asks.
+- Donation links (owner requests 2026-11-30 and 2026-12-04): Settings has a "Support the
+  developer" row with two plain links, always both in every language: the owner's Ko-fi page
+  (`KOFI_URL`) and Trakteer page (`TRAKTEER_URL`, both in `src/config.ts`; text keys
+  `set.support`, `set.supportText`, `set.kofi`, `set.trakteer`). They open in a new tab; no
+  payment code, SDK or tracking, and nothing else for donations or payments unless the owner asks.
 - Player reviews (owner request 2026-12-02): Settings has a Review row once the story has started
   (`session.hasPlayed`). It opens a form (`src/ui/review.ts`, logic in `src/review.ts`) that posts
   to the owner's private report `https://laporan-game.pages.dev/api/review` (its own project,

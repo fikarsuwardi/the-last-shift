@@ -275,6 +275,9 @@ desktop; no console errors.
   English left in the Indonesian game. Checked live in desktop Chrome (en-US) and iPhone 13
   WebKit (id-ID): the 1.5.0 build is served, New Game opens the store, no console errors. The itch.io
   page runs the same 1.5.0 build (new zip, old one deleted) and lists 4 endings
+- [x] 1.5.1 (owner request 2026-12-04): the Support the developer row in Settings shows two
+  links in every language, Ko-fi (https://ko-fi.com/freebenchtools) and Trakteer
+  (https://trakteer.id/fikarsuwardi/tip), each in a new tab
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

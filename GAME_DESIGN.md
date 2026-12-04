@@ -308,6 +308,8 @@ press, and a tab in the background is silent.
 - **Settings:** Sound on or off, Volume. Streamer Mode lowers the background and raises the cues.
   Since 1.2.1 (owner request 2026-11-30) Settings also has a "Support the developer" row with a
   link to the owner's Trakteer page (https://trakteer.id/fikarsuwardi/tip), opened in a new tab.
+  Since 1.5.1 (owner request 2026-12-04) the row always shows two links in every language: Ko-fi
+  (https://ko-fi.com/freebenchtools) and Trakteer.
   Since 1.3.0 (owner request 2026-12-02), once the player has started the story, Settings also has
   a Review row: a form with a score from 1 to 10, an optional text and a name (or anonymous),
   sent to the owner's private report. Only the owner reads reviews; nothing is shown in the game.
