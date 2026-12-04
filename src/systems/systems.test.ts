@@ -239,6 +239,6 @@ describe('session', () => {
     a.recordEnding('failed');
     a.recordEnding('loop');
     const b = new Session(new SaveData(store));
-    expect(b.progress).toEqual({ endings: ['failed', 'loop'], finishedRuns: 3 });
+    expect(b.progress).toEqual({ endings: ['failed', 'loop'], last: 'loop', finishedRuns: 3 });
   });
 });

@@ -3,7 +3,8 @@ import { withBeat, type RunState } from '../systems/runState';
 import { callState } from './calls';
 import { canStartFinale, finaleState, type FinaleState } from './finale';
 import { unreadCount } from './messages';
-import { activeEvent, canStartNext, lastDone, nextStep, nightOver, syncNight } from './night';
+import { inChapter } from './clues';
+import { activeEvent, afterOf, canStartNext, lastDone, nextStep, nightOver, syncNight } from './night';
 import { openingBeat } from './opening';
 import { currentVisit, itemsOnCounter, notesOnCounter, phaseOf, type Phase } from './visits';
 
@@ -73,13 +74,17 @@ export function objectiveFor(run: RunState): TextKey {
       break;
   }
   if (nightOver(run)) return 'obj.decide';
-  return lastDone(run)?.after ?? 'obj.lookAround';
+  const done = lastDone(run);
+  return done ? afterOf(run, done) : 'obj.lookAround';
 }
 
 /** Puts the stored beat and objective in line with what has happened. */
 export function syncStory(run: RunState): RunState {
   const night = syncNight(run);
-  return withBeat(night, storyBeat(night), objectiveFor(night));
+  // A board only holds its own chapter's clues.
+  const clues = inChapter(night.chapter, night.clues);
+  const kept = clues.length === night.clues.length ? night : { ...night, clues };
+  return withBeat(kept, storyBeat(kept), objectiveFor(kept));
 }
 
 /** Objects (hotspot ids, `item:<id>`, `note:<id>`) that get a ring right now. */

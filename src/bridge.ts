@@ -1,6 +1,6 @@
 import type { TextKey } from './i18n/text';
 import type { LocationId } from './store/hotspots';
-import type { RoomId } from './systems/runState';
+import type { ChapterId, RoomId } from './systems/runState';
 
 /**
  * Typed events between the Phaser scenes and the HTML UI. Scenes emit what the player did on
@@ -18,7 +18,8 @@ export interface BridgeEvents {
   /** A visual effect in the current room (skipped when calm). */
   fx: { kind: 'flicker' };
   /** Title menu and pause menu. */
-  newGame: undefined;
+  /** A new run of a chapter (New Game, Chapter 2, Replay). */
+  newGame: { chapter: ChapterId };
   continueGame: undefined;
   quitToTitle: undefined;
 }

@@ -1,5 +1,6 @@
 import { syncStory } from './story/beats';
-import type { RunState } from './systems/runState';
+import { setupChapter } from './story/chapter';
+import type { ChapterId, RunState } from './systems/runState';
 import { session } from './systems/session';
 
 /**
@@ -8,4 +9,14 @@ import { session } from './systems/session';
  */
 export function advance(change: (run: RunState) => RunState = (run) => run): void {
   session.update((run) => syncStory(change(run)));
+}
+
+/**
+ * Starts a new run of a chapter. Chapter 2 remembers the last ending reached (progress from before
+ * 1.6 does not know it: the last ending in the list stands in).
+ */
+export function beginNew(chapter: ChapterId): void {
+  const { last, endings } = session.progress;
+  session.startNew(chapter);
+  advance((run) => setupChapter(run, last ?? endings.at(-1)));
 }

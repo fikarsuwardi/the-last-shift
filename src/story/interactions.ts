@@ -5,11 +5,11 @@ import type { RoomId, RunState } from '../systems/runState';
 import type { ClueId } from './clues';
 import { ITEMS } from './items';
 import { canStartFinale } from './finale';
-import { canStartNext, nextStep } from './night';
+import { canStartNext, nextStep, unreadEventReceipts } from './night';
 import { NOTES } from './notes';
 import { COUNTER_CLEAN } from './opening';
 import type { StoryLine } from './types';
-import { SEATED_LINES } from './visitData';
+import { seatedLines } from './visitData2';
 import { currentVisit, latestReceipt, phaseOf, receiptToRead, seatOf } from './visits';
 
 /**
@@ -92,7 +92,8 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
     const customer = spotId.slice(9);
     const visit = currentVisit(run);
     if (visit && visit.customer === customer && phaseOf(run)) return { kind: 'talk', lines: visit.waiting };
-    if (seatOf(run, customer) !== null && SEATED_LINES[customer]) return { kind: 'talk', lines: SEATED_LINES[customer] };
+    const seatedTalk = seatOf(run, customer) !== null ? seatedLines(run, customer) : null;
+    if (seatedTalk) return { kind: 'talk', lines: seatedTalk };
     return null;
   }
   if (spotId.startsWith('note:')) {
@@ -104,6 +105,7 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
   if (!spot) return null;
   const phase = phaseOf(run);
   const visit = currentVisit(run);
+  const two = run.chapter === 2;
   switch (spot.id) {
     // Store.
     case 'phone':
@@ -123,7 +125,7 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
       if (canStartNext(run)) {
         const next = nextStep(run)!;
         return inspect(spot, {
-          lines: ['int.counterClean', 'int.counterQuiet'],
+          lines: [two ? 'int2.counterClean' : 'int.counterClean', 'int.counterQuiet'],
           actions: [{ id: 'wait-customer', label: next.waitLabel }],
         });
       }
@@ -133,16 +135,16 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
           actions: [{ id: 'wait-customer', label: 'int.decide' }],
         });
       }
-      return inspect(spot, { lines: ['int.counterClean'] });
+      return inspect(spot, { lines: [two ? 'int2.counterClean' : 'int.counterClean'] });
     }
     case 'register':
       if (phase === 'pay') return { kind: 'pay' };
-      return inspect(spot, { clues: ['C2'] });
+      return inspect(spot, two ? {} : { clues: ['C2'] });
     case 'printer': {
       const waiting = receiptToRead(run);
       if (waiting) return { kind: 'receipt', receipt: waiting };
-      if (started(run, 'last-receipt') && run.flags['read-receipt:last-receipt'] !== true) return { kind: 'receipt', receipt: 'last-receipt' };
-      if (started(run, 'quiet-print') && run.flags['read-receipt:blank-307'] !== true) return { kind: 'receipt', receipt: 'blank-307' };
+      const printed = unreadEventReceipts(run)[0];
+      if (printed) return { kind: 'receipt', receipt: printed };
       if (phase === 'talk' || phase === 'leaving') return inspect(spot, { lines: ['int.printing'] });
       const latest = latestReceipt(run);
       if (latest) return { kind: 'receipt', receipt: latest };
@@ -167,11 +169,8 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
       return inspect(spot, { list: ['int.fridge1', 'int.fridge2', 'int.fridge3', 'int.fridge4'] });
     case 'storage-door':
       if (run.flags['storage-key'] === true) {
-        return inspect(spot, {
-          lines: ['int.storageOpen'],
-          paper: NOTES['storage-roll'].paper,
-          clues: ['O4'],
-        });
+        const roll = NOTES[two ? 'c2-storage-roll' : 'storage-roll'];
+        return inspect(spot, { lines: ['int.storageOpen'], paper: roll.paper, clues: roll.clue ? [roll.clue] : [] });
       }
       return inspect(spot);
     case 'windows':
@@ -190,17 +189,17 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
           rows: [{ text: 'paper.log1' }, { text: 'paper.log2' }, ...(second ? [{ text: 'paper.log3', mark: true } as const] : [])],
           footer: second ? 'paper.logSecond' : 'paper.logRule',
         },
-        clues: second ? ['C2', 'O3'] : ['C2'],
+        clues: two ? [] : second ? ['C2', 'O3'] : ['C2'],
       });
     }
     case 'br-locker':
       if (started(run, 'locker-note')) {
-        const note = NOTES['locker-note'];
+        const note = NOTES[two ? 'c2-locker-note' : 'locker-note'];
         return inspect(spot, { lines: ['int.lockerNote'], paper: note.paper, clues: note.clue ? [note.clue] : [] });
       }
       return inspect(spot);
     case 'br-clock':
-      return inspect(spot, { clues: ['O2'] });
+      return two ? inspect(spot, { lines: ['int2.brClock'] }) : inspect(spot, { clues: ['O2'] });
     case 'br-schedule':
       return inspect(spot, {
         paper: {
@@ -212,9 +211,11 @@ export function interactionFor(spotId: string, run: RunState): Interaction | nul
             { text: 'paper.schedule3' },
             { text: 'paper.schedule4' },
             { text: 'paper.schedule5', faint: true },
+            ...(two ? [{ text: 'paper2.oldList', mark: true } as const] : []),
           ],
           footer: 'paper.scheduleNote',
         },
+        ...(two ? { lines: ['int2.schedule'], clues: ['X1'] } : {}),
       });
     default:
       return inspect(spot);

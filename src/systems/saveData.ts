@@ -1,5 +1,5 @@
 import { isLang, type Lang } from '../i18n/lang';
-import { parseRun, type RunState } from './runState';
+import { parseRun, type ChapterId, type RunState } from './runState';
 
 /**
  * Everything the game keeps on the device, in LocalStorage under `tls:` keys:
@@ -41,14 +41,26 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = { streamerMode: false, reduceFlashing: false, sound: true, volume: 0.7, language: 'en' };
 
-export type EndingId = 'prevented' | 'failed' | 'loop' | 'secret';
-export const ENDING_IDS: readonly EndingId[] = ['prevented', 'failed', 'loop', 'secret'];
+export type EndingId = 'prevented' | 'failed' | 'loop' | 'secret' | 'again' | 'ordinary' | 'oranges';
+export const ENDING_IDS: readonly EndingId[] = ['prevented', 'failed', 'loop', 'secret', 'again', 'ordinary', 'oranges'];
+
+/** The endings of each chapter, in the order the ending screen shows them. */
+export const CHAPTER_ENDINGS: Readonly<Record<ChapterId, readonly EndingId[]>> = {
+  1: ['prevented', 'failed', 'loop', 'secret'],
+  2: ['again', 'ordinary', 'oranges'],
+};
+
+export function isEndingId(value: unknown): value is EndingId {
+  return typeof value === 'string' && (ENDING_IDS as readonly string[]).includes(value);
+}
 
 export interface Progress {
   /** Endings reached at least once. */
   endings: EndingId[];
   /** Playthroughs that reached an ending. */
   finishedRuns: number;
+  /** The ending reached most recently (since 1.6: chapter 2 opens with Sam remembering it). */
+  last?: EndingId;
 }
 
 /** This browser's LocalStorage, or null when the device refuses it. */
@@ -102,11 +114,9 @@ export class SaveData {
     const raw = this.read(KEYS.progress) as Partial<Record<keyof Progress | 'v', unknown>> | null;
     const empty: Progress = { endings: [], finishedRuns: 0 };
     if (!raw || typeof raw !== 'object' || raw.v !== PROGRESS_VERSION) return empty;
-    const endings = Array.isArray(raw.endings)
-      ? [...new Set(raw.endings.filter((e): e is EndingId => (ENDING_IDS as unknown[]).includes(e)))]
-      : [];
+    const endings = Array.isArray(raw.endings) ? [...new Set(raw.endings.filter(isEndingId))] : [];
     const runs = typeof raw.finishedRuns === 'number' && Number.isFinite(raw.finishedRuns) ? Math.max(0, Math.floor(raw.finishedRuns)) : 0;
-    return { endings, finishedRuns: runs };
+    return isEndingId(raw.last) ? { endings, finishedRuns: runs, last: raw.last } : { endings, finishedRuns: runs };
   }
 
   saveProgress(progress: Progress): boolean {

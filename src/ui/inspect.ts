@@ -5,6 +5,7 @@ import { interactionFor, type ActionId } from '../story/interactions';
 import { ITEMS, total } from '../story/items';
 import { txt } from '../i18n/text';
 import { continueNight } from '../story/finale';
+import { INTRO_TOLD, introLines, introPending } from '../story/chapter';
 import { PHONE_PROMPTED, openingBeat, wipeCounter } from '../story/opening';
 import { currentVisit, fetchItem, pay, scanItem, takeNote } from '../story/visits';
 import { withClue, withFlag, withSeen } from '../systems/runState';
@@ -114,8 +115,16 @@ async function act(id: ActionId): Promise<void> {
   }
 }
 
-/** At the start of the shift the phone buzzes once (the manager's message). */
+/**
+ * At the start of the shift the phone buzzes once (the manager's message). In chapter 2 a short
+ * intro plays first.
+ */
 export async function promptPhone(): Promise<void> {
+  const first = session.run;
+  if (first && introPending(first) && !isBusy()) {
+    session.update((r) => withFlag(r, INTRO_TOLD, true));
+    await say(introLines(first));
+  }
   const run = session.run;
   if (!run || run.flags[PHONE_PROMPTED] === true || openingBeat(run) !== 'opening-message' || isBusy()) return;
   session.update((r) => withFlag(r, PHONE_PROMPTED, true));

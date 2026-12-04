@@ -182,6 +182,39 @@ it is in the printer from her visit until the next receipt prints. Endings found
 kept for good in `tls:progress`; the title shows them, and a finished save shows its ending on
 Continue.
 
+### 6.6 Chapter 2: The Second Night (1.6.0)
+
+Owner request 2026-12-05. Story and truth in STORY_OUTLINE section 7. Once any chapter 1 ending
+has been found, the title shows a second button, Chapter 2: The Second Night (it leads, as the
+primary button, until a chapter 2 ending is found), and the ending screen of chapter 1 offers Play
+Chapter 2. A run has a `chapter` (1 or 2, saved; old saves are chapter 1), and a new chapter 2
+run remembers the last ending reached (`tls:progress` keeps `last`) for one line of its intro.
+
+The chapter reuses the night: the same step ids at the same times (`night.ts`), with overrides by
+id where chapter 2 differs: `VISITS_2` in `src/story/visitData2.ts`, `EVENTS_2` and `afterOf` in
+`night.ts`, the `c2-*` receipts and notes, chapter checks in `interactions.ts`, `calls.ts`,
+`finale.ts` and `endings.ts`. Scenes did not change. `src/story/chapter.ts` sets a new run up
+(the counter is already clean) and holds the intro, which plays before the manager's message.
+Each chapter has its own clue board (`cluesOf(chapter)`: chapter 2 has N1 to N6 plus C3, C4 and
+C6 as core, X1 to X4 as extras), and `syncStory` drops clues from the other chapter.
+
+What the player does differently: Daniel's receipt now says NOT HIM. THE VAN.; Mrs. Hale's is
+signed 0412 M. HALE (must be read); at 3:00 the printer prints a yellowed pharmacy receipt from
+twenty years ago; the locker note says to keep the van off the road and ask Doyle about 0412;
+Mrs. Hale names her son, Leo, and can be asked to stay till four (she gives the storage key and
+sits by the aisle); Ray can be asked for his keys (he falls asleep by the fridge, and the van
+stays parked); Mr. Doyle says 0412 was Margaret Hale's. Extras: the old list under the back room
+schedule (X1), the oldest roll in the storage room (X2), why two oranges (X3), "Have we met
+before?" (X4).
+
+At the door the choices are Ask him to wait till four and Let him go. With Ray driving it ends
+AGAIN (the van, then 11:00 PM; the clock goes back like LOOP); with Ray's keys it is an ORDINARY
+NIGHT. With the keys, Mrs. Hale in the store and all four extras a third choice appears, Give Mrs.
+Hale the yellow receipt (TWO ORANGES): she reads the note she never read, Daniel walks her across
+under his umbrella, and 3:58 passes over an empty crossing. The ending screen counts the chapter
+on its own (9 core clues, 4 extras, 3 endings) and, until TWO ORANGES is found, says what it
+takes and lists the extras missed tonight. Replay replays the same chapter.
+
 ## 7. UI
 
 Text-heavy UI is HTML on top of the Phaser canvas (`src/ui/`). That keeps text sharp at every

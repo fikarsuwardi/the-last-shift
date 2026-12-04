@@ -1,7 +1,6 @@
 import { bridge } from '../bridge';
-import { CORE_CLUES } from '../config';
 import { callState } from '../story/calls';
-import { coreFound } from '../story/clues';
+import { coreFound, coreTotal } from '../story/clues';
 import { unreadCount } from '../story/messages';
 import type { Lang } from '../i18n/lang';
 import { objectiveFor } from '../story/beats';
@@ -100,7 +99,7 @@ function render(): void {
   }
   // Worked out from the run, not read from the save: always current and in the player's language.
   objectiveEl.textContent = t(objectiveFor(run));
-  cluesEl.replaceChildren(h('b', {}, `${coreFound(run.clues)}/${CORE_CLUES}`), ` ${t('ui.clues')}`);
+  cluesEl.replaceChildren(h('b', {}, `${coreFound(run.clues, run.chapter)}/${coreTotal(run.chapter)}`), ` ${t('ui.clues')}`);
 
   const active: NavId | null = run.room === 'backroom' ? 'backroom' : run.location === 'counter' ? 'counter' : null;
   for (const [id, button] of Object.entries(nav) as [NavId, HTMLButtonElement][]) button.classList.toggle('active', id === active);

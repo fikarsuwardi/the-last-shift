@@ -21,8 +21,12 @@ function row(label: string, value: string, odd: boolean): HTMLElement {
   return h('div', { class: `receipt-row${odd ? ' odd' : ''}` }, h('span', {}, label), h('span', {}, value));
 }
 
-function header(): HTMLElement[] {
-  return [h('div', { class: 'receipt-store' }, STORE_NAME), h('div', { class: 'receipt-sub' }, t('rc.sub')), h('div', { class: 'receipt-rule' })];
+function header(r: Receipt): HTMLElement[] {
+  return [
+    h('div', { class: 'receipt-store' }, r.store ? t(r.store) : STORE_NAME),
+    h('div', { class: 'receipt-sub' }, t(r.store ? 'rc2.pharmacySub' : 'rc.sub')),
+    h('div', { class: 'receipt-rule' }),
+  ];
 }
 
 export function receiptTitle(r: Receipt): string {
@@ -34,7 +38,7 @@ export function renderReceipt(r: Receipt): HTMLElement {
     return h(
       'div',
       { class: 'paper receipt blank', role: 'document', 'aria-label': receiptTitle(r) },
-      ...header(),
+      ...header(r),
       ...r.blank.map((text) => h('div', { class: 'receipt-blank-line' }, t(text))),
       h('div', { class: 'receipt-rule' }),
       h('div', { class: 'receipt-barcode', 'aria-hidden': 'true' }),
@@ -44,8 +48,8 @@ export function renderReceipt(r: Receipt): HTMLElement {
   const lang = session.lang;
   return h(
     'div',
-    { class: 'paper receipt', role: 'document', 'aria-label': receiptTitle(r) },
-    ...header(),
+    { class: `paper receipt${r.aged ? ' aged' : ''}`, role: 'document', 'aria-label': receiptTitle(r) },
+    ...header(r),
     row(t('rc.number'), r.number, odd('number')),
     row(t('rc.customer'), r.customer, false),
     row(t('rc.date'), r.date ? t(r.date) : '', odd('date')),
@@ -56,7 +60,7 @@ export function renderReceipt(r: Receipt): HTMLElement {
     row(t('rc.total'), formatMoney(r.total, lang), odd('total')),
     row(t('rc.paid'), r.paid ? t(r.paid) : '', false),
     r.note ? h('div', { class: `receipt-note${odd('note') ? ' odd' : ''}` }, t(txt('rc.note', { note: { t: r.note } }))) : null,
-    row(t('rc.staff'), r.staff, false),
+    row(t('rc.staff'), r.staff, odd('staff')),
     h('div', { class: 'receipt-barcode', 'aria-hidden': 'true' }),
   );
 }

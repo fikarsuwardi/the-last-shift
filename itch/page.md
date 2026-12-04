@@ -35,6 +35,8 @@ to decide what happens next.
 
 - About 30 minutes for one night, saves on its own
 - 9 core clues, 6 extra clues and 4 endings (one of them secret)
+- Chapter 2: The Second Night, open after any ending. The same night, and this time you
+  remember: new clues and 3 more endings
 - Point and click with a mouse or touch, on desktop and phone
 - English and Bahasa Indonesia
 - Streamer Mode: larger text, fewer flashes, clearer sound cues

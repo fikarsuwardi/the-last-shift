@@ -91,6 +91,22 @@ Play to 3:45 AM once, then reach each ending (New Game each time, or keep a copy
 - [ ] Endings found goes 1/4 to 4/4 across runs, and the title screen shows it.
 - [ ] Replay starts a new shift at once. Title, then Continue, shows the ending again.
 
+## Chapter 2 (after any chapter 1 ending)
+
+- [ ] The title shows Chapter 2: The Second Night (green until a chapter 2 ending is found), and
+      the chapter 1 ending screen shows Play Chapter 2. Without any ending neither shows.
+- [ ] The intro plays first: the chapter card, 11:00 PM, one line about the last ending reached,
+      Sam's line. Then the manager's message. The counter is already clean.
+- [ ] Daniel's receipt: NOT HIM. THE VAN. Mrs. Hale's: STAFF 0412 M. HALE in red, and it must be
+      read. At 3:00 the yellow DOYLE'S PHARMACY receipt prints by itself.
+- [ ] The locker note, Mrs. Hale's Leo, Ray's four choices (with Give me your keys), Mr. Doyle on
+      Margaret Hale. The clue board shows only chapter 2 clues, x/9.
+- [ ] Ray's keys: he sleeps by the fridge until the end; his van stays. Mrs. Hale stays by the
+      aisle if asked and gives the storage key.
+- [ ] AGAIN (Ray driving), ORDINARY NIGHT (Ray's keys), TWO ORANGES (keys, Mrs. Hale, all four
+      extras: the third choice appears). The ending screen counts x/9, x/4, x/3 and Replay plays
+      chapter 2 again.
+
 ## Saving
 
 - [ ] Reload at each of these: mid scan, mid dialogue, in the back room, at the final choice,

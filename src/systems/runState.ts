@@ -13,6 +13,13 @@ export type FlagValue = boolean | number | string;
 
 /** The room the player is in. The store is the hub; the back room is its own small scene. */
 export type RoomId = 'store' | 'backroom';
+
+/**
+ * The story chapter a run plays. Chapter 2 (1.6.0) is the same night again, remembered: the same
+ * steps and ids, with its own lines, receipts, clues and endings (src/story/chapter.ts).
+ */
+export type ChapterId = 1 | 2;
+export const CHAPTER_IDS: readonly ChapterId[] = [1, 2];
 export const ROOM_IDS: readonly RoomId[] = ['store', 'backroom'];
 
 export interface RunState {
@@ -20,6 +27,8 @@ export interface RunState {
   v: number;
   /** Random id of this playthrough. */
   id: string;
+  /** Which chapter this night is (saves from before 1.6 are chapter 1). */
+  chapter: ChapterId;
   /** Epoch milliseconds. */
   startedAt: number;
   savedAt: number;
@@ -52,10 +61,11 @@ function randomId(random: () => number): string {
   return id;
 }
 
-export function newRun(now: number, random: () => number = Math.random): RunState {
+export function newRun(now: number, random: () => number = Math.random, chapter: ChapterId = 1): RunState {
   return {
     v: RUN_VERSION,
     id: randomId(random),
+    chapter,
     startedAt: now,
     savedAt: now,
     clock: 0,
@@ -144,6 +154,7 @@ export function parseRun(value: unknown): RunState | null {
   return {
     v: RUN_VERSION,
     id: r.id,
+    chapter: r.chapter === 2 ? 2 : 1,
     startedAt: num(r.startedAt, 0),
     savedAt: num(r.savedAt, 0),
     clock: Math.max(0, Math.round(num(r.clock, 0))),

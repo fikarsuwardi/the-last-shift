@@ -347,6 +347,23 @@ class SoundEngine {
         this.bell(1479.98, t + 1.6, 0.11);
         this.bell(1760, t + 2, 0.1);
         return;
+      case 'ending-again':
+        // Like the loop, but lower: the night falls back to the start.
+        this.tone(330, t, 3.4, { gain: 0.05, attack: 0.6, to: 165 });
+        this.tone(220, t, 3.4, { gain: 0.03, attack: 0.6, to: 110 });
+        this.bell(1046.5, t + 3.2, 0.14);
+        this.bell(1046.5, t + 3.52, 0.12);
+        return;
+      case 'ending-ordinary':
+        // A plain major chord, nothing more.
+        for (const f of [174.61, 220, 261.63]) this.tone(f, t, 5.5, { gain: 0.05, attack: 1.4 });
+        return;
+      case 'ending-oranges':
+        // Warm and open, then two soft bells: two oranges.
+        for (const f of [130.81, 196, 261.63, 329.63]) this.tone(f, t, 7, { gain: 0.05, attack: 1.8 });
+        this.bell(1318.5, t + 1.6, 0.11);
+        this.bell(1567.98, t + 2.2, 0.1);
+        return;
     }
   }
 }

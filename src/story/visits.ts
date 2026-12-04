@@ -4,8 +4,14 @@ import type { ClueId } from './clues';
 import { RECEIPTS } from './receipts';
 import type { StoryChoice, StoryLine } from './types';
 import { VISITS } from './visitData';
+import { VISITS_2 } from './visitData2';
 
 export { VISITS };
+
+/** A visit as this run's chapter plays it (chapter 2 has its own version of every visit). */
+export function visitById(run: RunState, id: string): Visit | null {
+  return (run.chapter === 2 ? VISITS_2[id] : undefined) ?? VISITS[id] ?? null;
+}
 
 /**
  * A customer's visit to the counter: data (src/story/visitData.ts) plus a small state machine
@@ -35,6 +41,8 @@ export interface TalkSpec {
   after?: StoryLine[] | Record<string, StoryLine[]>;
   /** Pinned when the talk plays. */
   clue?: ClueId;
+  /** Pinned for one choice only. */
+  clues?: Record<string, ClueId>;
   /** Flags set per choice id. */
   flags?: Record<string, Record<string, FlagValue>>;
   /** They stay in the store (walk to x) instead of leaving; only for these choices when given. */
@@ -91,7 +99,7 @@ const PHASE = 'phase';
 
 export function currentVisit(run: RunState): Visit | null {
   const id = run.flags[VISIT];
-  return typeof id === 'string' && id ? VISITS[id] ?? null : null;
+  return typeof id === 'string' && id ? visitById(run, id) : null;
 }
 
 export function phaseOf(run: RunState): Phase | null {
@@ -119,7 +127,7 @@ export function talkOf(run: RunState, visit: Visit): TalkSpec {
 }
 
 export function startVisit(run: RunState, id: string): RunState {
-  const visit = VISITS[id];
+  const visit = visitById(run, id);
   if (!visit || visitDone(run, id) || phaseOf(run)) return run;
   return setPhase(withClock(withFlag(run, VISIT, id), visit.arriveAt), 'arriving');
 }
@@ -208,6 +216,8 @@ export function talked(run: RunState, choice: string | null): RunState {
   if (choice && talk.key && talk.choices?.some((c) => c.id === choice)) {
     next = withChoice(next, talk.key, choice);
     for (const [key, value] of Object.entries(talk.flags?.[choice] ?? {})) next = withFlag(next, key, value);
+    const clue = talk.clues?.[choice];
+    if (clue) next = withClue(next, clue);
   }
   if (talk.clue) next = withClue(next, talk.clue);
   return setPhase(next, staysFor(talk, choice) ? 'seating' : 'leaving');

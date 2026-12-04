@@ -1,5 +1,5 @@
 import { advance } from '../play';
-import { CALL_AFTER, CALL_CHOICES, CALL_OUTRO, answerCall, callIntro, callState } from '../story/calls';
+import { answerCall, callChoices, callIntro, callRest, callState } from '../story/calls';
 import { session } from '../systems/session';
 import { announceClues } from './clueNote';
 import { say } from './dialogue';
@@ -12,9 +12,9 @@ export async function startCall(): Promise<void> {
   const run = session.run;
   const state = run ? callState(run) : null;
   if (!run || (state !== 'ringing' && state !== 'missed')) return;
-  const choice = await say(callIntro(run), CALL_CHOICES);
+  const choice = await say(callIntro(run), callChoices(run));
   if (!choice) return;
-  await say([...(CALL_AFTER[choice] ?? []), ...CALL_OUTRO]);
+  await say(callRest(run, choice));
   const before = session.run?.clues ?? [];
   advance((r) => answerCall(r, choice));
   announceClues(before);

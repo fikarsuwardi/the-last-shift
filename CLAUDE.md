@@ -123,17 +123,26 @@ desktop and a portrait phone size).
 - Rooms extend `src/scenes/RoomScene.ts` (camera, pan by drag / wheel / keys, hover, tap flash,
   attention rings, doors, quit). A room only adds its art and effects. Going through a door is the
   bridge event `enterRoom`; the room you are in is saved (`run.room`) and Continue returns there.
-- Story logic is pure and lives in `src/story/`: `clues.ts` (all 15 clues and their links),
+- Story logic is pure and lives in `src/story/`: `clues.ts` (every clue of both chapters and their links),
   `messages.ts` (phone threads, replies, contact lookups), `calls.ts` (Mr. Doyle's call),
   `opening.ts` (first beat, worked out from flags), `interactions.ts` (what tapping each object
   does), `visitData.ts` (every customer visit) run by `visits.ts` (the arriving / greet / decide /
   fetch / scan / pay / talk / leaving / seating / read steps kept in run flags), `night.ts` (the
   night's steps in order: visits and events, and when the next one starts), `finale.ts` (Act 3:
-  Daniel at the door, the final choice, the ending state), `endings.ts` (the four endings, their
-  beats and epilogues, the choice summary; the secret one needs all six extra clues), `receipts.ts`,
+  Daniel at the door, the final choice, the ending state), `endings.ts` (chapter 1's four endings and
+  chapter 2's three, their beats and epilogues, the choice summary; the secret one needs all six
+  extra clues), `receipts.ts`,
   `notes.ts`, `items.ts`, `beats.ts` (beat, objective and attention rings, always worked out from
   the run). Add story content there, not in scenes. Change the run through `advance()` in
   `src/play.ts`, which applies the change and syncs beat and objective before saving.
+- Chapters (since 1.6.0): a run has `chapter` 1 or 2. Chapter 2 (STORY_OUTLINE section 7) opens
+  after any chapter 1 ending (`chapterTwoOpen` in `src/story/chapter.ts`, which also sets a new
+  run up and holds its intro). It plays the same night steps with overrides by id: `VISITS_2` in
+  `visitData2.ts`, `EVENTS_2` and `afterOf` in `night.ts`, the `c2-*` receipts and notes, and
+  `run.chapter` checks in `interactions.ts`, `calls.ts`, `finale.ts` and `endings.ts`. Each
+  chapter has its own clues (`cluesOf`), endings (`CHAPTER_ENDINGS` in `saveData.ts`) and counts
+  on the HUD, board, title and ending screen. Start a run with `beginNew(chapter)` in `play.ts`
+  (bridge `newGame` carries the chapter).
 - Customers on screen: `StoreScene.syncVisit` makes the store match the run (walk in, wait, walk
   out or to where they stay, customers who stayed, Ray's van, items, notes, receipt paper) and
   starts the next step after a quiet spell. `src/ui/serve.ts` is the director: it plays what

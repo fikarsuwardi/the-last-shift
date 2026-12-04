@@ -1,6 +1,6 @@
 import { PREFERS_REDUCED_MOTION } from '../config';
 import { detectLang, type Lang } from '../i18n/lang';
-import { newRun, type RunState } from './runState';
+import { newRun, type ChapterId, type RunState } from './runState';
 import { DEFAULT_SETTINGS, SaveData, type EndingId, type Progress, type Settings } from './saveData';
 
 type Listener = () => void;
@@ -54,8 +54,8 @@ export class Session {
     return this.settings.streamerMode || this.settings.reduceFlashing;
   }
 
-  startNew(): RunState {
-    this.current = newRun(this.now());
+  startNew(chapter: ChapterId = 1): RunState {
+    this.current = newRun(this.now(), Math.random, chapter);
     this.persist();
     return this.current;
   }
@@ -87,7 +87,7 @@ export class Session {
   /** A playthrough reached an ending: it is unlocked for good and the run counts as finished. */
   recordEnding(ending: EndingId): void {
     const endings = this.progress.endings.includes(ending) ? this.progress.endings : [...this.progress.endings, ending];
-    this.progress = { endings, finishedRuns: this.progress.finishedRuns + 1 };
+    this.progress = { endings, finishedRuns: this.progress.finishedRuns + 1, last: ending };
     this.save.saveProgress(this.progress);
     this.notify();
   }

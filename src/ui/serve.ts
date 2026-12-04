@@ -37,6 +37,12 @@ const EVENT_LINES: Record<string, Line[]> = {
   'last-receipt': [{ text: 'ev.lastLine' }],
 };
 
+/** Chapter 2: the printer prints something old, and Sam knew camera 4 would show someone. */
+const EVENT_LINES_2: Record<string, Line[]> = {
+  'quiet-print': [{ text: 'ev2.quietPrintLine' }],
+  'cctv-anomaly': [{ text: 'ev.cctvLine' }, { speaker: SAM, text: 'ev2.cctvSam' }],
+};
+
 let running = false;
 
 /** Resolves once every panel, dialogue and view is closed. */
@@ -138,14 +144,15 @@ async function onEvent(id: string): Promise<boolean> {
     return pick !== null;
   }
   const told = `told:${id}`;
-  if (run.flags[told] === true || !EVENT_LINES[id]) return false;
+  const lines = (run.chapter === 2 ? EVENT_LINES_2[id] : undefined) ?? EVENT_LINES[id];
+  if (run.flags[told] === true || !lines) return false;
   advance((r) => withFlag(r, told, true));
   if (id === 'last-receipt') bridge.emit('fx', { kind: 'flicker' });
   if (id === 'cctv-anomaly') {
     cue('static', 'cap.static');
     audio.play('sting');
   }
-  await say(EVENT_LINES[id]);
+  await say(lines);
   return true;
 }
 

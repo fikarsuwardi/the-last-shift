@@ -1,5 +1,5 @@
-import { CORE_CLUES, DEBUG } from '../config';
-import { CLUES, CORE_IDS, clueById, coreFound, linkedFound, type ClueId } from '../story/clues';
+import { DEBUG } from '../config';
+import { clueById, cluesOf, coreFound, coreIdsOf, coreTotal, linkedFound, type ClueId } from '../story/clues';
 import { txt } from '../i18n/text';
 import { receiptForClue } from '../story/receipts';
 import { withClue, withFlag } from '../systems/runState';
@@ -20,7 +20,7 @@ export function hasNewClues(): boolean {
 }
 
 /**
- * The clue board: nine slots for the core clues (empty ones show only that something is still
+ * The clue board (each chapter has its own): nine slots for the core clues (empty ones show only that something is still
  * missing), extra findings below, and a detail area. Picking a clue highlights the found clues it
  * connects to and draws a line to them. Reviewing never asks the player to solve anything.
  */
@@ -30,6 +30,8 @@ export function openClueBoard(): void {
   const previouslySeen = typeof run.flags[BOARD_SEEN] === 'number' ? (run.flags[BOARD_SEEN] as number) : 0;
   session.update((r) => withFlag(r, BOARD_SEEN, r.clues.length));
   const found = run.clues;
+  const chapter = run.chapter;
+  const clues = cluesOf(chapter);
   const isNew = (id: string): boolean => found.indexOf(id) >= previouslySeen;
 
   const wrap = h('div', { class: 'board-wrap' });
@@ -37,7 +39,7 @@ export function openClueBoard(): void {
   svg.setAttribute('class', 'board-lines');
   svg.setAttribute('aria-hidden', 'true');
   const coreGrid = h('div', { class: 'board-grid' });
-  const extraFound = CLUES.filter((c) => !c.core && found.includes(c.id));
+  const extraFound = clues.filter((c) => !c.core && found.includes(c.id));
   const extraGrid = h('div', { class: 'board-grid' });
   const detail = h('div', { class: 'board-detail', 'aria-live': 'polite' }, t(found.length ? 'board.tapCard' : 'board.empty'));
   const cards = new Map<ClueId, HTMLButtonElement>();
@@ -55,7 +57,7 @@ export function openClueBoard(): void {
     return el;
   };
 
-  for (const id of CORE_IDS) {
+  for (const id of coreIdsOf(chapter)) {
     coreGrid.append(found.includes(id) ? card(id) : h('div', { class: 'board-slot', 'aria-label': t('board.notFound') }, '?'));
   }
   for (const c of extraFound) extraGrid.append(card(c.id));
@@ -97,7 +99,7 @@ export function openClueBoard(): void {
       const list = linked.map((l) => t(clueById(l)!.title)).join(', ');
       detail.append(h('p', { class: 'board-connected' }, t(txt('board.connected', { list }))));
     }
-    const receipt = receiptForClue(id);
+    const receipt = receiptForClue(id, chapter);
     if (receipt) detail.append(h('button', { type: 'button', class: 'button', onclick: () => openReceipt(receipt.id) }, t('board.viewReceipt')));
     drawLines(id, linked);
   };
@@ -110,7 +112,7 @@ export function openClueBoard(): void {
         type: 'button',
         class: 'button',
         onclick: () => {
-          session.update((r) => CLUES.reduce((acc, c) => withClue(acc, c.id), r));
+          session.update((r) => clues.reduce((acc, c) => withClue(acc, c.id), r));
           openClueBoard();
         },
       }, t('board.debug'))
@@ -119,8 +121,8 @@ export function openClueBoard(): void {
   openPanel({
     tag: t(
       extraFound.length
-        ? txt('board.tagExtra', { n: coreFound(found), total: CORE_CLUES, extra: extraFound.length })
-        : txt('board.tag', { n: coreFound(found), total: CORE_CLUES }),
+        ? txt('board.tagExtra', { n: coreFound(found, chapter), total: coreTotal(chapter), extra: extraFound.length })
+        : txt('board.tag', { n: coreFound(found, chapter), total: coreTotal(chapter) }),
     ),
     title: t('board.title'),
     className: 'board',

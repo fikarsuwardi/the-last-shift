@@ -4,7 +4,8 @@ import { FADE_MS, SCENES, TITLE_STAGE } from '../config';
 import { Rain } from '../art/rain';
 import { coverZoom } from '../store/camera';
 import { audio } from '../audio/sound';
-import { advance } from '../play';
+import { advance, beginNew } from '../play';
+import type { ChapterId } from '../systems/runState';
 import { session } from '../systems/session';
 import { showHud } from '../ui/hud';
 import { closePanel } from '../ui/panels';
@@ -32,8 +33,8 @@ export class TitleScene extends Phaser.Scene {
     this.placeCamera();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.placeCamera, this);
     this.offs.push(
-      bridge.on('newGame', () => this.leave(true)),
-      bridge.on('continueGame', () => this.leave(false)),
+      bridge.on('newGame', ({ chapter }) => this.leave(true, chapter)),
+      bridge.on('continueGame', () => this.leave(false, 1)),
     );
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.placeCamera, this);
@@ -60,13 +61,13 @@ export class TitleScene extends Phaser.Scene {
     cam.centerOn(TITLE_STAGE.width / 2, Math.min(TITLE_STAGE.height / 2, visibleH / 2));
   }
 
-  /** New Game or Continue: set up the run, fade out, open the store. */
-  private leave(fresh: boolean): void {
+  /** New Game, Chapter 2 or Continue: set up the run, fade out, open the store. */
+  private leave(fresh: boolean, chapter: ChapterId): void {
     if (this.leaving) return;
     this.leaving = true;
     closePanel();
-    if (fresh || !session.continueRun()) session.startNew();
-    advance();
+    if (fresh || !session.continueRun()) beginNew(chapter);
+    else advance();
     const room = session.run?.room ?? 'store';
     hideTitle();
     this.cameras.main.fadeOut(FADE_MS, ...NIGHT_RGB);

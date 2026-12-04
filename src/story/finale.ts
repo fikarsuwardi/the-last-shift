@@ -1,10 +1,11 @@
 import { withChoice, withClock, withClockSetTo, withFlag, type RunState } from '../systems/runState';
 import { ENDING_IDS, type EndingId } from '../systems/saveData';
-import { CLUES } from './clues';
+import { CLUES, extraIdsOf } from './clues';
 import { canStartNext, nextStep, nightOver, startNext } from './night';
 import { openingBeat } from './opening';
 import type { StoryChoice, StoryLine } from './types';
 import { SEATS } from './visitData';
+import { rayKeys } from './visitData2';
 import { phaseOf, seatOf } from './visits';
 
 /**
@@ -48,12 +49,41 @@ const OPTIONAL_IDS = CLUES.filter((c) => !c.core).map((c) => c.id);
 
 /** All six optional clues found tonight: Sam can tell him everything. */
 export function secretOpen(run: RunState): boolean {
-  return OPTIONAL_IDS.every((id) => run.clues.includes(id));
+  return run.chapter === 1 && OPTIONAL_IDS.every((id) => run.clues.includes(id));
+}
+
+/**
+ * Chapter 2 (STORY_OUTLINE section 7): whether Daniel waits or goes, the night turns on Ray. With
+ * his keys it is an ordinary night; with him driving it is the fourteenth again.
+ */
+export const FINAL_CHOICES_2: StoryChoice[] = [
+  { id: 'wait', label: 'fin2.wait' },
+  { id: 'go', label: 'fin.go' },
+];
+
+/** Chapter 2's third choice: Ray's keys, Mrs. Hale in the store and every extra clue. */
+export const ORANGES_CHOICE: StoryChoice = { id: 'oranges', label: 'fin2.oranges' };
+
+export function orangesOpen(run: RunState): boolean {
+  return (
+    run.chapter === 2 &&
+    rayKeys(run) &&
+    seatOf(run, 'hale') !== null &&
+    extraIdsOf(2).every((id) => run.clues.includes(id))
+  );
 }
 
 /** What the player can choose at the door tonight. */
 export function finalChoices(run: RunState): StoryChoice[] {
+  if (run.chapter === 2) return orangesOpen(run) ? [...FINAL_CHOICES_2, ORANGES_CHOICE] : FINAL_CHOICES_2;
   return secretOpen(run) ? [...FINAL_CHOICES, SECRET_CHOICE] : FINAL_CHOICES;
+}
+
+function endingFor(run: RunState, choice: string): EndingId | undefined {
+  if (!finalChoices(run).some((c) => c.id === choice)) return undefined;
+  if (run.chapter !== 2) return ENDING_FOR[choice];
+  if (choice === ORANGES_CHOICE.id) return 'oranges';
+  return rayKeys(run) ? 'ordinary' : 'again';
 }
 
 export function finaleState(run: RunState): FinaleState | null {
@@ -75,8 +105,8 @@ export function startFinale(run: RunState): RunState {
   if (!canStartFinale(run)) return run;
   let next = withFlag(withClock(run, FINALE_AT), FINALE, 'stand');
   next = withFlag(next, 'seated:daniel', SEATS.door);
-  // Ray's ten minutes are up: he goes back out to his van.
-  if (seatOf(next, 'ray') !== null) next = withFlag(next, 'seated:ray', 'left');
+  // Ray's ten minutes are up: he goes back out to his van (unless Sam has his keys).
+  if (seatOf(next, 'ray') !== null && !rayKeys(next)) next = withFlag(next, 'seated:ray', 'left');
   return next;
 }
 
@@ -97,11 +127,13 @@ export function quietDelayS(run: RunState): number {
 
 /** What is said as he stands (played once). */
 export function standLines(run: RunState): StoryLine[] {
-  const ray: StoryLine[] =
-    run.choices['ray-2'] === 'rest'
+  const ray: StoryLine[] = rayKeys(run)
+    ? [{ text: 'fin2.raySleeps' }]
+    : run.choices['ray-2'] === 'rest'
       ? [{ text: 'fin.rayUp' }, { speaker: 'sp.ray', text: 'fin.rayThanks' }, { text: 'fin.rayOut' }]
       : [];
-  return [...ray, { speaker: 'sp.daniel', text: 'fin.daniel' }, { text: 'fin.toDoor' }];
+  const hale: StoryLine[] = run.chapter === 2 && seatOf(run, 'hale') !== null ? [{ text: 'fin2.hale' }] : [];
+  return [...ray, ...hale, { speaker: 'sp.daniel', text: 'fin.daniel' }, { text: 'fin.toDoor' }];
 }
 
 /** The scene walked him to the door. */
@@ -115,18 +147,20 @@ export function atDoor(run: RunState): RunState {
  * through the back before 3:58, and the ending's beats move him and the clock.
  */
 export function chooseEnding(run: RunState, choice: string): RunState {
-  const ending = ENDING_FOR[choice];
+  const ending = endingFor(run, choice);
   if (finaleState(run) !== 'door' || !ending) return run;
-  if (choice === SECRET_CHOICE.id && !secretOpen(run)) return run;
   let next = withFlag(withFlag(withChoice(run, 'final', choice), ENDING, ending), FINALE, 'playing');
   if (choice === 'show') next = withFlag(next, 'seated:daniel', SEATS.inside);
+  if (choice === 'wait') next = withFlag(next, 'seated:daniel', SEATS.window);
   if (choice === 'go') next = withFlag(next, 'seated:daniel', 'left');
-  return withClock(next, choice === SECRET_CHOICE.id ? TELL_AT : CRASH_AT);
+  const slow = choice === SECRET_CHOICE.id || choice === ORANGES_CHOICE.id;
+  return withClock(next, slow ? TELL_AT : CRASH_AT);
 }
 
 /** The ending played out: 4:00 AM, or 11:00 PM again when the night loops. */
 export function finishEnding(run: RunState): RunState {
   if (finaleState(run) !== 'playing') return run;
   const over = withFlag(run, FINALE, 'over');
-  return endingOf(run) === 'loop' ? withClockSetTo(over, 0) : withClock(over, END_AT);
+  const ending = endingOf(run);
+  return ending === 'loop' || ending === 'again' ? withClockSetTo(over, 0) : withClock(over, END_AT);
 }

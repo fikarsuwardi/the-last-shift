@@ -7,7 +7,7 @@ const DASH = /[\u2013\u2014]/;
 const KEYS = Object.keys(EN) as TextKey[];
 
 /** Names that stay the same in every language (the brief: the store's name and the cast). */
-const NAMES = ['Evergreen 24', 'EVERGREEN 24', 'Daniel', 'Sam', 'SAM', 'Ray', 'RAY', 'Doyle', 'Hale', 'HALE', 'Priya', 'PRIYA', 'OKAFOR'];
+const NAMES = ['Evergreen 24', 'EVERGREEN 24', 'Daniel', 'Sam', 'SAM', 'Ray', 'RAY', 'Doyle', 'Hale', 'HALE', 'Priya', 'PRIYA', 'OKAFOR', 'Noor', 'Leo', 'Ivy', 'Margaret'];
 
 /** Longest text per kind of key: buttons and names stay short, lines stay one breath. */
 function limitFor(key: string): number {
@@ -65,7 +65,7 @@ describe('languages', () => {
     const code = Object.values(SOURCES).join('\n');
     expect(code.length).toBeGreaterThan(1000);
     // Clue keys are built from the clue id (`clue.${id}`).
-    const unused = KEYS.filter((key) => !/^clue\.[CO]\d(\.text)?$/.test(key) && !code.includes(`'${key}'`));
+    const unused = KEYS.filter((key) => !/^clue\.[CONX]\d(\.text)?$/.test(key) && !code.includes(`'${key}'`));
     expect(unused).toEqual([]);
   });
 

@@ -49,4 +49,30 @@ export const NOTES: Record<string, StoryNote> = {
     },
     clue: 'O4',
   },
+  // Chapter 2.
+  'c2-locker-note': {
+    id: 'c2-locker-note',
+    name: 'note.locker',
+    paper: {
+      kind: 'note',
+      rows: [{ text: 'note2.locker1' }, { text: 'note2.locker2' }, { text: 'note2.locker3' }],
+      footer: 'note.lockerFoot',
+    },
+    clue: 'N4',
+  },
+  'c2-storage-roll': {
+    id: 'c2-storage-roll',
+    name: 'note.rolls',
+    paper: {
+      kind: 'receipt',
+      heading: 'note2.rollsHead',
+      rows: [
+        { text: 'note2.rolls1', mark: true },
+        { text: 'note2.rolls2' },
+        { text: 'note2.rolls3' },
+      ],
+      footer: 'note2.rollsFoot',
+    },
+    clue: 'X2',
+  },
 };

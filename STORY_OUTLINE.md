@@ -189,7 +189,75 @@ NOTE: DO NOT LET HIM LEAVE
 STAFF: 0412
 ```
 
-## 7. Writing rules
+## 7. Chapter 2: The Second Night (Malam Kedua), built in 1.6.0
+
+Owner request 2026-12-05 ("tambah chapter or cerita baru"), proposed on 2026-12-02 as the
+New Game+ chapter. It opens on the title screen and on the ending screen once any chapter 1
+ending has been reached. Same store, same night of the fourteenth, the same people at the same
+times, but Sam remembers. The chapter answers the threads chapter 1 left open (the boy twenty
+years ago, who 0412 was before Sam, why Doyle calls it a bad night) without ever explaining the
+mechanism.
+
+### The truth of chapter 2 (team only)
+
+- Twenty years ago the corner was Doyle's Pharmacy, run by Mr. Doyle's father. Mrs. Hale (first
+  name Margaret) worked the night counter. Her staff ID on the old register was **0412**.
+- That night her son **Leo** (nine, a cold) ran over in the rain for medicine. She gave him the
+  syrup and two oranges and told him to run home before the rain got worse. At 3:58 a delivery
+  van whose driver had been awake for a whole day came round the corner.
+- Her receipt that night had a memo: DO NOT LET HIM LEAVE, signed 0412. She never read it; she put
+  it in her apron. The oldest receipt roll in the storage room is in her rounder handwriting.
+- When the pharmacy became Evergreen 24, the younger Doyle kept the old printer and gave 0412 to
+  every night clerk. He does not know why. Mrs. Hale buys two oranges every night.
+- The danger was never only Daniel: it is the van and a driver who has not slept. Chapter 2 is
+  solved by keeping Ray off the road.
+
+### Beats (same clock as chapter 1, same step ids)
+
+| Clock | Step | What is new |
+|---|---|---|
+| 11:00 PM | opening | A short intro: "The fourteenth. Again." plus one line remembering the last ending reached. The counter is already clean ("You don't remember wiping it"). Doyle's message is word for word the same. |
+| 11:02 PM | Daniel | "Keep the receipt." Sam can say "I know. You'll be back at 3:07." or tell him to go straight home to his daughter (he names her: Ivy, seven). The receipt has the same date, time and items, but the note now reads NOT HIM. THE VAN. (core N1) |
+| 12:15 AM | Mrs. Hale | Her receipt is signed STAFF 0412 M. HALE (core N2, must be read). Sam can ask why two oranges every night ("Someone I loved liked oranges", extra X3) or say she says that every night. |
+| 1:40 AM | Noor | Same noodles. Sam can wish her luck by name ("I never told you my name") or ask about the crossing light (dark all week). |
+| 2:30 AM | Ray | Same slip (C3). Sam can tell him his four o'clock drop is cancelled; he drives it anyway because it is on his sheet. |
+| 3:00 AM | the printer | Prints by itself a yellowed receipt from Doyle's Pharmacy, number 000001: fever syrup, oranges x2, 03:56, DO NOT LET HIM LEAVE, 0412 (core N3). |
+| 3:07 AM | Daniel | Same as chapter 1, paying with the new receipt (C4). Asking "Have we met before?" gets "Every year, I think. I just never remember." (extra X4). |
+| 3:12 AM | camera 4 | Same figure (C6). Sam knew it would be there. |
+| 3:15 AM | locker | A new note in Sam's hand: it was never only him; keep the van off the road; ask Doyle who had 0412 first (core N4). |
+| 3:20 AM | Mrs. Hale | The boy was her son, Leo (core N5). Sam asks her to stay till four (she stays and gives the storage key) or to go home. |
+| 3:30 AM | Ray | New choice: "Give me your keys, Ray." He hands them over and falls asleep by the fridge. Rest, drinks or home still send him back to the van. |
+| 3:35 AM | Doyle | Sam asks who had 0412 first: Margaret Hale, his father's night clerk (core N6). Then why keep it, she is here tonight, or never mind. |
+| 3:45 AM | last receipt | As in chapter 1. |
+
+Optional all night: the back room schedule has an older list pinned under it, NIGHTS: M. HALE,
+0412 (extra X1); with Mrs. Hale's key the storage room's oldest roll is yellow and in rounder
+handwriting (extra X2).
+
+### Act 3 and the three endings
+
+At 3:50 Daniel stands. Ray, if he gave up his keys, sleeps on; if he only rested, he goes back
+to his van as in chapter 1. Mrs. Hale stays if asked. Final choice: "Ask him to wait till four",
+"Let him go home", and, only with Ray's keys, Mrs. Hale in the store and all four extra clues,
+"Give Mrs. Hale the yellow receipt".
+
+- **AGAIN (LAGI).** Ray is driving. At 3:58 his head drops onto the wheel and the van slides
+  across the crossing (Daniel is safe either way; Ray is not). The lights go out; the clock reads
+  11:00 PM; the phone buzzes. The chapter loops.
+- **ORDINARY NIGHT (MALAM BIASA).** Ray sleeps by the fridge. 3:58 comes and a car goes by
+  slowly, wipers squeaking. The rain stops. At 4:00 the printer prints one receipt by itself:
+  today's date, no note. Epilogue: Ray gets his keys back at six with a coffee; Daniel is home
+  before his daughter falls asleep; Mrs. Hale still buys two oranges.
+- **TWO ORANGES (DUA JERUK).** Sam gives Mrs. Hale the yellow receipt. She reads the note she
+  never read ("I put it in my apron"). Sam: "You couldn't have known." Daniel walks her across
+  under his umbrella, opened for once; 3:58 passes over an empty crossing. The printer prints
+  ORANGES x2, PAID, no note. Epilogue: the next night she buys two oranges and gives Sam one;
+  Doyle gives the night shift a new staff number; the printer never prints by itself again.
+
+The ending screen counts chapter 2 on its own (9 core clues, 4 extras, 3 endings) and, until TWO
+ORANGES is found, says what it takes and lists the extra clues missed tonight.
+
+## 8. Writing rules
 
 - Dialogue lines stay under about 90 characters. No line is a paragraph.
 - Two or three choices per prompt, each under about 40 characters.

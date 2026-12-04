@@ -19,7 +19,10 @@ export type CueId =
   | 'ending-prevented'
   | 'ending-failed'
   | 'ending-loop'
-  | 'ending-secret';
+  | 'ending-secret'
+  | 'ending-again'
+  | 'ending-ordinary'
+  | 'ending-oranges';
 
 /** Background loops per place: the title street, the store, the back room, or quiet. */
 export type AmbienceId = 'title' | 'store' | 'backroom' | 'quiet';

@@ -19,6 +19,8 @@ export interface StoryEvent {
   attention: string[];
   /** Extra state when it starts (a receipt printing, a phone ringing). */
   onStart?: (run: RunState) => RunState;
+  /** The receipt it prints, waiting in the printer until it is read. */
+  receipt?: string;
   /** True once the player has done what the event asks. */
   complete: (run: RunState) => boolean;
 }
@@ -40,6 +42,7 @@ export const EVENTS: Record<string, StoryEvent> = {
     at: 240,
     objective: 'ev.quietPrint',
     attention: ['printer'],
+    receipt: 'blank-307',
     onStart: (run) => withFlag(run, 'printed:blank-307', true),
     complete: (run) => run.flags['read-receipt:blank-307'] === true,
   },
@@ -70,10 +73,55 @@ export const EVENTS: Record<string, StoryEvent> = {
     at: 285,
     objective: 'ev.last',
     attention: ['printer'],
+    receipt: 'last-receipt',
     onStart: (run) => withFlag(run, 'printed:last-receipt', true),
     complete: (run) => run.flags['read-receipt:last-receipt'] === true,
   },
 };
+
+/**
+ * Chapter 2's version of the events that change (STORY_OUTLINE section 7): at 3:00 the printer
+ * prints a yellowed receipt from twenty years ago, and the locker holds a different note.
+ */
+export const EVENTS_2: Record<string, StoryEvent> = {
+  'quiet-print': {
+    ...EVENTS['quiet-print'],
+    receipt: 'c2-first-receipt',
+    onStart: (run) => withFlag(run, 'printed:c2-first-receipt', true),
+    complete: (run) => run.flags['read-receipt:c2-first-receipt'] === true,
+  },
+  'locker-note': {
+    ...EVENTS['locker-note'],
+    complete: (run) => run.clues.includes('N4'),
+  },
+};
+
+/** Chapter 2's hints after a step, where chapter 1's would be wrong. */
+const AFTER_2: Partial<Record<string, TextKey>> = {
+  'quiet-print': 'after2.quietPrint',
+  'doyle-call': 'after2.call',
+};
+
+/** The HUD hint once a step is done. */
+export function afterOf(run: RunState, step: Step): TextKey {
+  return (run.chapter === 2 ? AFTER_2[step.id] : undefined) ?? step.after;
+}
+
+/** An event as this run's chapter plays it. */
+export function eventById(run: RunState, id: string): StoryEvent | undefined {
+  return (run.chapter === 2 ? EVENTS_2[id] : undefined) ?? EVENTS[id];
+}
+
+/** Receipts that events have printed and nobody has read yet, the newest first. */
+export function unreadEventReceipts(run: RunState): string[] {
+  const out: string[] = [];
+  for (const step of [...NIGHT].reverse()) {
+    if (step.kind !== 'event' || run.flags[`started:${step.id}`] !== true) continue;
+    const receipt = eventById(run, step.id)?.receipt;
+    if (receipt && run.flags[`read-receipt:${receipt}`] !== true) out.push(receipt);
+  }
+  return out;
+}
 
 export const NIGHT: readonly Step[] = [
   { id: 'daniel-1', kind: 'visit', delayS: 75, waitLabel: 'wait.first', after: 'after.daniel1' },
@@ -115,7 +163,7 @@ export function activeStep(run: RunState): Step | null {
 /** The event going on right now, if any. */
 export function activeEvent(run: RunState): StoryEvent | null {
   const step = activeStep(run);
-  return step?.kind === 'event' ? EVENTS[step.id] : null;
+  return step?.kind === 'event' ? eventById(run, step.id) ?? null : null;
 }
 
 export function canStartNext(run: RunState): boolean {
@@ -128,7 +176,7 @@ export function startNext(run: RunState): RunState {
   if (!canStartNext(run)) return run;
   const step = nextStep(run)!;
   if (step.kind === 'visit') return startVisit(run, step.id);
-  const event = EVENTS[step.id];
+  const event = eventById(run, step.id)!;
   const started = withClock(withFlag(run, `started:${step.id}`, true), event.at);
   return event.onStart ? event.onStart(started) : started;
 }

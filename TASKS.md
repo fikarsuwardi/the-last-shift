@@ -278,6 +278,15 @@ desktop; no console errors.
 - [x] 1.5.1 (owner request 2026-12-04): the Support the developer row in Settings shows two
   links in every language, Ko-fi (https://ko-fi.com/freebenchtools) and Trakteer
   (https://trakteer.id/fikarsuwardi/tip), each in a new tab
+- [x] 1.6.0 (owner request 2026-12-05, "tambah chapter or cerita baru", done without questions):
+  Chapter 2, The Second Night / Malam Kedua (STORY_OUTLINE section 7, GAME_DESIGN 6.6). Opens on
+  the title and the chapter 1 ending screen after any chapter 1 ending. The same night with the
+  same people, remembered: new lines for every visit, new receipts (NOT HIM. THE VAN., 0412 M.
+  HALE, the yellowed pharmacy receipt 000001), a new locker note, Mr. Doyle on who had 0412 first,
+  Mrs. Hale's son Leo, Ray's keys. 9 core clues and 4 extras of its own, three endings: AGAIN,
+  ORDINARY NIGHT, TWO ORANGES (needs Ray's keys, Mrs. Hale and all four extras). Runs keep their
+  chapter (old saves are chapter 1); progress remembers the last ending for the intro. 182 new
+  text keys in both languages, 13 new unit tests (100 in all)
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

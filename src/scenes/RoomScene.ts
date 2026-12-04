@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { bridge } from '../bridge';
 import { ART_SCALE, COLORS, DEBUG, DRAG_THRESHOLD_PX, FADE_MS, KEY_PAN_SPEED, RENDER_SCALE, SCENES } from '../config';
 import { audio } from '../audio/sound';
-import { advance } from '../play';
+import { beginNew } from '../play';
 import { attentionFor } from '../story/beats';
 import { clampCenterX, fitStage, type StageFit } from '../store/camera';
 import type { Hotspot, LocationId } from '../store/hotspots';
 import { FLOOR_Y, WALL_TOP } from '../store/layout';
-import { withRoom, type RoomId } from '../systems/runState';
+import { withRoom, type ChapterId, type RoomId } from '../systems/runState';
 import { session } from '../systems/session';
 import { isBusy } from '../ui/busy';
 import { showHud } from '../ui/hud';
@@ -109,7 +109,7 @@ export abstract class RoomScene extends Phaser.Scene {
       bridge.on('focus', ({ location }) => this.onFocus(location)),
       bridge.on('enterRoom', ({ room }) => this.goTo(room)),
       bridge.on('quitToTitle', () => this.quit()),
-      bridge.on('newGame', () => this.replay()),
+      bridge.on('newGame', ({ chapter }) => this.replay(chapter)),
       bridge.on('fx', ({ kind }) => {
         if (kind === 'flicker' && !session.calm) this.flickerStart = this.time.now;
       }),
@@ -360,15 +360,14 @@ export abstract class RoomScene extends Phaser.Scene {
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(ROOM_SCENES[room], { focus }));
   }
 
-  /** Replay from the ending screen: a new shift starts at the counter. */
-  private replay(): void {
+  /** Replay (or Chapter 2) from the ending screen: a new shift starts at the counter. */
+  private replay(chapter: ChapterId): void {
     if (this.leaving) return;
     this.leaving = true;
     closePanel();
     this.cameras.main.fadeOut(FADE_MS, ...NIGHT_RGB);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      session.startNew();
-      advance();
+      beginNew(chapter);
       this.scene.start(ROOM_SCENES.store);
     });
   }

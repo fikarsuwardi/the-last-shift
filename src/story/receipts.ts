@@ -1,4 +1,5 @@
 import type { TextKey, TextRef } from '../i18n/text';
+import type { ChapterId } from '../systems/runState';
 import type { ClueId } from './clues';
 
 /**
@@ -8,7 +9,7 @@ import type { ClueId } from './clues';
  * way the player's language writes times.
  */
 
-export type ReceiptField = 'number' | 'date' | 'time' | 'items' | 'total' | 'note';
+export type ReceiptField = 'number' | 'date' | 'time' | 'items' | 'total' | 'note' | 'staff';
 
 export interface Receipt {
   id: string;
@@ -33,6 +34,10 @@ export interface Receipt {
   context?: TextKey;
   /** Reading it pins this clue. */
   clue?: ClueId;
+  /** Printed by another shop (the header names it instead of the store). */
+  store?: TextKey;
+  /** Old, yellowed paper. */
+  aged?: boolean;
 }
 
 const STAFF = '0412';
@@ -178,7 +183,67 @@ export const RECEIPTS: Record<string, Receipt> = {
   },
 };
 
-/** Clue to receipt, so the clue board can show the receipt again. */
-export function receiptForClue(clue: string): Receipt | undefined {
-  return Object.values(RECEIPTS).find((r) => r.clue === clue);
+/**
+ * Chapter 2's receipts (STORY_OUTLINE section 7). Daniel's has the same number, date, time and
+ * items, but a different note; Mrs. Hale's is signed by her; at 3:00 the printer prints the first
+ * receipt of Doyle's Pharmacy, twenty years old.
+ */
+const DANIEL_2: Omit<Receipt, 'id' | 'order' | 'source' | 'context' | 'clue'> = {
+  number: '000312',
+  customer: '0047',
+  date: 'rc.tomorrow',
+  time: 247,
+  items: DANIEL_ITEMS,
+  total: 14.85,
+  paid: 'rc.cash',
+  note: 'rc2.notHim',
+  staff: STAFF,
+  odd: ['date', 'time', 'items', 'total', 'note'],
+};
+
+RECEIPTS['c2-daniel-1'] = { ...DANIEL_2, id: 'c2-daniel-1', order: 1, source: 'printer', context: 'rc.ctxDaniel1', clue: 'N1' };
+RECEIPTS['c2-hale-1'] = {
+  ...RECEIPTS['hale-1']!,
+  id: 'c2-hale-1',
+  staff: '0412 M. HALE',
+  odd: ['number', 'staff'],
+  context: 'rc2.ctxHale1',
+  clue: 'N2',
+};
+RECEIPTS['c2-first-receipt'] = {
+  id: 'c2-first-receipt',
+  order: 5,
+  source: 'printer',
+  store: 'rc2.pharmacy',
+  number: '000001',
+  customer: '',
+  date: 'rc.14th',
+  time: 296,
+  items: [
+    { name: 'rc2.syrup', price: 3.4 },
+    { name: 'rc.oranges', price: 0.8 },
+  ],
+  total: 4.2,
+  paid: 'rc.cash',
+  note: 'rc.dontLet',
+  staff: STAFF,
+  odd: ['note'],
+  aged: true,
+  context: 'rc2.ctxFirst',
+  clue: 'N3',
+};
+RECEIPTS['c2-daniel-2'] = {
+  ...DANIEL_2,
+  id: 'c2-daniel-2',
+  order: 6,
+  source: 'handed',
+  odd: ['number', 'date', 'time', 'note'],
+  context: 'rc.ctxDaniel2',
+  clue: 'C4',
+};
+
+/** Clue to receipt, so the clue board can show the receipt again (chapter 2 has its own). */
+export function receiptForClue(clue: string, chapter: ChapterId = 1): Receipt | undefined {
+  const found = Object.values(RECEIPTS).filter((r) => r.clue === clue);
+  return found.find((r) => r.id.startsWith('c2-') === (chapter === 2)) ?? found[0];
 }
