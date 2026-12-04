@@ -287,6 +287,11 @@ desktop; no console errors.
   ORDINARY NIGHT, TWO ORANGES (needs Ray's keys, Mrs. Hale and all four extras). Runs keep their
   chapter (old saves are chapter 1); progress remembers the last ending for the intro. 182 new
   text keys in both languages, 13 new unit tests (100 in all)
+  Played through the real UI with a script: TWO ORANGES (English, desktop, 13 of 13 clues),
+  AGAIN (English, Pixel 7, clock back to 11:00 PM), ORDINARY NIGHT (Indonesian, iPhone 13), no
+  console errors. Live since 2026-12-05 (commit 76e1d18): desktop English and iPhone Indonesian
+  show the chapter 2 button and intro with no console errors, a first visit shows only New Game.
+  The itch.io page runs the same build (new zip, 1.5.1 zip deleted) and lists Chapter 2
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

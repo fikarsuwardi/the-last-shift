@@ -3,7 +3,7 @@
 Page: https://fikarsuwardi.itch.io/the-last-shift (owner request 2026-12-02), public since 2026-12-02.
 Edit at https://itch.io/game/edit/5502156 (account fikarsuwardi).
 Upload: zip of `dist/` without `_headers`, kind HTML, "This file will be played in the browser".
-Installed: 1.5.1 (commit 47e44c9, Ko-fi next to Trakteer), replaced 2026-12-04. Replace it every release.
+Installed: 1.6.0 (commit 76e1d18, Chapter 2), replaced 2026-12-05. Replace it every release.
 Embed: 960 x 540, mobile friendly (landscape), fullscreen button. Pricing: No payments.
 Images in this folder: `cover.jpg` (1260 x 1000, same ratio as itch's 630 x 500) and
 `screenshot-1.jpg` to `screenshot-5.jpg`, taken headless from a local build (1.4.2).
