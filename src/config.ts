@@ -31,7 +31,7 @@ export const COLORS = {
 export const STORE_NAME = 'EVERGREEN 24';
 
 /** The owner's support pages, both always linked from Settings (owner requests 2026-11-30, 2026-12-04). */
-export const KOFI_URL = 'https://ko-fi.com/freebenchtools';
+export const KOFI_URL = 'https://ko-fi.com/freebenchtools/tip/';
 export const TRAKTEER_URL = 'https://trakteer.id/fikarsuwardi/tip';
 
 export const FONT_UI = 'Inter';

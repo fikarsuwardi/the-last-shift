@@ -276,7 +276,7 @@ desktop; no console errors.
   WebKit (id-ID): the 1.5.0 build is served, New Game opens the store, no console errors. The itch.io
   page runs the same 1.5.0 build (new zip, old one deleted) and lists 4 endings
 - [x] 1.5.1 (owner request 2026-12-04): the Support the developer row in Settings shows two
-  links in every language, Ko-fi (https://ko-fi.com/freebenchtools) and Trakteer
+  links in every language, Ko-fi (https://ko-fi.com/freebenchtools/tip/) and Trakteer
   (https://trakteer.id/fikarsuwardi/tip), each in a new tab
 - [x] 1.6.0 (owner request 2026-12-05, "tambah chapter or cerita baru", done without questions):
   Chapter 2, The Second Night / Malam Kedua (STORY_OUTLINE section 7, GAME_DESIGN 6.6). Opens on
@@ -292,6 +292,8 @@ desktop; no console errors.
   console errors. Live since 2026-12-05 (commit 76e1d18): desktop English and iPhone Indonesian
   show the chapter 2 button and intro with no console errors, a first visit shows only New Game.
   The itch.io page runs the same build (new zip, 1.5.1 zip deleted) and lists Chapter 2
+- [x] 1.6.1 (owner request 2026-12-05): the Ko-fi link in Settings opens the tip form directly,
+  https://ko-fi.com/freebenchtools/tip/
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
