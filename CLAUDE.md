@@ -45,7 +45,10 @@
   `src/playerCount.ts` reads it once per page load from
   `https://laporan-game.pages.dev/api/pemain?game=the-last-shift` (read only, nothing about the
   device is sent) and keeps it in `tls:players` so it shows at once and offline. The exact count
-  stays private to the owner's report.
+  stays private to the owner's report. Since 1.6.2 (owner request 2026-12-07) the line also says
+  how many times the game was played (visits, `main` from the same address, kept in `tls:plays`):
+  "Played by 500+ people, 900+ times" (`title.playersPlays`), or `title.plays` when only that
+  number has reached 100. Each number shows only from 100.
 - itch.io (owner request 2026-12-02): the same build also runs at
   https://fikarsuwardi.itch.io/the-last-shift, in an iframe on `html-classic.itch.zone` (`ITCH_HOST`
   in `src/visitLog.ts`); the report accepts visits from there and marks the version " itch". Every

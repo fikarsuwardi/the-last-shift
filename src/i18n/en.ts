@@ -84,6 +84,8 @@ export const EN = {
   'title.note': 'A night shift mystery. About 30 minutes. Saves on its own.',
   'title.endings': 'Endings found: {n}/{total}',
   'title.players': 'Played by {n}+ people',
+  'title.playersPlays': 'Played by {n}+ people, {k}+ times',
+  'title.plays': 'Played {k}+ times',
   'title.ending': 'Ending: {title}',
   'title.saveLine': '{where} · {n}/{total} clues · {ago}',
   'title.savedNow': 'saved just now',

@@ -71,7 +71,7 @@ export function showTitle(): void {
   hideTitle();
   const saved = session.savedRun();
   const menu = h('div', { class: 'title-menu' });
-  // "Played by 400+ people", only from 100 players (see playerCount.ts).
+  // "Played by 500+ people, 900+ times", each number only from 100 (see playerCount.ts).
   const players = playersText();
   if (saved) {
     // A finished night shows its ending instead of the time.

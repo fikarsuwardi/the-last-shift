@@ -294,6 +294,11 @@ desktop; no console errors.
   The itch.io page runs the same build (new zip, 1.5.1 zip deleted) and lists Chapter 2
 - [x] 1.6.1 (owner request 2026-12-05): the Ko-fi link in Settings opens the tip form directly,
   https://ko-fi.com/freebenchtools/tip/
+- [x] 1.6.2 (owner request 2026-12-07): the title line also says how many times the game was
+  played, "Played by 500+ people, 900+ times" ("Dimainkan 500+ orang, 900+ kali"), from the same
+  report address (`main`, kept in `tls:plays`). Each number shows only from 100 and never goes
+  down. Unit tests for every mix of the two numbers in both languages; checked in a browser at
+  desktop and 375 x 812 in English and Indonesian
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
