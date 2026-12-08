@@ -27,7 +27,7 @@
   commit and deploy on your own, then report what was done. Still no ads, login, backend,
   payments or monetization unless the owner asks, and no analytics beyond what the owner asked
   for on 2026-11-30 (see Stack): Cloudflare Web Analytics and the visit log for the owner's
-  private report.
+  private report, plus the optional location card asked for on 2026-12-08.
 - Donation links (owner requests 2026-11-30 and 2026-12-04): Settings has a "Support the
   developer" row with two plain links, always both in every language: the owner's Ko-fi page
   (`KOFI_URL`) and Trakteer page (`TRAKTEER_URL`, both in `src/config.ts`; text keys
@@ -80,6 +80,16 @@
   `https://laporan-game.pages.dev/api/review` with the same device id (`tls:device`). Only the live
   origin is accepted, so local builds always get "could not send" (403). The service worker only
   handles same-origin GET, so the POST goes straight to the network.
+- Location card (owner request 2026-12-08, 1.7.0): 15 s after a run starts (New Game or
+  Continue), once per page load until answered, a small card at the top of the stage asks "Mind
+  telling us roughly where you are?" (`loc.ask`, Sure / No). The browser's location permission is
+  asked only after Sure (`enableHighAccuracy` false, 15 s timeout, a fix up to a day old). The
+  position is cut to 2 decimals (about 1 km) and posted once from the live site only to
+  `https://laporan-game.pages.dev/api/lokasi` as text JSON `{game, device, lat, lon, akurasi}`
+  with the same device id (`tls:device`). Any answer is kept in `tls:location` and the card never
+  comes back. No card on itch.io or without `navigator.geolocation`; the game never waits and
+  every failure is ignored. Settings says so (`set.location`). Code: `src/location.ts` (pure,
+  tested), `src/ui/locationCard.ts`.
 
 ## Commands
 

@@ -20,6 +20,7 @@ import { applySettings } from './ui/settings';
 import { t } from './ui/text';
 import { fetchPlayerCount } from './playerCount';
 import { logVisit } from './visitLog';
+import { scheduleLocationCard } from './ui/locationCard';
 
 /**
  * The placeholder art paints text (store signs) into canvases, so the fonts must be ready first.
@@ -56,6 +57,9 @@ mountServe();
 logVisit();
 // "Played by 400+ people" on the title screen (rounded, from the owner's report, see playerCount.ts).
 fetchPlayerCount();
+// A small card asks once for a rough location, a little after a run starts (see location.ts).
+bridge.on('newGame', scheduleLocationCard);
+bridge.on('continueGame', scheduleLocationCard);
 
 // Offline play after the first visit (production builds only; the dev server stays uncached).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

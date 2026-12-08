@@ -52,6 +52,7 @@ export const EN = {
   'set.calmText': 'Turns off the flickering lights and calms the CCTV static.',
   'set.local': 'Settings and your progress are saved in this browser only.',
   'set.visits': 'Each visit is counted for our statistics: device type and approximate city. No IP address is stored.',
+  'set.location': 'If you said Sure to the location card, your rough location (about 1 km) is counted too.',
   'set.support': 'Support the developer',
   'set.supportText': 'The game is free. If you enjoyed it, you can support the developer on Ko-fi or Trakteer.',
   'set.kofi': 'Ko-fi',
@@ -76,6 +77,11 @@ export const EN = {
   'rev.failed': 'Could not send your review. Please try again later.',
   'rev.busy': 'Too many reviews right now. Please try again later.',
   'rev.sent': 'Thank you! Your review was sent.',
+
+  // The location card (once, a little after a run starts).
+  'loc.ask': 'Mind telling us roughly where you are? Only for player statistics, stored roughly to about 1 km.',
+  'loc.yes': 'Sure',
+  'loc.no': 'No',
 
   // Title screen.
   'title.tagline': 'The receipt was dated tomorrow.',

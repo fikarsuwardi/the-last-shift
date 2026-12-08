@@ -54,6 +54,7 @@ export const ID: Record<TextKey, string> = {
   'set.calmText': 'Mematikan lampu yang berkedip dan meredam semut di layar CCTV.',
   'set.local': 'Pengaturan dan progresmu hanya tersimpan di browser ini.',
   'set.visits': 'Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.',
+  'set.location': 'Kalau kamu menjawab Boleh di kartu lokasi, lokasi kasarmu (sekitar 1 km) juga dihitung.',
   'set.support': 'Dukung pembuatnya',
   'set.supportText': 'Game ini gratis. Kalau suka, kamu bisa dukung pembuatnya lewat Ko-fi atau Trakteer.',
   'set.kofi': 'Ko-fi',
@@ -78,6 +79,11 @@ export const ID: Record<TextKey, string> = {
   'rev.failed': 'Review gagal dikirim. Coba lagi nanti.',
   'rev.busy': 'Lagi banyak review yang masuk. Coba lagi nanti.',
   'rev.sent': 'Terima kasih! Review-mu sudah terkirim.',
+
+  // The location card.
+  'loc.ask': 'Boleh tahu kira-kira lokasimu? Hanya untuk statistik pemain, disimpan kasar sekitar 1 km.',
+  'loc.yes': 'Boleh',
+  'loc.no': 'Tidak',
 
   // Title screen.
   'title.tagline': 'Struk itu bertanggal besok.',

@@ -299,6 +299,12 @@ desktop; no console errors.
   report address (`main`, kept in `tls:plays`). Each number shows only from 100 and never goes
   down. Unit tests for every mix of the two numbers in both languages; checked in a browser at
   desktop and 375 x 812 in English and Indonesian
+- [x] 1.7.0 (owner request 2026-12-08): an optional location card 15 s after a run starts
+  ("Boleh tahu kira-kira lokasimu?", Sure / No). Only after Sure the browser asks for permission;
+  the position goes to the owner's report rounded to about 1 km, once, live site only. Not on
+  itch.io; any answer hides it for good. Unit tests for the body, rounding, hosts and the stored
+  answer; checked in a browser at 1024 x 768 (Indonesian, Sure) and 375 x 812 (English, No), the
+  card does not come back after an answer, Settings shows the notice, no console errors
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

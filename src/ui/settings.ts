@@ -107,6 +107,7 @@ export function openSettings(onClose?: () => void): void {
       review,
       h('p', { class: 'muted' }, t('set.local')),
       h('p', { class: 'muted' }, t('set.visits')),
+      h('p', { class: 'muted' }, t('set.location')),
     ],
     actions: [{ label: t('ui.done'), primary: true }],
     // Reopening in another language or opening the review form replaces this panel: whatever

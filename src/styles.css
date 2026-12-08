@@ -1798,3 +1798,37 @@ html.streamer .ending {
   background: var(--green);
   border-color: var(--green);
 }
+
+/* The location card (src/ui/locationCard.ts): small, at the top of the stage (dialogue sits at the bottom), never blocking. */
+.location-card {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  z-index: 4;
+  box-sizing: border-box;
+  width: min(420px, calc(100% - 24px));
+  padding: 12px 14px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  border: 1px solid var(--panel-edge);
+  background: var(--hud);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: var(--fs-sm);
+}
+
+.location-card p {
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.location-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.location-actions .button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: var(--fs-sm);
+}
