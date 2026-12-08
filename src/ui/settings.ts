@@ -4,6 +4,9 @@ import { session } from '../systems/session';
 import type { Settings } from '../systems/saveData';
 import { h } from './dom';
 import { applyLanguage, languageSwitch, setLanguage } from './language';
+import { loadNickname } from '../nickname';
+import { setBusy } from './busy';
+import { openNickname } from './nickname';
 import { openPanel } from './panels';
 import { hasReview, openReview } from './review';
 import { t } from './text';
@@ -72,11 +75,21 @@ function reviewRow(open: () => void): HTMLDivElement {
   );
 }
 
+/** The nickname (owner request 2026-12-08), once one is set: Change opens the nickname card. */
+function nicknameRow(name: string, open: () => void): HTMLDivElement {
+  return h(
+    'div',
+    { class: 'setting-row nickname-row' },
+    h('div', {}, h('strong', {}, t('set.nick')), h('span', { class: 'nickname-current' }, name)),
+    h('button', { type: 'button', class: 'button nickname-open', onclick: open }, t('set.nickChange')),
+  );
+}
+
 /**
- * Settings: language, sound, volume, Streamer Mode, Reduce flashing, the support link and, once
- * the player has started the story, the review form. Picking a language opens the panel again in
- * that language (the HUD and everything opened later follow on their own); the review form comes
- * back to Settings when it closes.
+ * Settings: language, the nickname, sound, volume, Streamer Mode, Reduce flashing, the support
+ * link and, once the player has started the story, the review form. Picking a language opens the
+ * panel again in that language (the HUD and everything opened later follow on their own); the
+ * review and nickname forms come back to Settings when they close.
  */
 export function openSettings(onClose?: () => void): void {
   let reopening = false;
@@ -95,10 +108,28 @@ export function openSettings(onClose?: () => void): void {
         });
       })
     : null;
+  const nickname = loadNickname();
+  const name = nickname
+    ? nicknameRow(nickname.name, () => {
+        reopening = true;
+        // Held until Settings is open again (see openReview): a waiting customer line would
+        // otherwise start in the moment between the two panels.
+        setBusy('nickname', true);
+        openNickname({
+          required: false,
+          onClose: () => {
+            openSettings(onClose);
+            document.querySelector<HTMLButtonElement>('.panel .nickname-open')?.focus();
+            setBusy('nickname', false);
+          },
+        });
+      })
+    : null;
   openPanel({
     title: t('ui.settings'),
     body: [
       h('div', { class: 'setting-row' }, h('strong', {}, t('ui.language')), languages),
+      name,
       toggle('sound', 'set.sound', 'set.soundText'),
       volumeSlider(),
       toggle('streamerMode', 'set.streamer', 'set.streamerText'),
@@ -108,6 +139,7 @@ export function openSettings(onClose?: () => void): void {
       h('p', { class: 'muted' }, t('set.local')),
       h('p', { class: 'muted' }, t('set.visits')),
       h('p', { class: 'muted' }, t('set.location')),
+      h('p', { class: 'muted' }, t('set.nickNote')),
     ],
     actions: [{ label: t('ui.done'), primary: true }],
     // Reopening in another language or opening the review form replaces this panel: whatever

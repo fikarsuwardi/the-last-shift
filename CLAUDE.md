@@ -27,7 +27,8 @@
   commit and deploy on your own, then report what was done. Still no ads, login, backend,
   payments or monetization unless the owner asks, and no analytics beyond what the owner asked
   for on 2026-11-30 (see Stack): Cloudflare Web Analytics and the visit log for the owner's
-  private report, plus the optional location card asked for on 2026-12-08.
+  private report, plus the optional location card and the required nickname asked for on
+  2026-12-08.
 - Donation links (owner requests 2026-11-30 and 2026-12-04): Settings has a "Support the
   developer" row with two plain links, always both in every language: the owner's Ko-fi page
   (`KOFI_URL`) and Trakteer page (`TRAKTEER_URL`, both in `src/config.ts`; text keys
@@ -90,6 +91,17 @@
   comes back. No card on itch.io or without `navigator.geolocation`; the game never waits and
   every failure is ignored. Settings says so (`set.location`). Code: `src/location.ts` (pure,
   tested), `src/ui/locationCard.ts`.
+- Nickname (owner request 2026-12-08, 1.8.0: required, "without breaking the progress of anyone
+  playing"): New Game, Chapter 2 and Continue on the title screen first ask once for a nickname
+  of 2 to 20 characters (`ensureNickname` in `src/ui/nickname.ts`, the card cannot be skipped;
+  on touch screens it sits high so the keyboard leaves the field free). It is not an account: no
+  password, nothing to log in to. It is kept in its own key `tls:nickname` (`{v, name, sent}`);
+  the run, settings and progress keys and formats are untouched, so older saves play on as they
+  were (`src/nickname.test.ts` loads a save recorded from the 1.7.0 build). Settings shows it with
+  Change, and says so (`set.nickNote`). Posted as text JSON `{game, device, name}` to
+  `https://laporan-game.pages.dev/api/nama` with the same device id (`tls:device`) from the live
+  site and itch.io (`shouldSend`), when it is set or changed; `sent` is stored after a 204, and
+  until then every page load tries again. Code: `src/nickname.ts` (pure, tested).
 
 ## Commands
 

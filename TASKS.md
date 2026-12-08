@@ -305,6 +305,13 @@ desktop; no console errors.
   itch.io; any answer hides it for good. Unit tests for the body, rounding, hosts and the stored
   answer; checked in a browser at 1024 x 768 (Indonesian, Sure) and 375 x 812 (English, No), the
   card does not come back after an answer, Settings shows the notice, no console errors
+- [x] 1.8.0 (owner request 2026-12-08): a required nickname (2 to 20 characters) before New
+  Game, Chapter 2 or Continue, asked once per device and changeable in Settings. Kept in its own
+  key `tls:nickname`; no save format changed. Sent to the owner's report (`/api/nama`) from the
+  live site and itch.io, again on the next page load until it got through. Unit tests include a
+  save recorded from the 1.7.0 build; checked on localhost by playing 1.7.0, updating to 1.8.0
+  (Continue asked for the name, then the run went on at the same step with the same clue), and as
+  a new player at 375 x 812 and 812 x 375 (card high on the screen, 16px field, no console errors)
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

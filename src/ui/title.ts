@@ -10,6 +10,7 @@ import { playersText } from '../playerCount';
 import { session } from '../systems/session';
 import { h } from './dom';
 import { languageSwitch, setLanguage } from './language';
+import { ensureNickname } from './nickname';
 import { openPanel } from './panels';
 import { openSettings } from './settings';
 import { clockText, t } from './text';
@@ -25,7 +26,12 @@ function savedAgo(savedAt: number): string {
   return t(txt('title.savedDays', { n: Math.round(hours / 24) }));
 }
 
+/** Every way into a run asks for the nickname first, once per device (see src/nickname.ts). */
 function startNew(chapter: ChapterId): void {
+  ensureNickname(() => confirmNew(chapter));
+}
+
+function confirmNew(chapter: ChapterId): void {
   if (!session.savedRun()) {
     bridge.emit('newGame', { chapter });
     return;
@@ -82,7 +88,7 @@ export function showTitle(): void {
     const ago = savedAgo(saved.savedAt);
     const line = saved.chapter === 2 ? txt('title.saveLine2', { where, n, total, ago }) : txt('title.saveLine', { where, n, total, ago });
     menu.append(
-      h('button', { type: 'button', class: 'button primary', onclick: () => bridge.emit('continueGame') }, t('title.continue'), h('small', {}, t(line))),
+      h('button', { type: 'button', class: 'button primary', onclick: () => ensureNickname(() => bridge.emit('continueGame')) }, t('title.continue'), h('small', {}, t(line))),
     );
   }
   const two = chapterTwoOpen(session.progress.endings);

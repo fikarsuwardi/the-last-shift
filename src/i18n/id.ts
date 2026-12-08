@@ -55,6 +55,7 @@ export const ID: Record<TextKey, string> = {
   'set.local': 'Pengaturan dan progresmu hanya tersimpan di browser ini.',
   'set.visits': 'Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.',
   'set.location': 'Kalau kamu menjawab Boleh di kartu lokasi, lokasi kasarmu (sekitar 1 km) juga dihitung.',
+  'set.nickNote': 'Nama panggilanmu juga ikut tersimpan di statistik ini. Hanya developer yang melihatnya.',
   'set.support': 'Dukung pembuatnya',
   'set.supportText': 'Game ini gratis. Kalau suka, kamu bisa dukung pembuatnya lewat Ko-fi atau Trakteer.',
   'set.kofi': 'Ko-fi',
@@ -84,6 +85,14 @@ export const ID: Record<TextKey, string> = {
   'loc.ask': 'Boleh tahu kira-kira lokasimu? Hanya untuk statistik pemain, disimpan kasar sekitar 1 km.',
   'loc.yes': 'Boleh',
   'loc.no': 'Tidak',
+  'set.nick': 'Nama panggilan',
+  'set.nickChange': 'Ubah',
+  'nick.title': 'Nama panggilanmu',
+  'nick.text': 'Mau dipanggil apa? Isi nama panggilan untuk mulai main.',
+  'nick.hint': '2 sampai 20 karakter',
+  'nick.note': 'Hanya untuk statistik pemain. Hanya developer yang melihatnya, dan bisa diubah di Pengaturan.',
+  'nick.start': 'Lanjut',
+  'nick.save': 'Simpan',
 
   // Title screen.
   'title.tagline': 'Struk itu bertanggal besok.',

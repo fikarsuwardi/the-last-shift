@@ -1,7 +1,7 @@
 {
   "name": "the-last-shift",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "The receipt was dated tomorrow. A narrative mystery set on the night shift of a 24-hour convenience store.",
   "type": "module",
   "engines": {

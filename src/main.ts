@@ -21,6 +21,7 @@ import { t } from './ui/text';
 import { fetchPlayerCount } from './playerCount';
 import { logVisit } from './visitLog';
 import { scheduleLocationCard } from './ui/locationCard';
+import { syncNickname } from './ui/nickname';
 
 /**
  * The placeholder art paints text (store signs) into canvases, so the fonts must be ready first.
@@ -55,6 +56,8 @@ mountServe();
 
 // One record per page load for the owner's private visit report (live site only, see visitLog.ts).
 logVisit();
+// A nickname the report does not have yet (offline, or the report was busy) goes again (see nickname.ts).
+syncNickname();
 // "Played by 400+ people" on the title screen (rounded, from the owner's report, see playerCount.ts).
 fetchPlayerCount();
 // A small card asks once for a rough location, a little after a run starts (see location.ts).

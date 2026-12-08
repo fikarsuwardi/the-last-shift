@@ -1,0 +1,6 @@
+{
+  "tls:players": "500",
+  "tls:plays": "1000",
+  "tls:run": "{\"v\":1,\"id\":\"612givjbfaek\",\"chapter\":1,\"startedAt\":1796727896188,\"savedAt\":1796727989521,\"clock\":2,\"beat\":\"visit:daniel-1:greet\",\"objective\":\"obj.serve\",\"room\":\"store\",\"location\":\"counter\",\"clues\":[\"C2\"],\"seen\":[\"phone\",\"register\",\"printer\",\"counter\",\"clock\",\"cctv\",\"shelf-snacks\",\"fridge\"],\"flags\":{\"phone-prompted\":true,\"read:doyle-1\":true,\"counter-clean\":true,\"visit\":\"daniel-1\",\"phase\":\"greet\"},\"choices\":{}}",
+  "tls:settings": "{\"v\":1,\"streamerMode\":false,\"reduceFlashing\":false,\"sound\":true,\"volume\":0.7,\"language\":\"id\"}"
+}

@@ -416,7 +416,8 @@ button {
 }
 
 .support-row > div,
-.review-row > div {
+.review-row > div,
+.nickname-row > div {
   flex: 1 1 220px;
 }
 
@@ -427,7 +428,8 @@ button {
 }
 
 .support-row span,
-.review-row span {
+.review-row span,
+.nickname-row span {
   display: block;
   margin-top: 2px;
   color: var(--muted);
@@ -1831,4 +1833,28 @@ html.streamer .ending {
   min-height: 40px;
   padding: 0 16px;
   font-size: var(--fs-sm);
+}
+
+/* Nickname card (owner request 2026-12-08). On touch screens and short (landscape) views it
+ * sits high, so the on-screen keyboard never covers the field or Continue. */
+.panel.nickname {
+  width: min(440px, 100%);
+}
+
+.nickname-form .nickname-input {
+  margin: 4px 0 12px;
+}
+
+.panel .nickname-note {
+  margin: 0;
+}
+
+.nickname-current {
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse), (max-height: 520px) {
+  .overlay:has(.panel.nickname) {
+    align-items: flex-start;
+  }
 }

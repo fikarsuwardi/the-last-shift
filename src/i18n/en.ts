@@ -53,6 +53,7 @@ export const EN = {
   'set.local': 'Settings and your progress are saved in this browser only.',
   'set.visits': 'Each visit is counted for our statistics: device type and approximate city. No IP address is stored.',
   'set.location': 'If you said Sure to the location card, your rough location (about 1 km) is counted too.',
+  'set.nickNote': 'Your nickname is saved with these statistics too. Only the developer sees it.',
   'set.support': 'Support the developer',
   'set.supportText': 'The game is free. If you enjoyed it, you can support the developer on Ko-fi or Trakteer.',
   'set.kofi': 'Ko-fi',
@@ -82,6 +83,14 @@ export const EN = {
   'loc.ask': 'Mind telling us roughly where you are? Only for player statistics, stored roughly to about 1 km.',
   'loc.yes': 'Sure',
   'loc.no': 'No',
+  'set.nick': 'Nickname',
+  'set.nickChange': 'Change',
+  'nick.title': 'Your nickname',
+  'nick.text': 'What should we call you? Type a nickname to start playing.',
+  'nick.hint': '2 to 20 characters',
+  'nick.note': 'Only for player statistics. Only the developer sees it, and you can change it in Settings.',
+  'nick.start': 'Continue',
+  'nick.save': 'Save',
 
   // Title screen.
   'title.tagline': 'The receipt was dated tomorrow.',
