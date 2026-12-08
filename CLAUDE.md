@@ -94,7 +94,8 @@
 - Nickname (owner request 2026-12-08, 1.8.0: required, "without breaking the progress of anyone
   playing"): New Game, Chapter 2 and Continue on the title screen first ask once for a nickname
   of 2 to 20 characters (`ensureNickname` in `src/ui/nickname.ts`, the card cannot be skipped;
-  on touch screens it sits high so the keyboard leaves the field free). It is not an account: no
+  on touch screens it sits high so the keyboard leaves the field free, and the location card hides
+  while it is open). It is not an account: no
   password, nothing to log in to. It is kept in its own key `tls:nickname` (`{v, name, sent}`);
   the run, settings and progress keys and formats are untouched, so older saves play on as they
   were (`src/nickname.test.ts` loads a save recorded from the 1.7.0 build). Settings shows it with

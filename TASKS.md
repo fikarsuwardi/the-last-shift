@@ -311,7 +311,8 @@ desktop; no console errors.
   live site and itch.io, again on the next page load until it got through. Unit tests include a
   save recorded from the 1.7.0 build; checked on localhost by playing 1.7.0, updating to 1.8.0
   (Continue asked for the name, then the run went on at the same step with the same clue), and as
-  a new player at 375 x 812 and 812 x 375 (card high on the screen, 16px field, no console errors)
+  a new player at 375 x 812 and 812 x 375 (card high on the screen, 16px field, no console errors).
+  1.8.1: the location card hides while the nickname card is open from Settings
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia

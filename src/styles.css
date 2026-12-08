@@ -1836,7 +1836,12 @@ html.streamer .ending {
 }
 
 /* Nickname card (owner request 2026-12-08). On touch screens and short (landscape) views it
- * sits high, so the on-screen keyboard never covers the field or Continue. */
+ * sits high, so the on-screen keyboard never covers the field or Continue. The location card
+ * hides while it is open, so the two never show together. */
+body:has(.panel.nickname) .location-card {
+  visibility: hidden;
+}
+
 .panel.nickname {
   width: min(440px, 100%);
 }
