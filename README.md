@@ -84,8 +84,13 @@ Rules for AI assistants: [CLAUDE.md](CLAUDE.md).
 ## Deploy
 
 The build is a plain static site with relative paths on Cloudflare Pages (direct upload with
-Wrangler, no Git integration). `public/_headers` caches hashed assets for a year and keeps
-`sw.js` uncached so updates arrive.
+Wrangler, no Git integration). `public/_headers` keeps `sw.js` uncached so updates arrive.
+
+Do not add `Cache-Control: immutable` or a long `max-age` there. For up to about 30 seconds after a
+deploy, Cloudflare Pages can answer a new JS file with `index.html` and status 200; the browser then
+keeps it for a year and the player sees a blank page (it happened in Rumah Terakhir on 2026-12-23).
+Since 1.8.2 that rule is gone, the build files moved from `assets/` to `app/`, and the service worker
+refuses to store HTML as a game file.
 
 The Pages project `the-last-shift` already exists (created once on 2026-11-27 with `--force`,
 which Wrangler 4.15x needs to make a classic Pages project; never pass it again). Every release,

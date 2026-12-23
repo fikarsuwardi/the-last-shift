@@ -313,6 +313,9 @@ desktop; no console errors.
   (Continue asked for the name, then the run went on at the same step with the same clue), and as
   a new player at 375 x 812 and 812 x 375 (card high on the screen, 16px field, no console errors).
   1.8.1: the location card hides while the nickname card is open from Settings
+- [x] 1.8.2 (owner approved 2026-12-23): the one-year cache rule is removed, build files moved from
+  `assets/` to `app/`, and the service worker no longer stores HTML as a game file. Together they
+  could leave a blank page for a player who opened the site seconds after a deploy
 - [ ] A check on physical phones (real iPhone and Android hardware) with PLAYTEST.md
 
 ## 1.1.0: English and Bahasa Indonesia
